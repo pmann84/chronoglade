@@ -19,6 +19,15 @@ async function choose(
   await list.selectOption(value);
 }
 
+/** Opens merged cards until every event in view has its own card. A phone may start with none. */
+async function openMerged(page: Page) {
+  const merged = page.locator('.cg-merged .cg-card');
+  for (let depth = 0; (await merged.count()) > 0; depth++) {
+    expect(depth).toBeLessThan(10);
+    await merged.first().click();
+  }
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(stage(page)).toBeVisible();
@@ -198,6 +207,7 @@ test('drags with one finger after a pinch that ends off the timeline', async ({
 });
 
 test('opens an event with a click or tap', async ({ page }) => {
+  await openMerged(page);
   const card = page.locator('.cg-event:not(.cg-merged) .cg-card').first();
   const title = await card.locator('.cg-title > span:not(.cg-mark)').textContent();
   await card.click();
@@ -229,7 +239,8 @@ test('keeps the selected event on screen while zooming in to its day', async ({ 
 
 test('leaves a card where it is when it is selected', async ({ page, isMobile }) => {
   // A details panel covers part of the timeline, and may move a card clear of it.
-  const names = isMobile ? ['The Second Music'] : ['The Music', 'The Elves awake', 'Sauron forges'];
+  if (isMobile) await openMerged(page);
+  const names = isMobile ? ['The Music'] : ['The Music', 'The Elves awake', 'Sauron forges'];
   for (const name of names) {
     const card = page.locator('.cg-event:not(.cg-merged)', { hasText: name }).first();
     const before = await card.locator('.cg-card').boundingBox();
@@ -259,10 +270,7 @@ test('gives cards nearly the whole width down a phone', async ({ page, isMobile 
   await expect(merged.first().locator('.cg-more')).toHaveText(
     'The Music of the Ainur · The Valar enter the world',
   );
-  for (let depth = 0; (await merged.count()) > 0; depth++) {
-    expect(depth).toBeLessThan(5);
-    await merged.first().click();
-  }
+  await openMerged(page);
   await cards.first().click();
   await page.waitForTimeout(400);
   const card = (await page.locator('.cg-selected .cg-card').boundingBox())!;

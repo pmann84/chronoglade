@@ -35,7 +35,8 @@ In React, pass it as the `theme` prop. Everything is optional, and whatever is l
 | `cards.width`       | From 80 to 400 pixels. The default is 200. On a phone with time running down the page, cards fill the width. |
 | `cards.height`      | From 44 to 200 pixels. The default is 66.                                                                    |
 | `cards.gap`         | The least space between cards, from 2 to 60 pixels.                                                          |
-| `cards.corners`     | How round cards and buttons are, from 0 to 40 pixels.                                                        |
+| `cards.corners`     | How round cards are, from 0 to 40 pixels. The default is 14.                                                 |
+| `buttons.corners`   | How round buttons and fields are, from 0 to 40 pixels. The default is 22, which rounds them fully.           |
 | `tags`              | A `color` and an `icon` for each tag, by tag id.                                                             |
 | `events`            | A `color` and an `icon` for each event, by event id.                                                         |
 | `eras`              | A `color` for each era, by era id.                                                                           |

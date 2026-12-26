@@ -9,6 +9,10 @@
     "match": "#b3261e",
     "eras": ["#c99a1a", "#1f8f8a"]
   },
-  "fonts": { "title": "Georgia, 'Noto Serif', serif" },
-  "cards": { "corners": 2 }
+  "fonts": {
+    "title": "Georgia, 'Noto Serif', serif"
+  },
+  "cards": {
+    "corners": 12
+  }
 }

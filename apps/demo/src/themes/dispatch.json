@@ -13,6 +13,9 @@
     "title": "'Roboto Condensed', 'Arial Narrow', 'Liberation Sans Narrow', system-ui, sans-serif"
   },
   "cards": {
-    "corners": 0
+    "corners": 8
+  },
+  "buttons": {
+    "corners": 14
   }
 }

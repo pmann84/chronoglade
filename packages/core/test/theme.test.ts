@@ -74,6 +74,18 @@ describe('on the page', () => {
     document.body.replaceChildren();
   });
 
+  it('rounds cards and buttons separately', () => {
+    createTimeline(document.body, {
+      data,
+      theme: { cards: { corners: 4 }, buttons: { corners: 0 } },
+    });
+    const { style } = document.querySelector<HTMLElement>('.chronoglade')!;
+    expect(style.getPropertyValue('--cg-corners')).toBe('4px');
+    expect(style.getPropertyValue('--cg-button-corners')).toBe('0px');
+    const tooRound = { buttons: { corners: 100 } };
+    expect(() => createTimeline(document.body, { data, theme: tooRound })).toThrow(RangeError);
+  });
+
   it('changes and goes back to the default', () => {
     const timeline = createTimeline(document.body, {
       data,
