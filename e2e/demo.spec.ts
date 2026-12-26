@@ -29,6 +29,13 @@ async function openMerged(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
+  // The tests shouldn't depend on another site, or load its pictures every time.
+  await page.route('https://*.wikimedia.org/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64"/>',
+    }),
+  );
   await page.goto('/');
   await expect(stage(page)).toBeVisible();
 });
@@ -549,6 +556,23 @@ test('links every event in the demo timelines to a source', () => {
     const without = events.filter(({ links }) => !links?.some(({ url }) => /^https:/.test(url)));
     expect(without.map(({ title }) => title)).toEqual([]);
   }
+});
+
+test('credits and describes every image in the demo timelines', () => {
+  let count = 0;
+  for (const name of ['middle-earth', 'ancient-egypt', 'world-war-2', 'apollo-11']) {
+    const file = new URL(`../apps/demo/src/data/${name}.json`, import.meta.url);
+    const { events } = JSON.parse(readFileSync(file, 'utf8')) as {
+      events: { images?: { alt: string; caption: string; src: string }[] }[];
+    };
+    for (const { alt, caption, src } of events.flatMap(({ images = [] }) => images)) {
+      count++;
+      expect(src).toMatch(/^https:/);
+      expect(alt.length).toBeGreaterThan(10);
+      expect(caption).toMatch(/(public domain|CC BY).*\[Wikimedia Commons\]\(https:/i);
+    }
+  }
+  expect(count).toBeGreaterThan(20);
 });
 
 test('scrolls the page past an embedded timeline', async ({ page, isMobile }) => {

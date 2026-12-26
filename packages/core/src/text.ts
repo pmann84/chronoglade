@@ -48,7 +48,8 @@ export function addFormatted(parent: Element, text: string): void {
   }
 }
 
-function addInline(parent: Element, text: string): void {
+/** Adds bold, italic and links. */
+export function addInline(parent: Element, text: string): void {
   const pattern = /\*\*(.+?)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
   let from = 0;
   for (const match of text.matchAll(pattern)) {
