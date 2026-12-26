@@ -1,0 +1,33 @@
+{
+  "name": "chronoglade-react",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React wrapper for the Chronoglade timeline component.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "chronoglade": "0.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pmann84/chronoglade.git",
+    "directory": "packages/react"
+  }
+}

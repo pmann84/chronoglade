@@ -1,0 +1,547 @@
+{
+  "title": "The history of Middle-earth",
+  "calendar": {
+    "name": "Shire Reckoning",
+    "months": [
+      {
+        "id": "yule2",
+        "name": "2 Yule",
+        "days": 1,
+        "intercalary": true
+      },
+      {
+        "name": "January",
+        "short": "Jan",
+        "days": 30
+      },
+      {
+        "name": "February",
+        "short": "Feb",
+        "days": 30
+      },
+      {
+        "name": "March",
+        "short": "Mar",
+        "days": 30
+      },
+      {
+        "name": "April",
+        "short": "Apr",
+        "days": 30
+      },
+      {
+        "name": "May",
+        "short": "May",
+        "days": 30
+      },
+      {
+        "name": "June",
+        "short": "Jun",
+        "days": 30
+      },
+      {
+        "id": "lithe1",
+        "name": "1 Lithe",
+        "days": 1,
+        "intercalary": true
+      },
+      {
+        "id": "midyear",
+        "name": "Mid-year's Day",
+        "days": 1,
+        "intercalary": true
+      },
+      {
+        "id": "lithe2",
+        "name": "2 Lithe",
+        "days": 1,
+        "intercalary": true
+      },
+      {
+        "name": "July",
+        "short": "Jul",
+        "days": 30
+      },
+      {
+        "name": "August",
+        "short": "Aug",
+        "days": 30
+      },
+      {
+        "name": "September",
+        "short": "Sep",
+        "days": 30
+      },
+      {
+        "name": "October",
+        "short": "Oct",
+        "days": 30
+      },
+      {
+        "name": "November",
+        "short": "Nov",
+        "days": 30
+      },
+      {
+        "name": "December",
+        "short": "Dec",
+        "days": 30
+      },
+      {
+        "id": "yule1",
+        "name": "1 Yule",
+        "days": 1,
+        "intercalary": true
+      }
+    ],
+    "epochs": [
+      {
+        "id": "YT",
+        "name": "Years of the Trees",
+        "years": 1500,
+        "daysPerYear": 3500
+      },
+      {
+        "id": "FA",
+        "name": "First Age",
+        "years": 590
+      },
+      {
+        "id": "SA",
+        "name": "Second Age",
+        "years": 3441
+      },
+      {
+        "id": "TA",
+        "name": "Third Age",
+        "years": 3021
+      },
+      {
+        "id": "FO",
+        "name": "Fourth Age"
+      }
+    ]
+  },
+  "events": [
+    {
+      "title": "The Two Trees of Valinor wake",
+      "date": "1 YT",
+      "summary": "Yavanna sings Telperion and Laurelin into being, and the count of time begins.",
+      "tags": ["valar"],
+      "importance": 3
+    },
+    {
+      "title": "The Elves awake at Cuiviénen",
+      "date": "1050 YT",
+      "tags": ["elves"],
+      "importance": 3
+    },
+    {
+      "title": "Fëanor is born",
+      "date": "1169 YT",
+      "tags": ["elves"],
+      "importance": 1
+    },
+    {
+      "title": "The Silmarils are finished",
+      "date": "1450 YT",
+      "tags": ["elves"],
+      "importance": 2
+    },
+    {
+      "title": "The Two Trees are destroyed",
+      "date": "1495 YT",
+      "summary": "Melkor and Ungoliant poison the Trees. The Silmarils are stolen and Finwë is killed.",
+      "tags": ["valar", "elves"],
+      "importance": 3
+    },
+    {
+      "title": "The first sunrise",
+      "date": "1 FA",
+      "tags": ["valar"],
+      "importance": 3
+    },
+    {
+      "title": "Dagor Aglareb, the Glorious Battle",
+      "date": "60 FA",
+      "tags": ["elves", "war"],
+      "importance": 1
+    },
+    {
+      "title": "Gondolin is completed",
+      "date": "116 FA",
+      "tags": ["elves"],
+      "importance": 1
+    },
+    {
+      "title": "Finrod meets the first Men in Beleriand",
+      "date": "310 FA",
+      "tags": ["elves", "men"],
+      "importance": 2
+    },
+    {
+      "title": "Dagor Bragollach, the Battle of Sudden Flame",
+      "date": "455 FA",
+      "tags": ["elves", "men", "war"],
+      "importance": 2
+    },
+    {
+      "title": "Beren and Lúthien take a Silmaril",
+      "date": "466 FA",
+      "tags": ["elves", "men"],
+      "importance": 2
+    },
+    {
+      "title": "Nirnaeth Arnoediad, the Battle of Unnumbered Tears",
+      "date": "472 FA",
+      "tags": ["elves", "men", "dwarves", "war"],
+      "importance": 2
+    },
+    {
+      "title": "The Fall of Gondolin",
+      "date": "510 FA",
+      "tags": ["elves", "war"],
+      "importance": 2
+    },
+    {
+      "title": "Eärendil reaches Valinor",
+      "date": "542 FA",
+      "tags": ["elves", "men"],
+      "importance": 2
+    },
+    {
+      "title": "The War of Wrath",
+      "date": "545 FA",
+      "end": "587 FA",
+      "tags": ["valar", "elves", "war"],
+      "importance": 3
+    },
+    {
+      "title": "The Grey Havens are founded",
+      "date": "1 SA",
+      "tags": ["elves"],
+      "importance": 1
+    },
+    {
+      "title": "The Edain settle in Númenor",
+      "date": "32 SA",
+      "tags": ["men"],
+      "importance": 2
+    },
+    {
+      "title": "Elros, first king of Númenor, dies",
+      "date": "442 SA",
+      "tags": ["men"]
+    },
+    {
+      "title": "Sauron begins to build Barad-dûr",
+      "date": "1000 SA",
+      "tags": ["sauron"],
+      "importance": 2
+    },
+    {
+      "title": "The Elven-smiths begin the Rings of Power",
+      "date": "1500 SA",
+      "tags": ["elves", "sauron"],
+      "importance": 2
+    },
+    {
+      "title": "The Three Rings are completed",
+      "date": "1590 SA",
+      "tags": ["elves"],
+      "importance": 1
+    },
+    {
+      "title": "Sauron forges the One Ring",
+      "date": "1600 SA",
+      "summary": "He makes it in secret in Mount Doom, to rule the other Rings.",
+      "tags": ["sauron"],
+      "importance": 4
+    },
+    {
+      "title": "War of the Elves and Sauron begins",
+      "date": "1693 SA",
+      "tags": ["elves", "sauron", "war"],
+      "importance": 1
+    },
+    {
+      "title": "Rivendell is founded",
+      "date": "1697 SA",
+      "tags": ["elves"],
+      "importance": 2
+    },
+    {
+      "title": "The Nazgûl first appear",
+      "date": "2251 SA",
+      "tags": ["sauron"],
+      "importance": 1
+    },
+    {
+      "title": "Sauron is taken to Númenor as a prisoner",
+      "date": "3262 SA",
+      "tags": ["men", "sauron"],
+      "importance": 1
+    },
+    {
+      "title": "The Downfall of Númenor",
+      "date": "3319 SA",
+      "tags": ["men", "sauron"],
+      "importance": 4
+    },
+    {
+      "title": "Arnor and Gondor are founded",
+      "date": "3320 SA",
+      "tags": ["men"],
+      "importance": 2
+    },
+    {
+      "title": "The Last Alliance is formed",
+      "date": "3430 SA",
+      "tags": ["men", "elves", "war"],
+      "importance": 1
+    },
+    {
+      "title": "The Battle of Dagorlad",
+      "date": "3434 SA",
+      "tags": ["men", "elves", "war"],
+      "importance": 1
+    },
+    {
+      "title": "Sauron is defeated and Isildur takes the Ring",
+      "date": "3441 SA",
+      "tags": ["men", "elves", "sauron", "war"],
+      "importance": 3
+    },
+    {
+      "title": "Isildur is killed at the Gladden Fields",
+      "date": "2 TA",
+      "tags": ["men"],
+      "importance": 2
+    },
+    {
+      "title": "Hobbits settle the Shire",
+      "date": "1601 TA",
+      "tags": ["hobbits"],
+      "importance": 2
+    },
+    {
+      "title": "The Great Plague reaches Gondor",
+      "date": "1636 TA",
+      "tags": ["men"]
+    },
+    {
+      "title": "The North-kingdom ends",
+      "date": "1974 TA",
+      "tags": ["men", "war"],
+      "importance": 1
+    },
+    {
+      "title": "A Balrog wakes in Moria",
+      "date": "1980 TA",
+      "tags": ["dwarves"],
+      "importance": 2
+    },
+    {
+      "title": "Minas Ithil falls to the Nazgûl",
+      "date": "2002 TA",
+      "tags": ["men", "sauron", "war"],
+      "importance": 1
+    },
+    {
+      "title": "Déagol finds the Ring and Sméagol kills him",
+      "date": "2463 TA",
+      "tags": ["hobbits"],
+      "importance": 2
+    },
+    {
+      "title": "Eorl founds Rohan",
+      "date": "2510 TA",
+      "tags": ["men"],
+      "importance": 2
+    },
+    {
+      "title": "The Battle of Greenfields",
+      "date": "2747 TA",
+      "tags": ["hobbits", "war"]
+    },
+    {
+      "title": "Smaug takes Erebor",
+      "date": "2770 TA",
+      "tags": ["dwarves"],
+      "importance": 2
+    },
+    {
+      "title": "The Battle of Azanulbizar",
+      "date": "2799 TA",
+      "tags": ["dwarves", "war"],
+      "importance": 1
+    },
+    {
+      "title": "Bilbo is born",
+      "date": "2890 TA",
+      "tags": ["hobbits"],
+      "importance": 1
+    },
+    {
+      "title": "Aragorn is born",
+      "date": "2931 TA",
+      "tags": ["men"],
+      "importance": 1
+    },
+    {
+      "title": "The Quest of Erebor",
+      "date": "2941 TA",
+      "summary": "Bilbo finds the Ring, Smaug is killed, and the Battle of Five Armies is fought.",
+      "tags": ["hobbits", "dwarves"],
+      "importance": 3
+    },
+    {
+      "title": "Frodo is born",
+      "date": "2968 TA",
+      "tags": ["hobbits"],
+      "importance": 1
+    },
+    {
+      "title": "Bilbo's farewell party",
+      "date": "3001-9-22 TA",
+      "tags": ["hobbits"],
+      "importance": 2
+    },
+    {
+      "title": "Frodo leaves Bag End",
+      "date": "3018-9-23 TA",
+      "tags": ["hobbits", "ring"],
+      "importance": 2
+    },
+    {
+      "title": "The attack on Weathertop",
+      "date": "3018-10-6 TA",
+      "tags": ["hobbits", "ring"],
+      "importance": 1
+    },
+    {
+      "title": "Frodo crosses the Ford of Bruinen",
+      "date": "3018-10-20 TA",
+      "tags": ["hobbits", "ring"],
+      "importance": 1
+    },
+    {
+      "title": "The Council of Elrond",
+      "date": "3018-10-25 TA",
+      "tags": ["ring", "elves"],
+      "importance": 3
+    },
+    {
+      "title": "The Fellowship leaves Rivendell",
+      "date": "3018-12-25 TA",
+      "tags": ["ring"],
+      "importance": 2
+    },
+    {
+      "title": "The Fellowship enters Moria",
+      "date": "3019-1-13 TA",
+      "tags": ["ring"],
+      "importance": 1
+    },
+    {
+      "title": "Gandalf falls in Khazad-dûm",
+      "date": "3019-1-15 TA",
+      "tags": ["ring", "dwarves"],
+      "importance": 3
+    },
+    {
+      "title": "The Fellowship reaches Lórien",
+      "date": "3019-1-17 TA",
+      "tags": ["ring", "elves"],
+      "importance": 1
+    },
+    {
+      "title": "The Fellowship leaves Lórien",
+      "date": "3019-2-16 TA",
+      "tags": ["ring", "elves"]
+    },
+    {
+      "title": "The Breaking of the Fellowship",
+      "date": "3019-2-26 TA",
+      "tags": ["ring"],
+      "importance": 2
+    },
+    {
+      "title": "The Battle of Helm's Deep",
+      "date": "3019-3-3 TA",
+      "end": "3019-3-4 TA",
+      "tags": ["men", "war", "ring"],
+      "importance": 2
+    },
+    {
+      "title": "Frodo is captured at Cirith Ungol",
+      "date": "3019-3-13 TA",
+      "tags": ["hobbits", "ring"],
+      "importance": 1
+    },
+    {
+      "title": "The Battle of the Pelennor Fields",
+      "date": "3019-3-15 TA",
+      "tags": ["men", "war", "ring"],
+      "importance": 3
+    },
+    {
+      "title": "The Host of the West marches",
+      "date": "3019-3-18 TA",
+      "tags": ["men", "war", "ring"]
+    },
+    {
+      "title": "The Ring is destroyed",
+      "date": "3019-3-25 TA",
+      "summary": "Barad-dûr falls and Sauron is gone.",
+      "tags": ["ring", "hobbits", "sauron"],
+      "importance": 4
+    },
+    {
+      "title": "Aragorn is crowned",
+      "date": "3019-5-1 TA",
+      "tags": ["men"],
+      "importance": 2
+    },
+    {
+      "title": "The Battle of Bywater",
+      "date": "3019-11-3 TA",
+      "tags": ["hobbits", "war"],
+      "importance": 1
+    },
+    {
+      "title": "The Ring-bearers sail from the Grey Havens",
+      "date": "3021-9-29 TA",
+      "tags": ["hobbits", "elves", "ring"],
+      "importance": 3
+    },
+    {
+      "title": "Aragorn dies",
+      "date": "120 FO",
+      "tags": ["men"],
+      "importance": 2
+    }
+  ],
+  "eras": [
+    {
+      "title": "Years of the Trees",
+      "start": "1 YT",
+      "end": "1500 YT"
+    },
+    {
+      "title": "First Age",
+      "start": "1 FA",
+      "end": "590 FA"
+    },
+    {
+      "title": "Second Age",
+      "start": "1 SA",
+      "end": "3441 SA"
+    },
+    {
+      "title": "Third Age",
+      "start": "1 TA",
+      "end": "3021 TA"
+    }
+  ]
+}
