@@ -446,3 +446,35 @@ test('scrolls the page past an embedded timeline', async ({ page, isMobile }) =>
   await page.keyboard.up('Control');
   await expect.poll(() => places(page)).not.toEqual(before);
 });
+
+test('reads the timeline as a list', async ({ page }) => {
+  await page.keyboard.press('Tab');
+  // The switch comes first in the timeline, after the app's own choices.
+  const toList = page.getByRole('button', { name: 'Read as a list' });
+  for (let i = 0; i < 6 && !(await toList.evaluate((b) => b === document.activeElement)); i++) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(toList).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(stage(page)).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Show the timeline' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Third Age' })).toBeAttached();
+  const events = page.locator('.cg-reader-event:visible');
+  await expect(events.first()).toContainText('The Music of the Ainur');
+
+  await page.getByRole('searchbox').fill('forges');
+  await expect(page.locator('.cg-reader').getByRole('status')).toHaveText(/^\d of \d+ events$/);
+  await expect(events.filter({ hasText: 'Sauron forges the One Ring' })).toHaveCount(1);
+  // Carries over to another timeline, and back to the usual view.
+  await choose(page, 'Timeline', 'ancient-egypt');
+  await expect(page.locator('.cg-reader h2')).toHaveText('Ancient Egypt');
+  await page.getByRole('button', { name: 'Show the timeline' }).click();
+  await expect(stage(page)).toBeVisible();
+});
+
+test('starts the list from the view options', async ({ page }) => {
+  await page.getByRole('button', { name: 'View options' }).click();
+  await page.locator('.cg-options').getByRole('button', { name: 'Read as a list' }).click();
+  await expect(page.locator('.cg-reader')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show the timeline' })).toBeFocused();
+});

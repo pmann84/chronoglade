@@ -13,6 +13,7 @@ Chronoglade is at an early stage and isn't on npm yet. So far you can:
 - search, filter by tag, and split the timeline into tracks
 - read about an event in a details panel
 - look the way you want, with a theme in its own JSON
+- turn the timeline into a plain list that a screen reader can go through
 
 ## Using it
 
@@ -59,7 +60,7 @@ timeline.splitInto('theatre');
 timeline.show('eras', false);
 ```
 
-The controls are `zoom`, `search`, `options`, `tracks`, `overview` and `details`. In React, use a `ref` to reach the same commands.
+The controls are `zoom`, `search`, `options`, `tracks`, `overview`, `details` and `reading`. In React, use a `ref` to reach the same commands.
 
 Pass a `theme` to change the colours, fonts, icons and cards. [Themes](docs/themes.md) lists everything it can hold.
 
@@ -68,6 +69,8 @@ For a timeline partway down a longer page, set `embedded`. Scrolling then moves 
 `input` turns off ways of moving around: `drag`, `pinch`, `wheel` and `keyboard`. Some people can only use a keyboard, so leave that on unless you have another way.
 
 You can also draw the cards, era bands and details yourself, with your own React components or plain functions. See [Custom components](docs/components.md).
+
+Anyone can swap the timeline for a list, with a heading for each era and everything about each event. The list ignores the theme, and follows the person's own light or dark setting instead. The switch is the first thing the keyboard reaches in the timeline, and the view options have one too. Set `reading` to start with the list. `onStateChange` says when someone switches, so an app can remember it.
 
 The timeline fills its container, so give the container a height. [The data format](docs/data-format.md) explains everything the JSON can hold.
 

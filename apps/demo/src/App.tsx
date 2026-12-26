@@ -86,6 +86,8 @@ export function App() {
   // Follows the screen until someone picks a direction. Pages scroll up and down, so a timeline
   // in one goes left to right.
   const direction = chosen ?? (isPortrait && !inPage ? 'vertical' : 'horizontal');
+  // Carries over to the next timeline.
+  const [reading, setReading] = useState(false);
   const view = (
     <Timeline
       key={timeline.id}
@@ -94,6 +96,8 @@ export function App() {
       components={timeline.components}
       direction={direction}
       embedded={inPage}
+      reading={reading}
+      onStateChange={(state) => setReading(state.reading)}
     />
   );
 
