@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import apollo from '../../../apps/demo/src/data/apollo-11.json';
+import egypt from '../../../apps/demo/src/data/ancient-egypt.json';
 import middleEarth from '../../../apps/demo/src/data/middle-earth.json';
+import worldWar2 from '../../../apps/demo/src/data/world-war-2.json';
 import { parseTimeline, TimelineDataError, type TimelineDefinition } from '../src/data';
 
 function problemsIn(definition: unknown) {
@@ -117,7 +119,7 @@ describe('parseTimeline', () => {
   });
 
   it('accepts the demo data without warnings', () => {
-    for (const data of [middleEarth, apollo] as TimelineDefinition[]) {
+    for (const data of [middleEarth, egypt, worldWar2, apollo] as TimelineDefinition[]) {
       expect(parseTimeline(data).warnings).toEqual([]);
     }
   });

@@ -9,8 +9,10 @@ import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'reac
 import egypt from './data/ancient-egypt.json';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
+import worldWar2 from './data/world-war-2.json';
 import { stressTest } from './data/stress-test';
 import { MissionCard } from './mission-card';
+import dispatch from './themes/dispatch.json';
 import lapis from './themes/lapis.json';
 import night from './themes/night.json';
 import parchment from './themes/parchment.json';
@@ -20,6 +22,7 @@ const themes: { id: string; label: string; theme: Theme }[] = [
   { id: 'glade', label: 'Glade', theme: {} },
   { id: 'parchment', label: 'Parchment', theme: parchment },
   { id: 'lapis', label: 'Lapis', theme: lapis },
+  { id: 'dispatch', label: 'Dispatch', theme: dispatch },
   { id: 'night', label: 'Night', theme: night },
 ];
 
@@ -32,6 +35,7 @@ const timelines: {
 }[] = [
   { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: 'parchment' },
   { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis' },
+  { id: 'world-war-2', label: 'World War 2', data: worldWar2, theme: 'dispatch' },
   {
     id: 'apollo-11',
     label: 'Apollo 11',
