@@ -256,7 +256,7 @@ test('searches, and moves between the matches', async ({ page }) => {
   // The search bar takes some room, so count the cards once it is there.
   await page.waitForTimeout(300);
   const cards = await page.locator('.cg-event').count();
-  await box.fill('feanor');
+  await box.fill('miriel');
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 match');
   await expect(page.locator('.cg-event')).toHaveCount(cards);
   await expect(page.locator('.cg-match')).toHaveCount(1);
@@ -274,17 +274,17 @@ test('filters by tag', async ({ page }) => {
   await button.click();
   await options.getByRole('button', { name: 'None of Peoples' }).click();
   await options.getByRole('checkbox', { name: 'Dwarves' }).check();
-  await expect(stage(page)).toHaveAccessibleName(/, 6 events\./);
+  await expect(stage(page)).toHaveAccessibleName(/, 10 events\./);
   await expect(button).toHaveAccessibleName('View options, some events are hidden');
   // Clearing every tag and picking one shows all of its events.
   await options.getByRole('button', { name: 'None of Peoples' }).click();
   await options.getByRole('button', { name: 'None of Stories' }).click();
   await expect(stage(page)).toHaveAccessibleName(/, 0 events\./);
   await options.getByRole('checkbox', { name: 'The One Ring' }).check();
-  await expect(stage(page)).toHaveAccessibleName(/, 17 events\./);
+  await expect(stage(page)).toHaveAccessibleName(/, 31 events\./);
   await options.getByRole('button', { name: 'All Stories' }).click();
   await options.getByRole('button', { name: 'All Peoples' }).click();
-  await expect(stage(page)).toHaveAccessibleName(/, 71 events\./);
+  await expect(stage(page)).toHaveAccessibleName(/, 109 events\./);
   await page.keyboard.press('Escape');
   await expect(options).toBeHidden();
   await expect(button).toBeFocused();
