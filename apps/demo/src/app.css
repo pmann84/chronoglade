@@ -51,6 +51,36 @@ main {
   flex: 1;
   min-height: 0;
 }
+.in-page {
+  height: auto;
+  min-height: 100dvh;
+}
+.in-page header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--page, #eef2ec);
+}
+article {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px 16px 48px;
+  line-height: 1.6;
+}
+article h2 {
+  margin: 24px 0 8px;
+}
+article p {
+  max-width: 65ch;
+  margin: 0 0 12px;
+}
+.frame {
+  height: 460px;
+  margin: 24px 0;
+  overflow: hidden;
+  border: 1px solid var(--line, #809086);
+  border-radius: 8px;
+}
 .mission {
   display: flex;
   flex-direction: column;
@@ -90,7 +120,7 @@ main {
 @media (max-width: 520px) {
   header {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     flex-wrap: nowrap;
     padding: 4px 8px 4px 16px;
   }

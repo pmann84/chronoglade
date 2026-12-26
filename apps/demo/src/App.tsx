@@ -81,11 +81,24 @@ export function App() {
     chooser.current?.focus();
   };
   const isPortrait = useSyncExternalStore(watchPortrait, () => portrait.matches);
-  // Follows the screen until someone picks a direction.
-  const direction = chosen ?? (isPortrait ? 'vertical' : 'horizontal');
+  // Shows the timeline partway down a page of text, instead of filling the screen.
+  const [inPage, setInPage] = useState(false);
+  // Follows the screen until someone picks a direction. Pages scroll up and down, so a timeline
+  // in one goes left to right.
+  const direction = chosen ?? (isPortrait && !inPage ? 'vertical' : 'horizontal');
+  const view = (
+    <Timeline
+      key={timeline.id}
+      data={timeline.data}
+      theme={theme}
+      components={timeline.components}
+      direction={direction}
+      embedded={inPage}
+    />
+  );
 
   return (
-    <div className="app" style={pageStyle(theme)}>
+    <div className={inPage ? 'app in-page' : 'app'} style={pageStyle(theme)}>
       <header
         onKeyDown={(e) => {
           if (e.key === 'Escape') fold();
@@ -148,16 +161,51 @@ export function App() {
               ))}
             </select>
           </label>
+          <label>
+            Layout
+            <select
+              value={inPage ? 'page' : 'screen'}
+              onChange={(e) => {
+                setInPage(e.target.value === 'page');
+                fold();
+              }}
+            >
+              <option value="screen">Whole screen</option>
+              <option value="page">In a page</option>
+            </select>
+          </label>
         </div>
       </header>
       <main onPointerDownCapture={() => setChoosing(false)}>
-        <Timeline
-          key={timeline.id}
-          data={timeline.data}
-          theme={theme}
-          components={timeline.components}
-          direction={direction}
-        />
+        {inPage ? (
+          <article>
+            <h2>A timeline in a page</h2>
+            <p>
+              This is how a timeline fits into an article. Scroll down with a finger or the mouse
+              wheel, and the page keeps moving when you pass over the timeline.
+            </p>
+            <p>
+              To move along the timeline, drag or swipe it sideways. To zoom, pinch it, use the
+              buttons, or hold Ctrl (Cmd on a Mac) and turn the mouse wheel.
+            </p>
+            <div className="frame">{view}</div>
+            <h2>After the timeline</h2>
+            <p>
+              The app decides how tall the timeline is, and the text carries on underneath. A page
+              can have more than one.
+            </p>
+            <p>
+              You can still open events, search and filter. All of it stays inside the frame, so the
+              rest of the page doesn’t move.
+            </p>
+            <p>
+              Try the other timelines and themes from the list at the top. The page takes its
+              colours from the theme, too.
+            </p>
+          </article>
+        ) : (
+          view
+        )}
       </main>
     </div>
   );

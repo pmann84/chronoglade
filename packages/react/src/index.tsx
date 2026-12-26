@@ -52,7 +52,8 @@ export interface TimelineProps extends Omit<TimelineOptions, 'components'> {
 export function Timeline({ className, style, ref, components, ...options }: TimelineProps) {
   const container = useRef<HTMLDivElement>(null);
   const timeline = useRef<CoreTimeline | null>(null);
-  const { data, theme, direction, controls } = options;
+  const { data, theme, direction, controls, embedded, input } = options;
+  const { drag, pinch, wheel, keyboard } = input ?? {};
   const { zoom, search, options: choices, tracks, overview, details } = controls ?? {};
 
   // The timeline makes the elements, and these portals fill them. That way the
@@ -97,10 +98,27 @@ export function Timeline({ className, style, ref, components, ...options }: Time
       data,
       theme,
       direction,
+      embedded,
+      input: { drag, pinch, wheel, keyboard },
       controls: { zoom, search, options: choices, tracks, overview, details },
     });
-    // Each control on its own, so that writing `controls={{ ... }}` in place doesn't count as a change.
-  }, [data, theme, direction, zoom, search, choices, tracks, overview, details]);
+    // Each part on its own, so that writing `controls={{ ... }}` in place doesn't count as a change.
+  }, [
+    data,
+    theme,
+    direction,
+    embedded,
+    drag,
+    pinch,
+    wheel,
+    keyboard,
+    zoom,
+    search,
+    choices,
+    tracks,
+    overview,
+    details,
+  ]);
 
   useImperativeHandle(ref, () => timeline.current!, []);
 
