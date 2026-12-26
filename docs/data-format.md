@@ -63,7 +63,7 @@ An imprecise date is an object. It is drawn as a bar with soft edges, and `label
 
 Tags in a group answer the same question, such as which theatre of a war an event was in. Splitting by a group gives each of its tags a track. An event with two of the tags is in both tracks, and events with none of them are in a track called "Other".
 
-Filtering looks at each group on its own. An event needs a tag that is shown in every group, so hiding "Pacific" hides an event tagged "Pacific" and "Battle", even while battles are shown.
+Filtering looks at each group on its own. An event needs a tag that is shown in every group, so hiding "Pacific" hides an event tagged "Pacific" and "Battle", even while battles are shown. A group with everything switched off is ignored once something is picked in another group, so clearing every tag and then ticking one shows all the events with that tag.
 
 ### The opening view
 
