@@ -418,7 +418,7 @@
       "title": "Sauron forges the One Ring",
       "date": "1600 SA",
       "summary": "He makes it in secret in Mount Doom, to rule the other Rings.",
-      "tags": ["sauron"],
+      "tags": ["sauron", "ring"],
       "importance": 4,
       "links": [
         {

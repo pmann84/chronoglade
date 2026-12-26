@@ -276,6 +276,13 @@ test('filters by tag', async ({ page }) => {
   await options.getByRole('checkbox', { name: 'Dwarves' }).check();
   await expect(stage(page)).toHaveAccessibleName(/, 6 events\./);
   await expect(button).toHaveAccessibleName('View options, some events are hidden');
+  // Clearing every tag and picking one shows all of its events.
+  await options.getByRole('button', { name: 'None of Peoples' }).click();
+  await options.getByRole('button', { name: 'None of Stories' }).click();
+  await expect(stage(page)).toHaveAccessibleName(/, 0 events\./);
+  await options.getByRole('checkbox', { name: 'The One Ring' }).check();
+  await expect(stage(page)).toHaveAccessibleName(/, 17 events\./);
+  await options.getByRole('button', { name: 'All Stories' }).click();
   await options.getByRole('button', { name: 'All Peoples' }).click();
   await expect(stage(page)).toHaveAccessibleName(/, 71 events\./);
   await page.keyboard.press('Escape');

@@ -35,6 +35,13 @@ describe('tags', () => {
     expect(shown(withoutTag('theatre'))).toEqual(['midway', 'cairo', 'dday']);
   });
 
+  it('ignores a group with everything hidden once something is picked in another', () => {
+    const noTheatre = ['pacific', 'europe', withoutTag('theatre')];
+    expect(shown(...noTheatre)).toEqual([]);
+    expect(shown(...noTheatre, withoutTag(null))).toEqual(['midway', 'dday']);
+    expect(shown(...noTheatre, 'battle', withoutTag(null))).toEqual([]);
+  });
+
   it('shows only the events with the tags that are asked for', () => {
     const only = (...ids: string[]) => shown(...hideAllBut(model, ids));
     expect(only('pacific')).toEqual(['midway', 'cairo']);

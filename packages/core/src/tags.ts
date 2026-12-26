@@ -12,6 +12,10 @@ export const withoutTag = (group: string | null): string => `\n${group ?? ''}`;
  * An event needs a shown tag in every group. So hiding "Pacific" hides an event
  * tagged "Pacific" and "battle", even though battles are shown, but not one that
  * is tagged with another theatre as well.
+ *
+ * A group with everything hidden doesn't count once something is picked in
+ * another group. So someone who clears every tag and then picks one sees all the
+ * events with that tag.
  */
 export function tagFilter(
   model: TimelineModel,
@@ -23,9 +27,17 @@ export function tagFilter(
     groups.get(group)!.add(id);
   }
   // Only the groups with something hidden can make a difference.
-  const active = [...groups].filter(
+  const filtered = [...groups].filter(
     ([group, ids]) => hidden.has(withoutTag(group)) || [...ids].some((id) => hidden.has(id)),
   );
+  const picked = filtered.filter(
+    ([group, ids]) =>
+      [...ids].some((id) => !hidden.has(id)) ||
+      // Hidden or not, this only matters if there are such events.
+      (!hidden.has(withoutTag(group)) &&
+        model.events.some((event) => !event.tags.some((id) => ids.has(id)))),
+  );
+  const active = picked.length > 0 ? picked : filtered;
   return ({ tags }) =>
     active.every(([group, ids]) => {
       const own = tags.filter((id) => ids.has(id));
