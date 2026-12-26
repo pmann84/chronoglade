@@ -125,6 +125,7 @@ article p {
   font-weight: 400;
 }
 .mission span {
+  hyphens: auto;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
