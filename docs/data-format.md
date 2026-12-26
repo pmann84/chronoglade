@@ -11,7 +11,7 @@ A timeline is a JSON object with a title and a list of events. Each event needs 
 
 If something is wrong, Chronoglade throws a `TimelineDataError` that lists every problem and where it is, such as `events[3].date`. Fields it doesn't know are listed in `warnings` on the parsed data.
 
-Some fields are checked but not drawn yet. They are marked "not drawn yet" below.
+Some fields are checked but have no effect yet. They are marked "not drawn yet" or "not used yet" below.
 
 ## Dates
 
@@ -27,7 +27,7 @@ Years are never negative: write `2560 BC`, not `-2560`. BCE and CE also work. Th
 
 An event is placed at the start of its date, so `1944` sits at 1 January 1944.
 
-An imprecise date is an object (soft edges are not drawn yet):
+An imprecise date is an object. It is drawn as a bar with soft edges, and `label` replaces the date on the card:
 
 ```json
 { "earliest": "2580 BC", "latest": "2560 BC", "label": "c. 2570 BC" }
@@ -35,31 +35,31 @@ An imprecise date is an object (soft edges are not drawn yet):
 
 ## Events
 
-| Field           | What it is                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| `title`         | Required.                                                                                                    |
-| `date`          | Required, unless there is a `position`.                                                                      |
-| `position`      | For events outside counted time: `"start"`, `"end"`, `{ "before": id }` or `{ "after": id }`. Not drawn yet. |
-| `end`           | Makes the event a span. The bar is not drawn yet.                                                            |
-| `id`            | A name for this event that nothing else uses.                                                                |
-| `summary`       | A sentence or two.                                                                                           |
-| `description`   | The full text. Not drawn yet.                                                                                |
-| `images`        | A list of `{ "src", "alt" }`. Not drawn yet.                                                                 |
-| `links`         | A list of `{ "url", "label" }`. Not drawn yet.                                                               |
-| `tags`          | A list of tag ids. Not used yet.                                                                             |
-| `importance`    | A number. Higher ones will stay visible for longer. Not used yet.                                            |
-| `color`, `icon` | Suggestions that a theme can override. Not used yet.                                                         |
-| `data`          | Anything your own components need. It is passed through untouched.                                           |
+| Field           | What it is                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | Required.                                                                                                                                                                                      |
+| `date`          | Required, unless there is a `position`.                                                                                                                                                        |
+| `position`      | For events outside counted time: `"start"`, `"end"`, `{ "before": id }` or `{ "after": id }`, where the id is an event's or an era's. These are evenly spaced in a dashed stretch of the line. |
+| `end`           | Makes the event a span, drawn as a bar.                                                                                                                                                        |
+| `id`            | A name for this event that nothing else uses.                                                                                                                                                  |
+| `summary`       | A sentence or two.                                                                                                                                                                             |
+| `description`   | The full text. Not drawn yet.                                                                                                                                                                  |
+| `images`        | A list of `{ "src", "alt" }`. Not drawn yet.                                                                                                                                                   |
+| `links`         | A list of `{ "url", "label" }`. Not drawn yet.                                                                                                                                                 |
+| `tags`          | A list of tag ids. Not used yet.                                                                                                                                                               |
+| `importance`    | A number. When there isn't room for every card, higher ones keep their own and lower ones merge. Defaults to 0.                                                                                |
+| `color`, `icon` | Suggestions that a theme can override. Not used yet.                                                                                                                                           |
+| `data`          | Anything your own components need. It is passed through untouched.                                                                                                                             |
 
 ## The rest of the timeline
 
-| Field       | What it is                                                                           |
-| ----------- | ------------------------------------------------------------------------------------ |
-| `view`      | What to show first, as `{ "start", "end" }`. Without it, everything is shown.        |
-| `calendar`  | A custom calendar, described below.                                                  |
-| `eras`      | Named periods, as `{ "title", "start", "end" }`. Not drawn yet.                      |
-| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. Not used yet. |
-| `tagGroups` | Groups of tags, as `{ "id", "label" }`. Not used yet.                                |
+| Field       | What it is                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| `view`      | What to show first, as `{ "start", "end" }`. Without it, everything is shown.                     |
+| `calendar`  | A custom calendar, described below.                                                               |
+| `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color" }`. |
+| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. Not used yet.              |
+| `tagGroups` | Groups of tags, as `{ "id", "label" }`. Not used yet.                                             |
 
 ## Custom calendars
 

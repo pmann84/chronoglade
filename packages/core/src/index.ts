@@ -13,9 +13,10 @@ export type {
   TagDefinition,
   TagGroupDefinition,
   TimelineDefinition,
+  StretchPlace,
+  TimelineEra,
   TimelineEvent,
   TimelineModel,
-  UndatedEvent,
 } from './data.js';
 export type {
   Calendar,

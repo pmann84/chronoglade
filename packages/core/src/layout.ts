@@ -1,54 +1,134 @@
-export interface LayoutItem {
-  id: string;
-  /** Distance along the timeline, in pixels. */
-  at: number;
-}
-
-export interface Slot {
+export interface Lane {
   /** Which side of the line: -1 is above or left, 1 is below or right. */
   side: -1 | 1;
   /** 0 is the layer nearest the line. */
   layer: number;
 }
 
+/** A card on the timeline: one event, or several merged together. */
+export interface Placed extends Lane {
+  /** Distance along the timeline, in pixels. */
+  at: number;
+  /** Indexes of the events it stands for, in order. */
+  members: number[];
+}
+
+interface Entry {
+  at: number;
+  importance: number;
+  members: number[];
+  lane: number;
+}
+
 /**
- * Gives each card a layer where it overlaps nothing. Items must be in order.
- * Items that fit nowhere are left out, and show as a dot until there is room.
+ * Gives every event a place on a card, so that no two cards in a layer overlap.
  *
- * Every event takes part, not only those on screen, so that cards don't jump
+ * `at` must be in order. Where there are more events than layers, the least
+ * important ones merge. A merged card never covers more than `size` pixels of
+ * the timeline, so zooming in always splits it unless its events share a date.
+ *
+ * Every event takes part, not only those on screen, so that cards don't move
  * between layers while the timeline is panned.
  */
 export function placeCards(
-  items: readonly LayoutItem[],
+  at: ArrayLike<number>,
+  importance: ArrayLike<number>,
   size: number,
   layers: number,
-  pinnedId: string | null,
-): Map<string, Slot> {
-  const slots = new Map<string, Slot>();
-  const order: Slot[] = [];
-  for (let layer = 0; layer < layers; layer++) {
-    order.push({ side: -1, layer }, { side: 1, layer });
-  }
-  if (order.length === 0) return slots;
-
-  // The pinned item always gets a card, so its place is kept free.
-  const pinned = pinnedId === null ? undefined : items.find((item) => item.id === pinnedId);
-  if (pinned) slots.set(pinned.id, order[0]!);
-
-  const free = order.map(() => -Infinity);
+): Placed[] {
+  const laneCount = layers * 2;
+  const active: (Entry | null)[] = new Array<Entry | null>(laneCount).fill(null);
+  const entries = new Set<Entry>();
   let flip = 0;
-  for (const item of items) {
-    if (item === pinned) continue;
-    // Try the nearest layers first, and start on the other side each time so that cards alternate.
-    for (let n = 0; n < order.length; n++) {
-      const i = n ^ flip;
-      if (free[i]! > item.at) continue;
-      if (i === 0 && pinned && Math.abs(pinned.at - item.at) < size) continue;
-      free[i] = item.at + size;
-      slots.set(item.id, order[i]!);
-      flip = i % 2 === 0 ? 1 : 0;
-      break;
+
+  const place = (entry: Entry, lane: number) => {
+    active[lane] = entry;
+    entries.add(entry);
+    // Start on the other side next time, so that cards alternate.
+    flip = lane % 2 === 0 ? 1 : 0;
+  };
+  /** Merges two cards at the place of the earlier one, and returns the layer this frees. */
+  const merge = (a: Entry, b: Entry): number => {
+    const [first, second] = a.at <= b.at ? [a, b] : [b, a];
+    for (const member of second.members) first.members.push(member);
+    entries.delete(second);
+    if (active[second.lane] === second) active[second.lane] = null;
+    return second.lane;
+  };
+
+  for (let i = 0; i < at.length; i++) {
+    const position = at[i]!;
+    const weight = importance[i]!;
+
+    let free = -1;
+    for (let n = 0; n < laneCount && free < 0; n++) {
+      // The nearest layers come first, because lanes 0 and 1 are the two sides of layer 0.
+      const occupant = active[n ^ flip];
+      if (!occupant || occupant.at + size <= position) free = n ^ flip;
     }
+
+    if (free < 0) {
+      // Every layer is taken. Find the two least important events, and the two latest merged
+      // cards. Between equals the latest wins, because it is the closest to this event.
+      let least: Entry | null = null;
+      let nextLeast: Entry | null = null;
+      let group: Entry | null = null;
+      let nextGroup: Entry | null = null;
+      for (const occupant of active as Entry[]) {
+        if (occupant.members.length > 1) {
+          if (!group || occupant.at > group.at) [group, nextGroup] = [occupant, group];
+          else if (!nextGroup || occupant.at > nextGroup.at) nextGroup = occupant;
+        } else if (!least || isLess(occupant, least)) {
+          [least, nextLeast] = [occupant, least];
+        } else if (!nextLeast || isLess(occupant, nextLeast)) {
+          nextLeast = occupant;
+        }
+      }
+      // Make room for this event if it matters more than what is there. Otherwise it merges.
+      if (group) {
+        if (least && least.importance < weight) free = merge(group, least);
+        else if (nextGroup && weight > 0) free = merge(group, nextGroup);
+        else group.members.push(i);
+      } else if (nextLeast && nextLeast.importance < weight) {
+        free = merge(least!, nextLeast);
+      } else {
+        least!.members.push(i);
+      }
+    }
+    if (free >= 0) place({ at: position, importance: weight, members: [i], lane: free }, free);
   }
-  return slots;
+
+  return [...entries]
+    .sort((a, b) => a.at - b.at || a.members[0]! - b.members[0]!)
+    .map(({ at: position, members, lane }) => ({
+      at: position,
+      members: members.sort((a, b) => a - b),
+      side: lane % 2 === 0 ? -1 : 1,
+      layer: lane >> 1,
+    }));
+}
+
+function isLess(a: Entry, b: Entry): boolean {
+  return a.importance < b.importance || (a.importance === b.importance && a.at > b.at);
+}
+
+/**
+ * Puts bars in as few rows as possible so that none overlap. `bars` must be in
+ * order of their start. Bars that don't fit in `rows` get -1.
+ */
+export function placeBars(
+  bars: readonly { from: number; to: number }[],
+  rows: number,
+  gap: number,
+): number[] {
+  const ends: number[] = [];
+  return bars.map(({ from, to }) => {
+    let row = ends.findIndex((end) => end + gap <= from);
+    if (row < 0) {
+      if (ends.length >= rows) return -1;
+      row = ends.length;
+    }
+    ends[row] = to;
+    return row;
+  });
 }

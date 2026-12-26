@@ -131,6 +131,23 @@ describe('custom calendars', () => {
   });
 });
 
+describe('ranges', () => {
+  const range = (from: string, to: string, finest?: 'month') =>
+    real.formatRange(real.parse(from).start, real.parse(to).start, finest);
+
+  it('says what both ends share only once', () => {
+    expect(range('1944-06', '1944-12')).toBe('June – December 1944');
+    expect(range('1944-06', '1945-08')).toBe('June 1944 – August 1945');
+    expect(range('1944-06-06', '1944-06-20')).toBe('6 June – 20 June 1944');
+    expect(range('1969-07-20T20:05', '1969-07-20T21:10')).toBe('20 July 1969, 20:05 – 21:10');
+    expect(range('10 BC', '10')).toBe('10 BC – AD 10');
+  });
+
+  it('is no more precise than it is asked to be', () => {
+    expect(range('1944-06', '1944-06-03', 'month')).toBe('June 1944');
+  });
+});
+
 describe('axis marks', () => {
   const labels = (start: string, end: string, gap: number, calendar = real) =>
     calendar

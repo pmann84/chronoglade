@@ -5,6 +5,7 @@ import {
   type Calendar,
   type CalendarDefinition,
   type ParsedDate,
+  type Precision,
 } from './calendar.js';
 
 /** A date that isn't known exactly. */
@@ -18,7 +19,13 @@ export interface ImpreciseDate {
 export type DateValue = string | ImpreciseDate;
 
 /** A place in the order, for something that happened outside counted time. */
-export type Position = 'start' | 'end' | { before: string } | { after: string };
+export type Position =
+  | 'start'
+  | 'end'
+  | { before: string }
+  | { after: string }
+  // TypeScript reads "start" in an imported JSON file as any text. It is checked when it is used.
+  | (string & {});
 
 export interface ImageDefinition {
   src: string;
@@ -86,28 +93,55 @@ export interface TimelineDefinition {
 export interface TimelineEvent {
   id: string;
   title: string;
-  /** Where the event starts, in seconds. The earliest possible time if the date is imprecise. */
+  /** Where the event is shown, in seconds. The middle of the range if the date is imprecise. */
+  at: number;
+  /** The earliest it could start, in seconds. */
   start: number;
-  /** Where the event finishes. The same as `start` unless it is a span or imprecise. */
+  /** The latest it could end. The same as `start` for an exact moment. */
   end: number;
+  /** For an imprecise date, the latest it could start. Otherwise the same as `start`. */
+  startLatest: number;
+  /** For an imprecise date, the earliest it could end. Otherwise the same as `end`. */
+  endEarliest: number;
+  /** True for a span, which has an end as well as a start. */
+  span: boolean;
+  /** True for an event with a position instead of a date. Its times then mean nothing. */
+  undated: boolean;
+  /** Which of the model's undated stretches it is in, if any. */
+  stretch: number | null;
+  /** How precisely the date was written. */
+  precision: Precision;
   dateLabel: string;
   definition: EventDefinition;
 }
 
-export interface UndatedEvent {
+export interface TimelineEra {
   id: string;
   title: string;
-  position: Position;
-  definition: EventDefinition;
+  start: number;
+  end: number;
+  startLatest: number;
+  endEarliest: number;
+  dateLabel: string;
+  definition: EraDefinition;
+}
+
+/** A place between dates where undated events go. */
+export interface StretchPlace {
+  /** Minus infinity for the start of the timeline, and infinity for the end. */
+  time: number;
+  /** Goes before anything dated exactly `time`, not after it. */
+  before: boolean;
 }
 
 export interface TimelineModel {
   title: string;
   calendar: Calendar;
-  /** In date order. */
+  /** In order, with undated events in their places. */
   events: TimelineEvent[];
-  undated: UndatedEvent[];
-  /** The stretch of time the events cover. */
+  eras: TimelineEra[];
+  stretches: StretchPlace[];
+  /** The stretch of time that the events and eras cover. */
   start: number;
   end: number;
   view: { start: number; end: number } | null;
@@ -206,12 +240,18 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     }
   };
 
-  const readDateValue = (value: unknown, path: string) => {
+  interface DateRange {
+    earliest: ParsedDate;
+    latest: ParsedDate;
+    label: string;
+    precision: Precision;
+  }
+  const readDateValue = (value: unknown, path: string): DateRange | null => {
     if (!isObject(value)) {
       const date = readDate(value, path);
       if (!date || !calendar) return null;
       const label = calendar.format(date.start, date.precision);
-      return { from: date.start, to: date.start, last: date.end, label };
+      return { earliest: date, latest: date, label, precision: date.precision };
     }
     const earliest = readDate(value['earliest'], `${path}.earliest`);
     const latest = readDate(value['latest'], `${path}.latest`);
@@ -224,7 +264,25 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
       typeof value['label'] === 'string'
         ? value['label']
         : `${calendar.format(earliest.start, earliest.precision)} – ${calendar.format(latest.start, latest.precision)}`;
-    return { from: earliest.start, to: latest.start, last: latest.end, label };
+    return { earliest, latest, label, precision: earliest.precision };
+  };
+  /** Reads a start and end, and reports an end that comes first. */
+  const readSpan = (from: unknown, to: unknown, startPath: string, endPath: string) => {
+    const first = readDateValue(from, startPath);
+    const last = readDateValue(to, endPath);
+    if (!first || !last) return null;
+    if (last.latest.end <= first.earliest.start) {
+      problem(endPath, 'is before the start.');
+      return null;
+    }
+    return {
+      start: first.earliest.start,
+      startLatest: first.latest.start,
+      endEarliest: Math.max(last.earliest.end, first.earliest.start),
+      end: last.latest.end,
+      precision: first.precision,
+      dateLabel: first.label === last.label ? first.label : `${first.label} – ${last.label}`,
+    };
   };
 
   const ids = new Set<string>();
@@ -236,8 +294,8 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     return given;
   };
 
-  const events: TimelineEvent[] = [];
-  const undated: UndatedEvent[] = [];
+  const dated: TimelineEvent[] = [];
+  const undated: { event: TimelineEvent; position: unknown; path: string }[] = [];
   if (definition.events === undefined) problem('events', 'is required.');
   list(definition.events, 'events').forEach((event, i) => {
     const path = `events[${i}]`;
@@ -257,48 +315,57 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
       problem(path, 'has both a date and a position. Keep only one.');
       return;
     }
+    const shared = { id, title: event.title, definition: event, stretch: null };
     if (event.position !== undefined) {
-      undated.push({ id, title: event.title, position: event.position, definition: event });
+      if (event.end !== undefined) problem(`${path}.end`, 'needs a date to go with it.');
+      const none = { at: 0, start: 0, end: 0, startLatest: 0, endEarliest: 0 };
+      undated.push({
+        event: {
+          ...shared,
+          ...none,
+          span: false,
+          undated: true,
+          precision: 'year',
+          dateLabel: 'Undated',
+        },
+        position: event.position,
+        path: `${path}.position`,
+      });
       return;
     }
     if (event.date === undefined) {
       problem(path, 'needs a date or a position.');
       return;
     }
-    const start = readDateValue(event.date, `${path}.date`);
-    if (event.end === undefined) {
-      if (!start) return;
-      const { from, to, label } = start;
-      events.push({
-        id,
-        title: event.title,
-        start: from,
-        end: to,
-        dateLabel: label,
-        definition: event,
-      });
+    if (event.end !== undefined) {
+      const span = readSpan(event.date, event.end, `${path}.date`, `${path}.end`);
+      if (span) {
+        const at = (span.start + span.startLatest) / 2;
+        dated.push({ ...shared, ...span, at, span: true, undated: false });
+      }
       return;
     }
-    const end = readDateValue(event.end, `${path}.end`);
-    if (!start || !end) return;
-    if (end.last <= start.from) {
-      problem(`${path}.end`, 'is before the start.');
-      return;
-    }
-    events.push({
-      id,
-      title: event.title,
-      start: start.from,
-      end: end.last,
-      dateLabel: start.label === end.label ? start.label : `${start.label} – ${end.label}`,
-      definition: event,
+    const date = readDateValue(event.date, `${path}.date`);
+    if (!date) return;
+    const start = date.earliest.start;
+    const end = date.latest.start;
+    dated.push({
+      ...shared,
+      at: (start + end) / 2,
+      start,
+      end,
+      startLatest: end,
+      endEarliest: start,
+      span: false,
+      undated: false,
+      precision: date.precision,
+      dateLabel: date.label,
     });
   });
   // Array.sort is stable, so events on the same date keep the order they were written in.
-  events.sort((a, b) => a.start - b.start);
+  dated.sort((a, b) => a.at - b.at);
 
-  let start = Infinity;
-  let end = -Infinity;
+  const eras: TimelineEra[] = [];
   list(definition.eras, 'eras').forEach((era, i) => {
     const path = `eras[${i}]`;
     if (!isObject(era)) {
@@ -307,27 +374,15 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     }
     checkKeys(era, KNOWN_KEYS.era, path);
     requireText(era.title, `${path}.title`);
-    takeId(era.id, `era#${i + 1}`, path);
-    const from = readDateValue(era.start, `${path}.start`);
-    const to = readDateValue(era.end, `${path}.end`);
-    if (from && to && to.last <= from.from) problem(`${path}.end`, 'is before the start.');
+    const id = takeId(era.id, `era#${i + 1}`, path);
+    const span = readSpan(era.start, era.end, `${path}.start`, `${path}.end`);
+    if (span) eras.push({ ...span, id, title: era.title, definition: era });
   });
+  eras.sort((a, b) => a.start - b.start);
   list(definition.tags, 'tags').forEach((tag, i) => requireText(tag?.id, `tags[${i}].id`));
   list(definition.tagGroups, 'tagGroups').forEach((group, i) =>
     requireText(group?.id, `tagGroups[${i}].id`),
   );
-
-  for (const [i, event] of (Array.isArray(definition.events) ? definition.events : []).entries()) {
-    const position: unknown = isObject(event) ? event.position : undefined;
-    if (position === undefined || position === 'start' || position === 'end') continue;
-    const path = `events[${i}].position`;
-    const target = isObject(position) ? (position['before'] ?? position['after']) : undefined;
-    if (typeof target !== 'string') {
-      problem(path, 'must be "start", "end", { "before": id } or { "after": id }.');
-    } else if (!ids.has(target)) {
-      problem(path, `points to "${target}", but no event or era has that id.`);
-    }
-  }
 
   let view: TimelineModel['view'] = null;
   if (definition.view !== undefined) {
@@ -339,15 +394,109 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     }
   }
 
+  const groups = placeUndated(undated, dated, eras, problem);
   if (problems.length > 0 || !calendar) throw new TimelineDataError(problems);
 
-  for (const event of events) {
-    start = Math.min(start, event.start);
-    end = Math.max(end, event.end);
+  const events: TimelineEvent[] = [];
+  let next = 0;
+  groups.forEach(({ time, before, events: members }, stretch) => {
+    while (next < dated.length && (before ? dated[next]!.at < time : dated[next]!.at <= time)) {
+      events.push(dated[next++]!);
+    }
+    for (const event of members) events.push({ ...event, stretch });
+  });
+  events.push(...dated.slice(next));
+
+  let start = Infinity;
+  let end = -Infinity;
+  for (const item of [...dated, ...eras]) {
+    start = Math.min(start, item.start);
+    end = Math.max(end, item.end);
   }
-  if (events.length === 0) {
+  if (start > end) {
     start = view?.start ?? 0;
     end = view?.end ?? 0;
   }
-  return { title: definition.title, calendar, events, undated, start, end, view, warnings };
+  return {
+    title: definition.title,
+    calendar,
+    events,
+    eras,
+    stretches: groups.map(({ time, before }) => ({ time, before })),
+    start,
+    end,
+    view,
+    warnings,
+  };
+}
+
+/** Sorts undated events into the places between dates where they belong. */
+function placeUndated(
+  undated: { event: TimelineEvent; position: unknown; path: string }[],
+  dated: TimelineEvent[],
+  eras: TimelineEra[],
+  problem: (path: string, message: string) => void,
+) {
+  const groups: (StretchPlace & { events: TimelineEvent[] })[] = [];
+  const groupAt = (time: number, before: boolean) => {
+    let group = groups.find((g) => g.time === time && g.before === before);
+    if (!group) groups.push((group = { time, before, events: [] }));
+    return group.events;
+  };
+
+  // Eras and spans finish just before their end, but a single moment happens at its own time.
+  const times = new Map<string, { start: number; end: number; moment: boolean }>();
+  for (const { id, at, end, span } of dated) {
+    times.set(id, { start: at, end: span ? end : at, moment: !span });
+  }
+  for (const { id, start, end } of eras) times.set(id, { start, end, moment: false });
+  const homes = new Map<string, TimelineEvent[]>();
+  const undatedIds = new Set(undated.map(({ event }) => event.id));
+
+  // An undated event can point to another one, so go round until nothing more can be placed.
+  let waiting = undated;
+  while (waiting.length > 0) {
+    const later: typeof undated = [];
+    for (const entry of waiting) {
+      const { event, position, path } = entry;
+      let home: TimelineEvent[];
+      if (position === 'start' || position === 'end') {
+        home = groupAt(position === 'start' ? -Infinity : Infinity, position === 'start');
+        home.push(event);
+      } else {
+        const place = isObject(position) ? position : {};
+        const before = place['before'] !== undefined;
+        const target = before ? place['before'] : place['after'];
+        if (typeof target !== 'string' || (before && place['after'] !== undefined)) {
+          problem(path, 'must be "start", "end", { "before": id } or { "after": id }.');
+          continue;
+        }
+        const time = times.get(target);
+        const neighbours = homes.get(target);
+        if (time) {
+          home = groupAt(before ? time.start : time.end, before || !time.moment);
+          home.push(event);
+        } else if (neighbours) {
+          home = neighbours;
+          const index = home.findIndex((other) => other.id === target);
+          home.splice(before ? index : index + 1, 0, event);
+        } else {
+          if (undatedIds.has(target)) later.push(entry);
+          else problem(path, `points to "${target}", but no event or era has that id.`);
+          continue;
+        }
+      }
+      homes.set(event.id, home);
+    }
+    if (later.length === waiting.length) {
+      for (const { path } of later) {
+        problem(path, 'never reaches a date, because it only leads to other undated events.');
+      }
+      break;
+    }
+    waiting = later;
+  }
+  return groups.sort((a, b) =>
+    a.time === b.time ? Number(b.before) - Number(a.before) : a.time - b.time,
+  );
 }

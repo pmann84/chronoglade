@@ -37,22 +37,47 @@ describe('parseTimeline', () => {
         { title: 'Reign', date: '1332 BC', end: '1323 BC' },
       ],
     });
-    expect(events[0]).toMatchObject({ dateLabel: 'c. 2570 BC' });
+    expect(events[0]).toMatchObject({ dateLabel: 'c. 2570 BC', span: false });
     expect(events[0]!.end).toBeGreaterThan(events[0]!.start);
-    expect(events[1]).toMatchObject({ dateLabel: '1332 BC – 1323 BC' });
+    expect(events[0]!.at).toBe((events[0]!.start + events[0]!.end) / 2);
+    expect(events[1]).toMatchObject({ dateLabel: '1332 BC – 1323 BC', span: true });
   });
 
-  it('keeps undated events apart, and checks what they point to', () => {
-    const events = [
-      { title: 'Music', position: 'start' as const },
-      { title: 'Lamps', position: { before: 'trees' } },
-      { title: 'Trees', id: 'trees', date: '1' },
-    ];
-    expect(parseTimeline({ title: 'T', events }).undated.map((e) => e.title)).toEqual([
-      'Music',
-      'Lamps',
+  it('puts undated events in their places, even through other undated events', () => {
+    const { events, stretches } = parseTimeline({
+      title: 'T',
+      events: [
+        { title: 'Last', position: 'end' },
+        { title: 'Before lamps', position: { before: 'lamps' } },
+        { title: 'Lamps', id: 'lamps', position: { before: 'trees' } },
+        { title: 'Sun', date: '3' },
+        { title: 'Trees', id: 'trees', date: '2' },
+        { title: 'After trees', position: { after: 'trees' } },
+        { title: 'Music', position: 'start' },
+        { title: 'After era', position: { after: 'age' } },
+      ],
+      eras: [{ title: 'Age', id: 'age', start: '1', end: '2' }],
+    });
+    expect(events.map((e) => e.title)).toEqual([
+      ...['Music', 'Before lamps', 'Lamps', 'Trees', 'After trees', 'After era', 'Sun', 'Last'],
     ]);
-    expect(problemsIn({ title: 'T', events: events.slice(0, 2) })).toEqual(['events[1].position']);
+    expect(events.map((e) => e.stretch)).toEqual([0, 1, 1, null, 2, 3, null, 4]);
+    expect(stretches).toHaveLength(5);
+  });
+
+  it('refuses positions that lead nowhere', () => {
+    expect(
+      problemsIn({
+        title: 'T',
+        events: [
+          { title: 'A', id: 'a', position: { after: 'b' } },
+          { title: 'B', id: 'b', position: { after: 'a' } },
+          { title: 'C', position: { after: 'missing' } },
+          { title: 'D', position: { before: 'a', after: 'b' } },
+          { title: 'E', position: 'middle' },
+        ],
+      }),
+    ).toEqual([2, 3, 4, 0, 1].map((i) => `events[${i}].position`));
   });
 
   it('reports every problem at once, with its place', () => {

@@ -124,6 +124,25 @@
   },
   "events": [
     {
+      "title": "The Music of the Ainur",
+      "position": "start",
+      "importance": 4,
+      "tags": ["valar"],
+      "summary": "The Ainur sing the history of the world before it is made."
+    },
+    {
+      "title": "The Valar enter the world",
+      "position": "start",
+      "importance": 2,
+      "tags": ["valar"]
+    },
+    {
+      "title": "The Two Lamps are destroyed",
+      "position": "start",
+      "importance": 2,
+      "tags": ["valar"]
+    },
+    {
       "title": "The Two Trees of Valinor wake",
       "date": "1 YT",
       "summary": "Yavanna sings Telperion and Laurelin into being, and the count of time begins.",
@@ -520,6 +539,18 @@
       "date": "120 FO",
       "tags": ["men"],
       "importance": 2
+    },
+    {
+      "title": "Dagor Dagorath, the Last Battle",
+      "position": "end",
+      "importance": 3,
+      "tags": ["valar", "war"]
+    },
+    {
+      "title": "The Second Music",
+      "position": "end",
+      "importance": 2,
+      "tags": ["valar"]
     }
   ],
   "eras": [
@@ -542,6 +573,14 @@
       "title": "Third Age",
       "start": "1 TA",
       "end": "3021 TA"
+    },
+    {
+      "title": "Fourth Age",
+      "start": "1 FO",
+      "end": {
+        "earliest": "120 FO",
+        "latest": "400 FO"
+      }
     }
   ]
 }
