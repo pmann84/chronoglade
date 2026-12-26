@@ -116,6 +116,22 @@ article p {
     var(--cg-surface);
   line-height: 1.15;
 }
+/* At the end of the card, with the text beside it. */
+.mission {
+  position: relative;
+  overflow: hidden;
+}
+.mission:has(img:not([hidden])) {
+  padding-right: 76px;
+}
+.mission img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64px;
+  height: 100%;
+  object-fit: cover;
+}
 .mission.selected {
   border-color: var(--cg-accent);
 }

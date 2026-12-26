@@ -371,6 +371,23 @@ test('steps through events in the details panel, and keeps the card in sight', a
   expect(clear).toBe(true);
 });
 
+test('makes the details bigger, and keeps the card in sight afterwards', async ({ page }) => {
+  await openMerged(page);
+  await page.locator('.cg-event .cg-card').first().click();
+  const usual = (await details(page).boundingBox())!;
+  await page.getByRole('button', { name: 'Make details bigger' }).click();
+  const area = (await stage(page).boundingBox())!;
+  const big = (await details(page).boundingBox())!;
+  expect(big.width).toBeGreaterThan(area.width * 0.9);
+  expect(big.height).toBeGreaterThan(area.height * 0.9);
+  await page.getByRole('button', { name: 'Next event' }).click();
+  await page.getByRole('button', { name: 'Make details smaller' }).click();
+  expect(await details(page).boundingBox()).toEqual(usual);
+  await page.waitForTimeout(400);
+  const card = (await page.locator('.cg-selected .cg-card').boundingBox())!;
+  expect(card.x + card.width <= usual.x || card.y + card.height <= usual.y).toBe(true);
+});
+
 test('searches, and moves between the matches', async ({ page }) => {
   await stage(page).focus();
   await page.keyboard.press('/');

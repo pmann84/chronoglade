@@ -156,6 +156,12 @@ const CSS = `
 /* A line that doesn't fit wraps into a second column, which is out of sight. */
 .cg-text { display: flex; flex-flow: column wrap; align-content: flex-start; justify-content: center; height: 100%; overflow: hidden; }
 .cg-text > * { width: 100%; }
+/* Fills the end of the card, from edge to edge. */
+.cg-picture { float: right; width: 64px; height: calc(100% + 10px); margin: -5px -13px -5px 10px; object-fit: cover; background: color-mix(in srgb, var(--cg-text) 7%, var(--cg-surface)); }
+.cg-faded .cg-picture { opacity: 0.4; }
+/* A thin card needs all of its width for the text. */
+@container cg-card (max-width: 130px) { .cg-picture { display: none; } }
+@container cg-card (min-width: 220px) { .cg-picture { width: 84px; } }
 .cg-more { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .cg-more:empty { display: none; }
 /* A wide merged card has its date next to the count, which leaves two lines for what is inside. */
@@ -207,6 +213,8 @@ const CSS = `
 .cg-trail ol { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0 4px; list-style: none; font-size: 13px; }
 .cg-trail li { color: var(--cg-muted); }
 .cg-trail li + li::before { content: '›'; padding: 0 6px; }
+/* Deep inside merged cards, a phone has no room for every step. */
+.cg-narrow .cg-trail li:not(:first-child, :last-child) { position: absolute; clip-path: inset(50%); }
 .cg-trail li[aria-current] { color: var(--cg-text); font-weight: 600; }
 .cg-bar {
   display: flex;
@@ -321,14 +329,25 @@ const CSS = `
 .cg-narrow :is(.cg-details, .cg-options) { border-width: 1px 0 0; border-radius: 20px 20px 0 0; }
 .cg-details-top, .cg-options-top { display: flex; flex: none; gap: 8px; align-items: center; padding: 10px 10px 4px; }
 .cg-details-count { color: var(--cg-muted); font-size: 13px; }
-.cg-details-top button:last-child, .cg-options-top button { margin-left: auto; }
+.cg-details-expand, .cg-options-top button { margin-left: auto; }
 .cg-details-body, .cg-options-body { flex: 1; min-height: 0; padding: 8px 18px 18px; overflow-y: auto; overscroll-behavior: contain; }
 .cg-details h2, .cg-options h2 { margin: 0; font-family: var(--cg-title-font, inherit); font-size: 20px; line-height: 1.25; }
 .cg-options h2 { padding-left: 8px; font-size: 15px; }
 .cg-details h2:focus { outline: none; }
 .cg-details p { margin: 10px 0 0; line-height: 1.5; }
 .cg-details .cg-details-date { margin-top: 4px; color: var(--cg-muted); }
-.cg-details img { display: block; max-width: 100%; margin-top: 12px; border-radius: 12px; }
+.cg-details figure, .cg-reader figure { margin: 12px 0 0; }
+.cg-details img { display: block; width: auto; max-width: 100%; max-height: 420px; border-radius: 12px; }
+.cg-details figcaption, .cg-reader figcaption { margin-top: 6px; color: var(--cg-muted); font-size: 12px; }
+.cg-broken img { max-height: none; font-style: italic; }
+/* Over everything but the buttons. The text stays narrow enough to read. */
+.chronoglade .cg-details.cg-expanded { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; height: auto; border-width: 1px; border-radius: 18px; }
+.cg-expanded .cg-details-body { font-size: 16px; }
+.cg-expanded .cg-details-body > * { max-width: 760px; margin-inline: auto; }
+.cg-expanded h2 { font-size: 26px; }
+.cg-expanded img { max-height: 60vh; }
+/* Leaves the start of the text in sight. */
+.cg-narrow .cg-details:not(.cg-expanded) img { max-height: 180px; }
 .cg-details ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.5; }
 .cg-details a { position: relative; color: var(--cg-accent); }
 :is(.cg-details, .cg-reader) a .cg-icon { display: inline-block; width: 14px; height: 14px; margin: 0 0 0 4px; vertical-align: -1px; }
@@ -402,7 +421,7 @@ const CSS = `
 .cg-reader ol { margin: 12px 0 0; padding: 0; list-style: none; }
 .cg-reader-event { padding: 14px 0; border-top: 1px solid var(--cg-line); }
 .cg-reader-event ul { margin: 4px 0 0; padding-left: 20px; }
-.cg-reader-event img { display: block; max-width: 100%; margin-top: 8px; }
+.cg-reader-event img { display: block; max-width: 100%; max-height: 420px; }
 .cg-reader a { position: relative; color: LinkText; }
 /* The panel's rows already have gaps. */
 .cg-options .cg-swatch, .cg-options .cg-mark { margin-right: -4px; }

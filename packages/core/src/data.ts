@@ -30,6 +30,10 @@ export type Position =
 export interface ImageDefinition {
   src: string;
   alt: string;
+  /** A smaller copy for the card. Without it, the card uses `src`. */
+  thumbnail?: string;
+  /** Shown under the image in the details, such as who made it. */
+  caption?: string;
 }
 
 export interface LinkDefinition {

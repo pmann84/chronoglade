@@ -23,8 +23,15 @@ export class Details {
   private readonly count: HTMLElement;
   private readonly previous: HTMLButtonElement;
   private readonly next: HTMLButtonElement;
+  private readonly expander: HTMLButtonElement;
 
-  constructor(parent: Element, onStep: (by: 1 | -1) => void, onClose: () => void) {
+  constructor(
+    parent: Element,
+    onStep: (by: 1 | -1) => void,
+    onClose: () => void,
+    /** Called when it goes back to its usual size. */
+    private readonly onShrink: () => void,
+  ) {
     const doc = parent.ownerDocument;
     this.element = add(parent, 'section', 'cg-details');
     this.element.hidden = true;
@@ -33,6 +40,9 @@ export class Details {
     this.previous = addButton(top, 'Previous event', icon(doc, 'M12 4l-6 6 6 6'), () => onStep(-1));
     this.count = add(top, 'span', 'cg-details-count');
     this.next = addButton(top, 'Next event', icon(doc, 'M8 4l6 6-6 6'), () => onStep(1));
+    this.expander = addButton(top, '', '', () => this.expand(!this.expanded));
+    this.expander.classList.add('cg-details-expand');
+    this.expand(false);
     addButton(top, 'Close details', icon(doc, 'M5 5l10 10M15 5L5 15'), onClose);
     const scroller = add(this.element, 'div', 'cg-details-body');
     this.heading = add(scroller, 'h2');
@@ -43,8 +53,28 @@ export class Details {
     this.element.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
-      onClose();
+      if (this.expanded) this.expand(false);
+      else onClose();
     });
+  }
+
+  /** True while it covers the whole timeline. */
+  get expanded(): boolean {
+    return this.element.classList.contains('cg-expanded');
+  }
+
+  private expand(on: boolean): void {
+    const shrinks = this.expanded && !on;
+    this.element.classList.toggle('cg-expanded', on);
+    this.expander.setAttribute('aria-label', on ? 'Make details smaller' : 'Make details bigger');
+    const { ownerDocument: doc } = this.element;
+    this.expander.replaceChildren(
+      icon(
+        doc,
+        on ? 'M17 3l-6 6M11 4v5h5M3 17l6-6M9 16v-5H4' : 'M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6',
+      ),
+    );
+    if (shrinks) this.onShrink();
   }
 
   get isOpen(): boolean {
@@ -73,6 +103,7 @@ export class Details {
 
   hide(): void {
     this.element.hidden = true;
+    this.expand(false);
     this.custom.clear();
   }
 
@@ -88,13 +119,17 @@ export function addContent(
   tags: DetailsProps['tags'],
 ): void {
   const doc = parent.ownerDocument;
-  for (const { src, alt } of asList(definition.images)) {
+  for (const { src, alt, caption } of asList(definition.images)) {
     const url = safeUrl(src, doc, 'image');
     if (url === null) continue;
-    const image = add(parent, 'img');
+    const figure = add(parent, 'figure');
+    const image = add(figure, 'img');
     image.alt = alt ?? '';
     image.loading = 'lazy';
+    // A gap where the image should be says nothing. Its description stays.
+    image.addEventListener('error', () => figure.classList.add('cg-broken'), { once: true });
     image.src = url;
+    if (caption) add(figure, 'figcaption', '', caption);
   }
   if (definition.summary) add(parent, 'p', 'cg-details-summary', definition.summary);
   if (definition.description) addFormatted(parent, definition.description);

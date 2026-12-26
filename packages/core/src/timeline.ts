@@ -15,6 +15,7 @@ import { Reader } from './reading.js';
 import { SearchIndex } from './search.js';
 import { addStyles } from './styles.js';
 import { hideAllBut, splitIntoTracks, tagFilter, withoutTag, type Track } from './tags.js';
+import { safeUrl } from './text.js';
 import { isImage, Look, paint, removeTheme, setIcon, type Theme } from './theme.js';
 import { Viewport, type Camera, type View } from './viewport.js';
 
@@ -137,6 +138,8 @@ interface CardElement {
   date: HTMLSpanElement;
   /** The summary, or what is inside a merged card. */
   more: HTMLElement;
+  /** The first image of an event, at the end of its card. */
+  picture: HTMLImageElement;
   /** What a custom component draws, instead of the title and date. */
   custom: Slot<CardProps> | Slot<MergedCardProps> | null;
   events: TimelineEvent[];
@@ -323,6 +326,10 @@ export class Timeline {
       main,
       (by) => this.step(by),
       () => this.close(),
+      () => {
+        const card = this.placed[this.selectedIndex()];
+        if (card && this.details.isOpen) this.reveal(card);
+      },
     );
     this.overview = new Overview(body, {
       isHorizontal: () => this.horizontal,
@@ -1119,6 +1126,8 @@ export class Timeline {
   }
 
   private coveredLength(): number {
+    // Nothing is in sight behind the bigger details, so what matters is where they go back to.
+    if (this.details.expanded) return 0;
     if (!this.details.isOpen || this.horizontal === this.root.classList.contains('cg-narrow'))
       return 0;
     const { offsetWidth, offsetHeight } = this.details.element;
@@ -1855,7 +1864,7 @@ export class Timeline {
       const key = this.keyOf(placed);
       seen.add(key);
       const element = this.cardFor(key);
-      const { button, stem, card, mark, title, date, more } = element;
+      const { button, stem, card, mark, title, date, more, picture } = element;
       const merged = placed.members.length > 1;
       if (element.shows !== placed || element.search !== matches) {
         element.shows = placed;
@@ -1880,6 +1889,10 @@ export class Timeline {
         setText(date, line);
         const about = merged ? this.mainTitles(placed.members) : events[0]!.definition.summary;
         setText(more, about ?? '');
+        const url = merged ? null : pictureOf(events[0]!, picture.ownerDocument);
+        picture.hidden = url === null;
+        if (url === null) picture.removeAttribute('src');
+        else if (picture.src !== url) picture.src = url;
       }
       const where = place.track.label ? ` in ${place.track.label}` : '';
       const { card: ownCard, mergedCard } = this.options.components ?? {};
@@ -1973,6 +1986,15 @@ export class Timeline {
     item.append(button);
     const stem = span('cg-stem', button);
     const card = span('cg-card', button);
+    const picture = doc.createElement('img');
+    picture.className = 'cg-picture';
+    // The details have its description, and the card's own name says what the event is.
+    picture.alt = '';
+    picture.draggable = false;
+    picture.loading = 'lazy';
+    picture.hidden = true;
+    picture.addEventListener('error', () => (picture.hidden = true));
+    card.append(picture);
     const text = span('cg-text', card);
     const heading = span('cg-title', text);
     const mark = span('cg-mark', heading);
@@ -1992,6 +2014,7 @@ export class Timeline {
       title,
       date,
       more,
+      picture,
       custom: null,
       events: [],
       dateLabel: '',
@@ -2007,6 +2030,12 @@ export class Timeline {
 /** Adds a timeline to an element of the page. */
 export function createTimeline(container: HTMLElement, options: TimelineOptions): Timeline {
   return new Timeline(container, options);
+}
+
+/** The address of the image for an event's card, if it has one. */
+function pictureOf({ definition: { images } }: TimelineEvent, doc: Document): string | null {
+  const first = Array.isArray(images) ? images[0] : undefined;
+  return safeUrl(first?.thumbnail ?? first?.src, doc, 'image');
 }
 
 /** Finds the first and last moments that the data covers. */

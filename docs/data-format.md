@@ -33,21 +33,21 @@ An imprecise date is an object. It is drawn as a bar with soft edges, and `label
 
 ## Events
 
-| Field           | What it is                                                                                                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`         | Required.                                                                                                                                                                                      |
-| `date`          | Required, unless there is a `position`.                                                                                                                                                        |
-| `position`      | For events outside counted time: `"start"`, `"end"`, `{ "before": id }` or `{ "after": id }`, where the id is an event's or an era's. These are evenly spaced in a dashed stretch of the line. |
-| `end`           | Makes the event a span, drawn as a bar.                                                                                                                                                        |
-| `id`            | A name for this event that nothing else uses.                                                                                                                                                  |
-| `summary`       | A sentence or two. The start of it is on the card when there is room.                                                                                                                          |
-| `description`   | The full text, shown in the details panel. See [Formatting](#formatting).                                                                                                                      |
-| `images`        | A list of `{ "src", "alt" }`, shown in the details panel.                                                                                                                                      |
-| `links`         | A list of `{ "url", "label" }`, shown in the details panel. Web and email addresses only.                                                                                                      |
-| `tags`          | A list of tag ids, for filtering, tracks and search.                                                                                                                                           |
-| `importance`    | A number. When there isn't room for every card, higher ones keep their own and lower ones merge. Defaults to 0.                                                                                |
-| `color`, `icon` | How its card, dot and bar look. Without them, it takes those of its first tag that has some. See [Colours and icons](#colours-and-icons).                                                      |
-| `data`          | Anything your own components need. It is passed through untouched.                                                                                                                             |
+| Field           | What it is                                                                                                                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | Required.                                                                                                                                                                                          |
+| `date`          | Required, unless there is a `position`.                                                                                                                                                            |
+| `position`      | For events outside counted time: `"start"`, `"end"`, `{ "before": id }` or `{ "after": id }`, where the id is an event's or an era's. These are evenly spaced in a dashed stretch of the line.     |
+| `end`           | Makes the event a span, drawn as a bar.                                                                                                                                                            |
+| `id`            | A name for this event that nothing else uses.                                                                                                                                                      |
+| `summary`       | A sentence or two. The start of it is on the card when there is room.                                                                                                                              |
+| `description`   | The full text, shown in the details panel. See [Formatting](#formatting).                                                                                                                          |
+| `images`        | A list of `{ "src", "alt" }`. The first one is on the card, and all of them are in the details. Optional: `thumbnail`, a smaller copy for the card, and `caption`, which is shown under the image. |
+| `links`         | A list of `{ "url", "label" }`, shown in the details panel. Web and email addresses only.                                                                                                          |
+| `tags`          | A list of tag ids, for filtering, tracks and search.                                                                                                                                               |
+| `importance`    | A number. When there isn't room for every card, higher ones keep their own and lower ones merge. Defaults to 0.                                                                                    |
+| `color`, `icon` | How its card, dot and bar look. Without them, it takes those of its first tag that has some. See [Colours and icons](#colours-and-icons).                                                          |
+| `data`          | Anything your own components need. It is passed through untouched.                                                                                                                                 |
 
 ## The rest of the timeline
 
