@@ -91,6 +91,7 @@ export class Timeline {
   private target: Camera | null = null;
   private announceTimer: ReturnType<typeof setTimeout> | undefined;
   private reported: View | null = null;
+  private covered: ReturnType<typeof coveredBy> | null = null;
   private readonly observer: ResizeObserver | null;
   private readonly disconnectPointer: () => void;
 
@@ -618,9 +619,23 @@ export class Timeline {
   private rangeInView(): string {
     const { level } = this.current;
     if (level.ordered) return level.events.every((e) => e.undated) ? 'Undated' : level.title;
-    const { start, end } = this.view;
+    const { start, end } = this.datesInView();
     if (start === end) return 'Undated';
     return this.model.calendar.formatRange(start, end);
+  }
+
+  /**
+   * The part of the view that has dates. The view goes further at the ends, to
+   * make room for cards, but that room isn't time that the timeline covers.
+   */
+  private datesInView(): View {
+    if (this.covered?.model !== this.model) this.covered = coveredBy(this.model);
+    let { first, last } = this.covered;
+    // A single moment has no length, so its level covers the time around it.
+    if (first >= last) ({ start: first, end: last } = this.current.level);
+    const inside = (time: number) => Math.min(Math.max(time, first), last);
+    const { view } = this;
+    return { start: inside(view.start), end: inside(view.end) };
   }
 
   /** Describes when some events happened, no more precisely than their dates are written. */
@@ -750,10 +765,10 @@ export class Timeline {
   }
 
   private renderTicks(axis: Axis, lineAt: number, band: number) {
-    const { level, camera, viewport } = this.current;
+    const { level, camera } = this.current;
     const { horizontal } = this;
     const gap = TICK_GAP[horizontal ? 'horizontal' : 'vertical'];
-    const { start, end } = viewport.view(camera);
+    const { start, end } = this.datesInView();
     const ticks =
       level.ordered || start === end
         ? []
@@ -941,6 +956,23 @@ export class Timeline {
 /** Adds a timeline to an element of the page. */
 export function createTimeline(container: HTMLElement, options: TimelineOptions): Timeline {
   return new Timeline(container, options);
+}
+
+/** Finds the first and last moments that the data covers. */
+function coveredBy(model: TimelineModel) {
+  let first = model.view?.start ?? Infinity;
+  // Anything with a length finishes just before its end.
+  let last = model.view ? model.view.end - 1 : -Infinity;
+  for (const event of model.events) {
+    if (event.undated) continue;
+    first = Math.min(first, event.start);
+    last = Math.max(last, event.span ? event.end - 1 : event.end);
+  }
+  for (const era of model.eras) {
+    first = Math.min(first, era.start);
+    last = Math.max(last, era.end - 1);
+  }
+  return { model, first, last };
 }
 
 function setText(node: HTMLElement, text: string) {
