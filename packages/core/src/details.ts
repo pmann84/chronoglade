@@ -1,3 +1,4 @@
+import { Slot, type DetailsProps, type Render } from './components.js';
 import type { TimelineEvent } from './data.js';
 import { add, addButton, icon, setText } from './dom.js';
 import { addMark, type Mark } from './theme.js';
@@ -7,7 +8,10 @@ export interface DetailsPlace {
   /** The event's number in the order, from 1. */
   number: number;
   total: number;
-  tags: (Mark & { label: string })[];
+  mark: Mark;
+  tags: DetailsProps['tags'];
+  /** Draws everything under the title, instead of what is built in. */
+  custom: Render<DetailsProps> | undefined;
 }
 
 /** The panel that shows everything about one event. */
@@ -15,6 +19,7 @@ export class Details {
   readonly element: HTMLElement;
   private readonly heading: HTMLElement;
   private readonly body: HTMLElement;
+  private readonly custom: Slot<DetailsProps>;
   private readonly count: HTMLElement;
   private readonly previous: HTMLButtonElement;
   private readonly next: HTMLButtonElement;
@@ -34,6 +39,7 @@ export class Details {
     // It takes the focus when an event opens, so that a screen reader starts there.
     this.heading.tabIndex = -1;
     this.body = add(scroller, 'div');
+    this.custom = new Slot(add(scroller, 'div'));
     this.element.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
@@ -45,7 +51,7 @@ export class Details {
     return !this.element.hidden;
   }
 
-  show(event: TimelineEvent, { number, total, tags }: DetailsPlace): void {
+  show(event: TimelineEvent, { number, total, mark, tags, custom }: DetailsPlace): void {
     const { definition } = event;
     const doc = this.element.ownerDocument;
     this.element.hidden = false;
@@ -55,7 +61,13 @@ export class Details {
     this.previous.setAttribute('aria-disabled', String(number <= 1));
     this.next.setAttribute('aria-disabled', String(number >= total));
 
+    this.body.parentElement!.scrollTop = 0;
     this.body.replaceChildren();
+    if (custom) {
+      this.custom.show(custom, { event, ...mark, tags });
+      return;
+    }
+    this.custom.clear();
     add(this.body, 'p', 'cg-details-date', event.dateLabel);
     for (const { src, alt } of asList(definition.images)) {
       const url = safeUrl(src, doc, 'image');
@@ -81,11 +93,11 @@ export class Details {
         item.append(tag.label);
       }
     }
-    this.body.parentElement!.scrollTop = 0;
   }
 
   hide(): void {
     this.element.hidden = true;
+    this.custom.clear();
   }
 
   focus(): void {

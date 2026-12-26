@@ -1,6 +1,8 @@
 import { PRECISIONS } from './calendar.js';
 import { focusLevel, topLevel, type Axis, type Level } from './axis.js';
 import { parseTimeline } from './data.js';
+import { Slot, type CardProps, type Components } from './components.js';
+import type { EraProps, MergedCardProps } from './components.js';
 import type { Part, TimelineDefinition, TimelineEvent, TimelineModel } from './data.js';
 import { Details } from './details.js';
 import { add, addButton, icon, setText } from './dom.js';
@@ -21,6 +23,8 @@ export interface TimelineOptions {
   data: TimelineDefinition;
   /** How it looks. Without one, it has the default theme. */
   theme?: Theme;
+  /** Your own cards, era bands and details, in place of the built-in ones. */
+  components?: Components;
   /** Left to right ("horizontal", the default) or top to bottom ("vertical"). */
   direction?: Direction;
   /** Called when someone opens an event, by click, tap or the Enter key. */
@@ -114,6 +118,12 @@ interface CardElement {
   mark: HTMLSpanElement;
   title: HTMLSpanElement;
   date: HTMLSpanElement;
+  /** What a custom component draws, instead of the title and date. */
+  custom: Slot<CardProps> | Slot<MergedCardProps> | null;
+  events: TimelineEvent[];
+  dateLabel: string;
+  /** How many of its events match the search. */
+  found: number;
   /** What its text describes. Placing the cards again makes new objects. */
   shows: Placed | null;
   /** Changes with the search, which changes the text of merged cards. */
@@ -166,6 +176,8 @@ export class Timeline {
   private readonly range: HTMLElement;
   private readonly announcer: HTMLElement;
   private readonly cards = new Map<string, CardElement>();
+  /** Custom era bands, by era. */
+  private readonly eraSlots = new Map<string, Slot<EraProps>>();
   private readonly pools: Record<PoolKind, HTMLElement[]> = {
     era: [],
     stretch: [],
@@ -349,6 +361,10 @@ export class Timeline {
       this.look.apply(this.root);
       this.clearCards();
     }
+    if (next.components !== this.options.components) {
+      this.clearCards();
+      this.clearEras();
+    }
     this.options = next;
     if (model) {
       this.stop();
@@ -526,6 +542,10 @@ export class Timeline {
     clearTimeout(this.announceTimer);
     this.observer?.disconnect();
     this.disconnectPointer();
+    // Custom components may have something to clean up.
+    this.clearCards();
+    this.clearEras();
+    this.details.hide();
     this.root.remove();
   }
 
@@ -786,8 +806,19 @@ export class Timeline {
   }
 
   private clearCards() {
-    for (const { item } of this.cards.values()) item.remove();
+    for (const { item, custom } of this.cards.values()) {
+      custom?.clear();
+      item.remove();
+    }
     this.cards.clear();
+  }
+
+  private clearEras() {
+    for (const slot of this.eraSlots.values()) {
+      slot.clear();
+      slot.element.remove();
+    }
+    this.eraSlots.clear();
   }
 
   private describe() {
@@ -956,7 +987,9 @@ export class Timeline {
     this.details.show(event, {
       number: index + 1,
       total: events.length,
-      tags: event.tags.map((id) => ({ label: labels.get(id) ?? id, ...this.look.tag(id) })),
+      mark: this.look.event(event),
+      tags: event.tags.map((id) => ({ id, label: labels.get(id) ?? id, ...this.look.tag(id) })),
+      custom: this.options.components?.details,
     });
   }
 
@@ -1324,6 +1357,8 @@ export class Timeline {
     const { left } = this.current.camera;
     const axis = this.current.viewport.axis(this.current.camera.scale);
     const nodes = this.pool('era', items.length);
+    const custom = this.options.components?.era;
+    const seen = new Set<string>();
     items.forEach(({ era, from, to, row, tint, color }, i) => {
       const node = nodes[i]!;
       // Browsers can't draw boxes millions of pixels long, so only the visible part is.
@@ -1337,11 +1372,31 @@ export class Timeline {
       const label = node.firstElementChild as HTMLElement;
       const visible = Math.min(end, this.length) - Math.max(start, 0);
       // The name stays in view for as long as its era does.
+      node.classList.toggle('cg-custom', custom !== undefined);
+      if (custom) {
+        seen.add(era.id);
+        label.hidden = true;
+        let slot = this.eraSlots.get(era.id);
+        if (!slot) this.eraSlots.set(era.id, (slot = new Slot(add(node, 'div'))));
+        // The bands are reused as eras come and go, but each era keeps its own element.
+        if (slot.element.parentElement !== node) node.append(slot.element);
+        // Only the part on screen, so that whatever it says can be seen.
+        const from = Math.max(-start, 0);
+        setBox(slot.element, horizontal, from, 0, Math.max(visible, 0), breadth);
+        slot.show(custom, { era, color });
+        return;
+      }
       label.hidden = row < 0 || visible < 30;
       setText(label, era.title);
       const along = Math.max(-start, 0);
       setBox(label, horizontal, along, Math.max(row, 0) * ERA_ROW, visible, ERA_ROW);
     });
+    for (const [id, slot] of this.eraSlots) {
+      if (seen.has(id)) continue;
+      slot.clear();
+      slot.element.remove();
+      this.eraSlots.delete(id);
+    }
   }
 
   private renderStretches(axis: Axis, lineAt: number, band: number) {
@@ -1523,12 +1578,14 @@ export class Timeline {
       seen.add(key);
       const element = this.cardFor(key);
       const { button, stem, card, mark, title, date } = element;
-      const events = placed.members.map((index) => level.events[index]!);
-      const merged = events.length > 1;
+      const merged = placed.members.length > 1;
       if (element.shows !== placed || element.search !== matches) {
         element.shows = placed;
         element.search = matches;
+        const events = placed.members.map((index) => level.events[index]!);
         const found = matches ? events.filter((event) => matches.has(event.id)).length : 0;
+        element.events = events;
+        element.found = found;
         button.dataset['event'] = events[0]!.id;
         button.dataset['track'] = place.track.id;
         button.classList.toggle('cg-merged', merged);
@@ -1539,7 +1596,8 @@ export class Timeline {
         button.classList.toggle('cg-colored', color !== null);
         setIcon(mark, merged ? null : this.look.event(events[0]!).icon);
         setText(title, merged ? `${events.length} events` : events[0]!.title);
-        let line = merged ? this.rangeOf(events) : events[0]!.dateLabel;
+        element.dateLabel = merged ? this.rangeOf(events) : events[0]!.dateLabel;
+        let line = element.dateLabel;
         if (merged && found > 0) line = `${found} ${found === 1 ? 'match' : 'matches'}`;
         setText(date, line);
       }
@@ -1547,6 +1605,7 @@ export class Timeline {
       const label = `${title.textContent}, ${date.textContent}, ${count.seen} of ${count.total}${where}`;
       if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       button.classList.toggle('cg-selected', placed === selected);
+      this.renderCustomCard(element, placed === selected);
 
       // Not a transform: that would stop cards from covering the stems of other events.
       const at = placed.at - camera.left;
@@ -1561,8 +1620,9 @@ export class Timeline {
       const stemFrom = placed.side === -1 ? across + cardDepth : 0;
       setBox(stem, horizontal, 0, stemFrom, 1, placed.side === -1 ? -stemFrom : across);
     });
-    for (const [key, { item }] of this.cards) {
+    for (const [key, { item, custom }] of this.cards) {
       if (seen.has(key)) continue;
+      custom?.clear();
       item.remove();
       this.cards.delete(key);
     }
@@ -1570,6 +1630,32 @@ export class Timeline {
     if (focused && !this.list.contains(this.stage.ownerDocument.activeElement)) {
       if (selected) this.focusSelected();
       else this.stage.focus({ preventScroll: true });
+    }
+  }
+
+  /** Hands a card over to the app's own component, if it has one. */
+  private renderCustomCard(element: CardElement, selected: boolean) {
+    const { card, mergedCard } = this.options.components ?? {};
+    const { events, dateLabel, found, search } = element;
+    const event = events[0]!;
+    if (events.length > 1 ? !mergedCard : !card) return;
+    if (!element.custom) {
+      element.button.classList.add('cg-custom');
+      element.card.replaceChildren();
+      element.custom = new Slot<CardProps>(element.card);
+    }
+    if (events.length > 1) {
+      (element.custom as Slot<MergedCardProps>).show(mergedCard!, {
+        events,
+        dateLabel,
+        color: this.look.shared(events),
+        selected,
+        matches: search ? found : null,
+      });
+    } else {
+      const { color, icon } = this.look.event(event);
+      const match = search ? found > 0 : null;
+      (element.custom as Slot<CardProps>).show(card!, { event, color, icon, selected, match });
     }
   }
 
@@ -1604,6 +1690,10 @@ export class Timeline {
       mark,
       title,
       date,
+      custom: null,
+      events: [],
+      dateLabel: '',
+      found: 0,
       shows: null,
       search: null,
     };
