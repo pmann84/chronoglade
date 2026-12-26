@@ -93,7 +93,7 @@ article p {
   height: 100%;
   padding: 4px 12px;
   border: 1px solid var(--cg-line);
-  border-left: 5px solid var(--cg-accent);
+  border-left: 5px solid var(--cg-color, var(--cg-accent));
   border-radius: 4px;
   background: var(--cg-surface);
   line-height: 1.15;
@@ -113,12 +113,19 @@ article p {
   font-weight: 400;
 }
 .mission time {
+  overflow: hidden;
+  white-space: nowrap;
   color: var(--cg-accent);
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.mission i {
+  font-style: normal;
+  font-weight: 400;
+}
 .mission span {
+  hyphens: auto;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
