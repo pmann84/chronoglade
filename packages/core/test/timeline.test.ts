@@ -92,6 +92,23 @@ it('closes the details when their event is filtered out', () => {
   expect(timeline.state).toMatchObject({ open: 'e1900', tags: null });
 });
 
+it('refuses tags that do not exist', () => {
+  const timeline = createTimeline(document.body, { data });
+  expect(() => timeline.showTags(['od'])).toThrow('There is no tag "od".');
+  expect(timeline.state.tags).toBeNull();
+});
+
+it('keeps the focus on a view option when it is changed', () => {
+  createTimeline(document.body, { data });
+  document.querySelector<HTMLElement>('.cg-bar [aria-label="View options"]')!.click();
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.cg-options input')];
+  const overview = boxes.at(-1)!;
+  overview.focus();
+  overview.click();
+  expect(document.querySelector<HTMLElement>('.cg-overview')!.hidden).toBe(true);
+  expect(document.activeElement).toBe(overview);
+});
+
 it('turns off built-in controls', () => {
   const onEventOpen = vi.fn();
   const controls = { search: false, options: false, zoom: false, overview: false, details: false };

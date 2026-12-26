@@ -37,7 +37,7 @@ export class SearchBar {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
-      } else if (event.key === 'Enter' && event.target === this.input) {
+      } else if (event.key === 'Enter' && event.target === this.input && !event.isComposing) {
         event.preventDefault();
         onStep(event.shiftKey ? -1 : 1);
       }

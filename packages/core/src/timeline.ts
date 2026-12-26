@@ -388,6 +388,8 @@ export class Timeline {
    * needs one from each. Pass null to show everything.
    */
   showTags(ids: readonly string[] | null): void {
+    const unknown = ids?.find((id) => !this.model.tags.some((tag) => tag.id === id));
+    if (unknown !== undefined) throw new RangeError(`There is no tag "${unknown}".`);
     this.setHidden(ids === null ? new Set() : hideAllBut(this.model, ids));
   }
 
@@ -410,7 +412,8 @@ export class Timeline {
   show(part: Part, shown: boolean): void {
     if (shown) this.off.delete(part);
     else this.off.add(part);
-    this.syncControls();
+    this.syncOptions();
+    this.syncOverview();
     this.resize();
     this.reportState();
   }
@@ -698,6 +701,10 @@ export class Timeline {
     if (this.buttons.options.hidden) this.toggleOptions(false, false);
     if (this.buttons.search.hidden) this.searchBar.element.hidden = true;
     if (!this.isOn('details') && this.opened !== null) this.close();
+    this.syncOverview();
+  }
+
+  private syncOverview() {
     this.overview.element.hidden = !this.isOn('overview') || this.off.has('overview');
   }
 
