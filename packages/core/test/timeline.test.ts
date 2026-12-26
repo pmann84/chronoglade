@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTimeline, type EventDefinition } from '../src/index';
+import { createTimeline, type EventDefinition, type TimelineState } from '../src/index';
 
 const events: EventDefinition[] = [{ title: 'Long before', date: '1000', id: 'early' }];
 for (let year = 1900; year < 1940; year++) {
@@ -41,6 +41,86 @@ it('keeps an open merged card spaced by date when everything outside it is remov
   timeline.update({ data: { title: 'Test', events: later } });
   expect(timeline.depth).toBe(1);
   expect(document.querySelectorAll('.cg-tick').length).toBeGreaterThan(2);
+});
+
+const tagged: EventDefinition[] = events.map((event, i) => ({
+  ...event,
+  tags: [i % 2 ? 'odd' : 'even'],
+}));
+const data = {
+  title: 'Test',
+  events: tagged,
+  tags: [
+    { id: 'odd', group: 'kind' },
+    { id: 'even', group: 'kind' },
+  ],
+  tagGroups: [{ id: 'kind', label: 'Kind' }],
+};
+
+it('reports searches, filters, tracks and open events', () => {
+  const states: TimelineState[] = [];
+  const timeline = createTimeline(document.body, {
+    data,
+    onStateChange: (state) => states.push(state),
+  });
+  timeline.search('event 190');
+  expect(states.at(-1)).toMatchObject({ query: 'event 190', matches: 10 });
+  timeline.showTags(['odd']);
+  expect(states.at(-1)).toMatchObject({ tags: ['odd'], matches: 5 });
+  timeline.splitInto('kind');
+  expect(states.at(-1)).toMatchObject({ splitBy: 'kind' });
+  expect(document.querySelectorAll('.cg-track')).toHaveLength(1);
+  timeline.showTags(null);
+  expect(document.querySelectorAll('.cg-track')).toHaveLength(2);
+  timeline.open('e1905');
+  expect(states.at(-1)).toMatchObject({ open: 'e1905' });
+  expect(document.querySelector('.cg-details h2')!.textContent).toBe('Event 1905');
+  timeline.close();
+  expect(states.at(-1)).toMatchObject({ open: null });
+  expect(states).toHaveLength(6);
+});
+
+it('closes the details when their event is filtered out', () => {
+  const timeline = createTimeline(document.body, { data });
+  timeline.open('e1900');
+  timeline.showTags(['even']);
+  expect(timeline.state.open).toBeNull();
+  timeline.showTags([]);
+  expect(document.querySelector<HTMLElement>('.cg-empty')!.hidden).toBe(false);
+  // Opening a hidden event brings it back.
+  timeline.open('e1900');
+  expect(timeline.state).toMatchObject({ open: 'e1900', tags: null });
+});
+
+it('refuses tags that do not exist', () => {
+  const timeline = createTimeline(document.body, { data });
+  expect(() => timeline.showTags(['od'])).toThrow('There is no tag "od".');
+  expect(timeline.state.tags).toBeNull();
+});
+
+it('keeps the focus on a view option when it is changed', () => {
+  createTimeline(document.body, { data });
+  document.querySelector<HTMLElement>('.cg-bar [aria-label="View options"]')!.click();
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.cg-options input')];
+  const overview = boxes.at(-1)!;
+  overview.focus();
+  overview.click();
+  expect(document.querySelector<HTMLElement>('.cg-overview')!.hidden).toBe(true);
+  expect(document.activeElement).toBe(overview);
+});
+
+it('turns off built-in controls', () => {
+  const onEventOpen = vi.fn();
+  const controls = { search: false, options: false, zoom: false, overview: false, details: false };
+  const timeline = createTimeline(document.body, { data, controls, onEventOpen });
+  const visible = [...document.querySelectorAll<HTMLElement>('.cg-bar button')];
+  expect(visible.every((button) => button.hidden)).toBe(true);
+  expect(document.querySelector<HTMLElement>('.cg-overview')!.hidden).toBe(true);
+  timeline.open('e1900');
+  expect(onEventOpen).toHaveBeenCalledOnce();
+  expect(document.querySelector<HTMLElement>('.cg-details')!.hidden).toBe(true);
+  timeline.update({ controls: {} });
+  expect(visible.some((button) => button.hidden)).toBe(false);
 });
 
 describe('the dates shown', () => {

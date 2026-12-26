@@ -1,7 +1,8 @@
 export interface InputTarget {
   /** Whether time runs across the screen (true) or down it. */
   isHorizontal(): boolean;
-  panBy(pixels: number): void;
+  /** Moves along the direction of time, and across it when there are more tracks than fit. */
+  panBy(along: number, across: number): void;
   zoomAt(factor: number, clientX: number, clientY: number): void;
   /** Called when a gesture starts, so that any movement in progress stops. */
   stop(): void;
@@ -21,6 +22,7 @@ export function connectPointer(stage: HTMLElement, target: InputTarget): () => v
   let lastMove = 0;
 
   const along = (dx: number, dy: number) => (target.isHorizontal() ? dx : dy);
+  const across = (dx: number, dy: number) => (target.isHorizontal() ? dy : dx);
 
   const pinch = () => {
     const [a, b] = [...pointers.values()];
@@ -48,6 +50,7 @@ export function connectPointer(stage: HTMLElement, target: InputTarget): () => v
     if (!last) return;
     const before = pinch();
     const delta = along(event.clientX - last.x, event.clientY - last.y);
+    const sideways = across(event.clientX - last.x, event.clientY - last.y);
     travelled += Math.hypot(event.clientX - last.x, event.clientY - last.y);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (!dragging) {
@@ -59,11 +62,12 @@ export function connectPointer(stage: HTMLElement, target: InputTarget): () => v
     }
     const after = pinch();
     if (before && after) {
-      target.panBy(along(after.x - before.x, after.y - before.y));
+      const [dx, dy] = [after.x - before.x, after.y - before.y];
+      target.panBy(along(dx, dy), across(dx, dy));
       target.zoomAt(after.distance / before.distance, after.x, after.y);
       return;
     }
-    target.panBy(delta);
+    target.panBy(delta, sideways);
     const elapsed = Math.max(event.timeStamp - lastMove, 1);
     lastMove = event.timeStamp;
     velocity = velocity * 0.6 + (delta / elapsed) * 0.4;
@@ -92,7 +96,7 @@ export function connectPointer(stage: HTMLElement, target: InputTarget): () => v
     const dx = event.deltaX * unit;
     const dy = event.deltaY * unit;
     if (!event.ctrlKey && (event.shiftKey || Math.abs(dx) > Math.abs(dy))) {
-      target.panBy(-(Math.abs(dx) > Math.abs(dy) ? dx : dy));
+      target.panBy(-(Math.abs(dx) > Math.abs(dy) ? dx : dy), 0);
       return;
     }
     // Trackpad pinches arrive as small wheel movements with ctrlKey set.

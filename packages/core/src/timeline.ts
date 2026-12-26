@@ -1,10 +1,17 @@
 import { PRECISIONS } from './calendar.js';
 import { focusLevel, topLevel, type Axis, type Level } from './axis.js';
 import { parseTimeline } from './data.js';
-import type { TimelineDefinition, TimelineEvent, TimelineModel } from './data.js';
+import type { Part, TimelineDefinition, TimelineEvent, TimelineModel } from './data.js';
+import { Details } from './details.js';
+import { add, addButton, icon, setText } from './dom.js';
+import { fade, setBox, translate } from './draw.js';
 import { connectPointer } from './input.js';
 import { placeBars, placeCards, type Placed } from './layout.js';
+import { Overview } from './overview.js';
+import { Options, SearchBar } from './panels.js';
+import { SearchIndex } from './search.js';
 import { addStyles } from './styles.js';
+import { hideAllBut, splitIntoTracks, tagFilter, withoutTag, type Track } from './tags.js';
 import { Viewport, type Camera, type View } from './viewport.js';
 
 export type Direction = 'horizontal' | 'vertical';
@@ -17,17 +24,83 @@ export interface TimelineOptions {
   onEventOpen?: (event: TimelineEvent) => void;
   /** Called when the visible stretch of time changes, at most once a frame. */
   onViewChange?: (view: View) => void;
+  /** Called when the search, the filters, the tracks or the open event change. */
+  onStateChange?: (state: TimelineState) => void;
+  /** Turns off built-in controls. They are all on by default. */
+  controls?: TimelineControls;
+}
+
+/** Each one can still be used from code when its control is off. */
+export interface TimelineControls {
+  zoom?: boolean;
+  search?: boolean;
+  /** The panel for tags, tracks and what is shown. */
+  options?: boolean;
+  /** The choice of tracks in that panel. */
+  tracks?: boolean;
+  overview?: boolean;
+  /** The panel that opens with an event. Turn it off to show your own from `onEventOpen`. */
+  details?: boolean;
+}
+
+export interface TimelineState {
+  query: string;
+  /** How many events in the current view match the search. */
+  matches: number;
+  /** The tags that are shown, or null when none are hidden. */
+  tags: string[] | null;
+  /** The id of the tag group that the timeline is split by. */
+  splitBy: string | null;
+  hide: Part[];
+  /** The id of the event that is open in the details panel. */
+  open: string | null;
 }
 
 /** A level that is open, and how it was left when a deeper one was opened. */
 interface OpenLevel {
+  /** Its events, including any that are filtered out. */
+  all: readonly TimelineEvent[];
   level: Level;
+  tracks: Track[];
   viewport: Viewport;
   camera: Camera;
   /** Nobody has moved the view yet, so it keeps fitting everything as the size changes. */
   fitted: boolean;
   selected: string | null;
+  /** The track of the card that was selected, because an event can be in several. */
+  selectedTrack: string;
 }
+
+/** A card, and the index of the track it is in. */
+interface TrackCard extends Placed {
+  track: number;
+}
+
+/** Where one track goes, across the direction of time. */
+interface TrackPlace {
+  track: Track;
+  /** Where it starts, and how much room it has. */
+  from: number;
+  size: number;
+  lineAt: number;
+  sides: 1 | 2;
+  layers: number;
+  cardDepth: number;
+  /** The room between the line and the cards after it. */
+  gap: number;
+  bars: BarPlace[];
+  /** The room that the bars take up before the line. */
+  barRoom: number;
+}
+
+interface BarPlace {
+  event: TimelineEvent;
+  from: number;
+  to: number;
+  row: number;
+}
+
+type PoolKind = 'era' | 'stretch' | 'tick' | 'track' | 'bar' | 'dot';
 
 interface CardElement {
   item: HTMLLIElement;
@@ -38,6 +111,8 @@ interface CardElement {
   date: HTMLSpanElement;
   /** What its text describes. Placing the cards again makes new objects. */
   shows: Placed | null;
+  /** Changes with the search, which changes the text of merged cards. */
+  search: unknown;
 }
 
 const CARD = { width: 176, height: 58, gap: 10 };
@@ -56,6 +131,11 @@ const BAR_ROW = 9;
 const MAX_BAR_ROWS = 3;
 /** Dots closer together than this look the same as one. */
 const DOT_GAP = 3;
+const TRACK_LABEL = 24;
+/** The least room for cards in a track. Beyond that, the tracks scroll. */
+const TRACK_CARDS = { horizontal: CARD.height, vertical: 116 };
+/** Below this width, panels open from the bottom instead of the side. */
+const NARROW = 600;
 
 /** A timeline inside an element of the page. The element decides its size. */
 export class Timeline {
@@ -65,25 +145,50 @@ export class Timeline {
   private levels: OpenLevel[];
 
   private readonly root: HTMLElement;
+  private readonly trailBar: HTMLElement;
   private readonly trail: HTMLElement;
   private readonly stage: HTMLElement;
   private readonly line: HTMLElement;
+  private readonly tracks: HTMLElement;
   private readonly list: HTMLElement;
+  private readonly empty: HTMLElement;
+  private readonly overview: Overview;
+  private readonly details: Details;
+  private readonly searchBar: SearchBar;
+  private readonly optionsPanel: Options;
+  private readonly buttons: Record<'search' | 'options', HTMLButtonElement>;
+  private readonly zoomButtons: HTMLButtonElement[];
   private readonly range: HTMLElement;
   private readonly announcer: HTMLElement;
   private readonly cards = new Map<string, CardElement>();
-  private readonly pools: Record<'era' | 'stretch' | 'tick' | 'bar' | 'dot', HTMLElement[]> = {
+  private readonly pools: Record<PoolKind, HTMLElement[]> = {
     era: [],
     stretch: [],
     tick: [],
+    track: [],
     bar: [],
     dot: [],
   };
-  private readonly poolLayers: Record<keyof Timeline['pools'], HTMLElement>;
+  private readonly poolLayers: Record<PoolKind, HTMLElement>;
 
   private size = { width: 0, height: 0 };
   /** Every card at the current zoom, on screen or not. */
-  private placed: Placed[] = [];
+  private placed: TrackCard[] = [];
+  private places: TrackPlace[] = [];
+  /** How far the tracks are scrolled, across the direction of time. */
+  private across = 0;
+  private acrossLimit = 0;
+
+  private index: SearchIndex;
+  private query = '';
+  /** The ids of every event that matches the search, or null without one. */
+  private matches: Set<string> | null = null;
+  private hidden = new Set<string>();
+  private off = new Set<Part>();
+  private splitBy: string | null = null;
+  /** The id of the event in the details panel. */
+  private opened: string | null = null;
+  private lastState = '';
   private placedKey: unknown[] = [];
   private frame = 0;
   private animation = 0;
@@ -100,64 +205,98 @@ export class Timeline {
     this.model = parseTimeline(options.data);
     this.options = { ...options };
 
+    this.index = new SearchIndex(this.model);
+    this.applyOpening();
+
     const doc = container.ownerDocument;
-    const element = (tag: string, className: string, parent: HTMLElement) => {
-      const node = doc.createElement(tag);
-      node.className = className;
-      parent.append(node);
-      return node;
-    };
-    const button = (parent: HTMLElement, label: string, text: string, action: () => void) => {
-      const node = element('button', '', parent) as HTMLButtonElement;
-      node.type = 'button';
-      node.textContent = text;
-      node.setAttribute('aria-label', label);
-      node.addEventListener('click', action);
-    };
+    this.root = add(container, 'div', 'chronoglade');
+    this.trailBar = add(this.root, 'nav', 'cg-trail');
+    this.trailBar.setAttribute('aria-label', 'Focused view');
+    this.trailBar.hidden = true;
+    addButton(this.trailBar, 'Back', '‹ Back', () => this.back());
+    addButton(this.trailBar, 'Back to top', '« Top', () => this.backToTop());
+    this.trail = add(this.trailBar, 'ol');
 
-    this.root = element('div', 'chronoglade', container);
-    const trailBar = element('nav', 'cg-trail', this.root);
-    trailBar.setAttribute('aria-label', 'Focused view');
-    trailBar.hidden = true;
-    button(trailBar, 'Back', '‹ Back', () => this.back());
-    button(trailBar, 'Back to top', '« Top', () => this.backToTop());
-    this.trail = element('ol', '', trailBar);
-
-    this.stage = element('div', 'cg-stage', this.root);
+    const body = add(this.root, 'div', 'cg-body');
+    const main = add(body, 'div', 'cg-main');
+    this.stage = add(main, 'div', 'cg-stage');
     this.stage.tabIndex = 0;
     // Arrow keys must reach the timeline when a screen reader is on.
     this.stage.setAttribute('role', 'application');
     this.stage.setAttribute('aria-roledescription', 'timeline');
-    const layer = () => {
-      const node = element('div', '', this.stage);
+    const layer = (parent: HTMLElement) => {
+      const node = add(parent, 'div');
       node.setAttribute('aria-hidden', 'true');
       return node;
     };
-    const era = layer();
-    this.line = element('div', 'cg-line', this.stage);
-    this.poolLayers = { era, stretch: layer(), tick: layer(), bar: layer(), dot: layer() };
-    this.list = element('ul', 'cg-events', this.stage);
+    const era = layer(this.stage);
+    this.line = add(this.stage, 'div', 'cg-line');
+    const [stretch, tick] = [layer(this.stage), layer(this.stage)];
+    this.tracks = add(this.stage, 'div', 'cg-tracks');
+    const [track, bar, dot] = [layer(this.tracks), layer(this.tracks), layer(this.tracks)];
+    this.poolLayers = { era, stretch, tick, track, bar, dot };
+    this.list = add(this.tracks, 'ul', 'cg-events');
+    this.empty = add(main, 'p', 'cg-empty', 'No events match the filters.');
 
-    const bar = element('div', 'cg-bar', this.root);
-    this.range = element('div', 'cg-range', bar);
+    this.optionsPanel = new Options(main, {
+      onHidden: (hidden) => this.setHidden(hidden),
+      onSplit: (group) => this.splitInto(group),
+      onPart: (part, shown) => this.show(part, shown),
+      onClose: () => this.toggleOptions(false),
+    });
+    this.details = new Details(
+      main,
+      (by) => this.step(by),
+      () => this.close(),
+    );
+    this.overview = new Overview(body, {
+      isHorizontal: () => this.horizontal,
+      viewport: () => this.current.viewport,
+      camera: () => this.current.camera,
+      stop: () => this.stop(),
+      moveTo: (camera) => this.moveTo(camera),
+      animateTo: (camera) => this.animateTo(camera),
+      zoomBy: (factor) => this.zoomBy(factor),
+    });
+
+    this.searchBar = new SearchBar(
+      this.root,
+      (query) => this.search(query),
+      (by) => this.stepMatch(by),
+      () => this.toggleSearch(false),
+    );
+    const controls = add(this.root, 'div', 'cg-bar');
+    this.range = add(controls, 'div', 'cg-range');
+    const magnifier = icon(doc, 'M13 13l4 4M8.5 14a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z');
+    const sliders = icon(doc, 'M3 6h7m4 0h3M12 4v4M3 14h3m4 0h7M8 12v4');
+    this.buttons = {
+      search: addButton(controls, 'Search', magnifier, () => this.toggleSearch()),
+      options: addButton(controls, 'View options', sliders, () => this.toggleOptions()),
+    };
+    for (const button of Object.values(this.buttons)) button.setAttribute('aria-expanded', 'false');
     const control = (label: string, text: string, action: () => void) =>
-      button(bar, label, text, () => {
+      addButton(controls, label, text, () => {
         action();
         this.announceRange();
       });
-    control('Zoom in', '+', () => this.zoomBy(ZOOM_STEP));
-    control('Zoom out', '−', () => this.zoomBy(1 / ZOOM_STEP));
-    control('Show everything', 'Fit', () => this.fit());
-    this.announcer = element('div', 'cg-hidden', this.root);
+    this.zoomButtons = [
+      control('Zoom in', '+', () => this.zoomBy(ZOOM_STEP)),
+      control('Zoom out', '−', () => this.zoomBy(1 / ZOOM_STEP)),
+      control('Show everything', 'Fit', () => this.fit()),
+    ];
+    this.announcer = add(this.root, 'div', 'cg-hidden');
     this.announcer.setAttribute('role', 'status');
     addStyles(this.root);
 
+    this.syncControls();
+    this.root.classList.toggle('cg-narrow', this.narrow);
+    this.root.dataset['direction'] = this.horizontal ? 'horizontal' : 'vertical';
     this.size = this.measure();
     this.levels = [this.startingLevel()];
 
     this.disconnectPointer = connectPointer(this.stage, {
       isHorizontal: () => this.horizontal,
-      panBy: (pixels) => this.panBy(pixels),
+      panBy: (along, across) => this.panBy(along, across),
       zoomAt: (factor, x, y) => {
         const box = this.stage.getBoundingClientRect();
         const at = this.horizontal ? x - box.left : y - box.top;
@@ -169,12 +308,14 @@ export class Timeline {
     });
     this.stage.addEventListener('keydown', this.onKey);
     this.stage.addEventListener('click', this.onClick);
+    this.stage.addEventListener('pointerdown', () => this.toggleOptions(false, false));
 
     this.observer =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.resize());
     this.observer?.observe(this.stage);
     this.describe();
     this.render();
+    this.lastState = JSON.stringify(this.state);
   }
 
   /** The stretch of time on screen, in seconds on the timeline's number line. */
@@ -200,9 +341,102 @@ export class Timeline {
     if (model) {
       this.stop();
       this.replaceModel(model);
-      this.describe();
     }
+    this.syncControls();
+    this.refreshDetails();
     this.resize();
+    this.reportState();
+  }
+
+  /** What is searched for, filtered, split and open. */
+  get state(): TimelineState {
+    return {
+      query: this.query,
+      matches: this.matchesHere().length,
+      tags:
+        this.hidden.size === 0
+          ? null
+          : this.model.tags.map((tag) => tag.id).filter((id) => !this.hidden.has(id)),
+      splitBy: this.splitBy,
+      hide: [...this.off],
+      open: this.opened,
+    };
+  }
+
+  /**
+   * Highlights the events that contain every word of `query`, and fades the
+   * rest. An empty query ends the search.
+   */
+  search(query: string): void {
+    this.query = query;
+    this.matches = this.index.find(query, this.model.events);
+    this.render();
+    this.reportState();
+  }
+
+  /** Moves to the next event that matches the search, going round at the end. */
+  nextMatch(): void {
+    this.stepMatch(1);
+  }
+
+  previousMatch(): void {
+    this.stepMatch(-1);
+  }
+
+  /**
+   * Shows only events with these tags. With tags from several groups, an event
+   * needs one from each. Pass null to show everything.
+   */
+  showTags(ids: readonly string[] | null): void {
+    const unknown = ids?.find((id) => !this.model.tags.some((tag) => tag.id === id));
+    if (unknown !== undefined) throw new RangeError(`There is no tag "${unknown}".`);
+    this.setHidden(ids === null ? new Set() : hideAllBut(this.model, ids));
+  }
+
+  /** Splits the timeline into a track for each tag in a group, or null for one timeline. */
+  splitInto(group: string | null): void {
+    if (group !== null && !this.model.tagGroups.some(({ id }) => id === group)) {
+      throw new RangeError(`There is no tag group "${group}".`);
+    }
+    if (group === this.splitBy) return;
+    this.splitBy = group;
+    this.across = 0;
+    for (const open of this.levels) open.tracks = this.tracksOf(open.level);
+    this.clearCards();
+    this.syncOptions();
+    this.render();
+    this.reportState();
+  }
+
+  /** Shows or hides the eras, the bars for spans or the overview strip. */
+  show(part: Part, shown: boolean): void {
+    if (shown) this.off.delete(part);
+    else this.off.add(part);
+    this.syncOptions();
+    this.syncOverview();
+    this.resize();
+    this.reportState();
+  }
+
+  /** Opens an event, as a click on its card does. */
+  open(id: string): void {
+    if (!this.model.events.some((event) => event.id === id)) {
+      throw new RangeError(`There is no event "${id}".`);
+    }
+    this.openEvent(id);
+  }
+
+  /** Closes the details panel. */
+  close(): void {
+    if (this.opened === null) return;
+    const focused = this.details.element.contains(this.stage.ownerDocument.activeElement);
+    this.opened = null;
+    this.details.hide();
+    if (focused) {
+      this.stage.focus({ preventScroll: true });
+      this.focusSelected();
+    }
+    this.reportState();
   }
 
   /**
@@ -251,8 +485,11 @@ export class Timeline {
       if (!this.model.events.some((event) => event.id === id)) {
         throw new RangeError(`There is no event "${id}".`);
       }
-      // It exists, but not inside the merged card that is open.
-      this.backToTop();
+      // It exists, but it is filtered out, or not inside the merged card that is open.
+      if (!this.levels[0]!.level.events.some((event) => event.id === id)) {
+        this.setHidden(new Set());
+      }
+      if (!this.current.level.events.some((event) => event.id === id)) this.backToTop();
     }
     this.current.selected = id;
     const card = this.placed[this.selectedIndex()];
@@ -302,18 +539,41 @@ export class Timeline {
     return { width: this.stage.clientWidth, height: this.stage.clientHeight };
   }
 
+  private get narrow() {
+    return this.root.clientWidth < NARROW;
+  }
+
   private viewportFor(level: Level): Viewport {
     // A hidden timeline has no size. It is worked out again once it has one.
     return new Viewport(level, { length: this.length || 600, cardLength: this.cardLength });
   }
 
-  private openLevel(level: Level): OpenLevel {
+  private openLevel(level: Level, all: readonly TimelineEvent[]): OpenLevel {
     const viewport = this.viewportFor(level);
-    return { level, viewport, camera: viewport.fit, fitted: true, selected: null };
+    return {
+      all,
+      level,
+      tracks: this.tracksOf(level),
+      viewport,
+      camera: viewport.fit,
+      fitted: true,
+      selected: null,
+      selectedTrack: '',
+    };
+  }
+
+  private tracksOf(level: Level): Track[] {
+    if (this.splitBy === null) {
+      return [{ id: '', label: '', members: level.events.map((_, i) => i) }];
+    }
+    const tags = this.model.tags.filter((tag) => tag.group === this.splitBy);
+    return splitIntoTracks(level.events, tags);
   }
 
   private startingLevel(): OpenLevel {
-    const open = this.openLevel(topLevel(this.model));
+    const { model } = this;
+    const level = topLevel(model, tagFilter(model, this.hidden));
+    const open = this.openLevel(level, model.events);
     if (this.model.view) {
       open.camera = open.viewport.show(this.model.view);
       open.fitted = false;
@@ -329,6 +589,8 @@ export class Timeline {
       current.camera = target;
       current.fitted = fitted;
     }
+    this.root.classList.toggle('cg-narrow', this.narrow);
+    this.root.dataset['direction'] = this.horizontal ? 'horizontal' : 'vertical';
     this.size = this.measure();
     for (const open of this.levels) this.refit(open, this.viewportFor(open.level));
     this.render();
@@ -343,36 +605,172 @@ export class Timeline {
     open.viewport = viewport;
   }
 
-  /** Moves every open level to new data, as far as its events are still there. */
+  /** Sets up what the data asks for at the start. */
+  private applyOpening() {
+    const { tags, splitBy, hide } = this.model.opening;
+    this.hidden = tags === null ? new Set() : hideAllBut(this.model, tags);
+    this.splitBy = splitBy;
+    this.off = new Set(hide);
+  }
+
+  private setHidden(hidden: Set<string>) {
+    this.stop();
+    this.hidden = hidden;
+    this.reopenLevels();
+    this.syncOptions();
+    this.refreshDetails();
+    this.render();
+    this.reportState();
+  }
+
   private replaceModel(model: TimelineModel) {
-    const old = this.levels;
     this.model = model;
+    this.index = new SearchIndex(model);
+    this.matches = this.index.find(this.query, model.events);
+    const known = new Set(model.tags.flatMap((tag) => [tag.id, withoutTag(tag.group)]));
+    this.hidden = new Set([...this.hidden].filter((id) => known.has(id)));
+    if (!model.tagGroups.some((group) => group.id === this.splitBy)) this.splitBy = null;
+    this.reopenLevels();
+  }
+
+  /** Works out every open level again, after the data or the filters change. */
+  private reopenLevels() {
+    const { model } = this;
+    const shows = tagFilter(model, this.hidden);
     const levels: OpenLevel[] = [];
-    for (const open of old) {
+    for (const old of this.levels) {
       const parent = levels[levels.length - 1];
       let next: OpenLevel;
       if (!parent) {
-        next = this.startingLevel();
+        next = this.openLevel(topLevel(model, shows), model.events);
       } else {
-        const ids = new Set(open.level.events.map((event) => event.id));
-        const events = parent.level.events.filter((event) => ids.has(event.id));
+        const ids = new Set(old.all.map((event) => event.id));
+        const events = parent.all.filter((event) => ids.has(event.id));
         if (events.length === 0) break;
-        const ordered = open.level.ordered && events.length === parent.level.events.length;
-        next = this.openLevel(focusLevel(model, this.rangeOf(events), events, ordered));
+        const ordered = old.level.ordered && events.length === parent.all.length;
+        const title = this.rangeOf(events);
+        next = this.openLevel(focusLevel(model, title, events, ordered, shows), events);
       }
-      const view = open.viewport.view(open.camera);
-      const overlaps = view.start < next.level.end && view.end > next.level.start;
-      if (!open.fitted && overlaps && !open.level.ordered && !next.level.ordered) {
-        next.camera = next.viewport.show(view);
-        next.fitted = false;
+      if (!old.fitted && !old.level.ordered && !next.level.ordered) {
+        const view = old.viewport.view(old.camera);
+        if (view.start < next.level.end && view.end > next.level.start) {
+          next.camera = this.keepPlace(old, next.viewport);
+          next.fitted = false;
+        } else if (!parent) {
+          next = this.startingLevel();
+        }
       }
-      if (next.level.events.some((event) => event.id === open.selected)) {
-        next.selected = open.selected;
+      if (next.level.events.some((event) => event.id === old.selected)) {
+        next.selected = old.selected;
+        next.selectedTrack = old.selectedTrack;
       }
       levels.push(next);
     }
     this.levels = levels;
     this.clearCards();
+    this.describe();
+  }
+
+  private keepPlace({ viewport, camera, level }: OpenLevel, next: Viewport): Camera {
+    const same =
+      level.start === next.level.start &&
+      level.end === next.level.end &&
+      level.stretches.length === next.level.stretches.length &&
+      level.stretches.every((stretch, i) => stretch.count === next.level.stretches[i]!.count);
+    if (same) return next.clamp(camera);
+    const middle = viewport.axis(camera.scale).timeAt(camera.left + viewport.frame.length / 2);
+    return next.centreOn(camera.scale, middle);
+  }
+
+  private isOn(control: keyof TimelineControls): boolean {
+    return this.options.controls?.[control] !== false;
+  }
+
+  /** Matches the built-in controls to the options and the data. */
+  private syncControls() {
+    const { model } = this;
+    const parts: Part[] = [];
+    if (model.eras.length > 0) parts.push('eras');
+    if (model.events.some((event) => event.end > event.start)) parts.push('spans');
+    if (this.isOn('overview')) parts.push('overview');
+    const choices = this.optionsPanel.build(model, parts, this.isOn('tracks'));
+    this.syncOptions();
+    this.buttons.options.hidden = !choices || !this.isOn('options');
+    this.buttons.search.hidden = !this.isOn('search');
+    for (const button of this.zoomButtons) button.hidden = !this.isOn('zoom');
+    if (this.buttons.options.hidden) this.toggleOptions(false, false);
+    if (this.buttons.search.hidden) this.searchBar.element.hidden = true;
+    if (!this.isOn('details') && this.opened !== null) this.close();
+    this.syncOverview();
+  }
+
+  private syncOverview() {
+    this.overview.element.hidden = !this.isOn('overview') || this.off.has('overview');
+  }
+
+  private syncOptions() {
+    const { hidden, splitBy, off } = this;
+    this.optionsPanel.sync({ hidden, splitBy, off });
+    // A mark on the button, because some events are missing.
+    this.buttons.options.classList.toggle('cg-filtering', hidden.size > 0);
+    const label = hidden.size > 0 ? 'View options, some events are hidden' : 'View options';
+    this.buttons.options.setAttribute('aria-label', label);
+  }
+
+  private toggleSearch(open = this.searchBar.element.hidden) {
+    this.searchBar.element.hidden = !open;
+    this.buttons.search.setAttribute('aria-expanded', String(open));
+    // The search bar takes room from the timeline.
+    this.resize();
+    if (open) {
+      this.searchBar.focus();
+    } else {
+      if (this.query) this.search('');
+      this.buttons.search.focus({ preventScroll: true });
+    }
+  }
+
+  private toggleOptions(open = this.optionsPanel.element.hidden, focus = true) {
+    this.buttons.options.setAttribute('aria-expanded', String(open));
+    if (this.optionsPanel.element.hidden !== open) return;
+    this.optionsPanel.element.hidden = !open;
+    if (!focus) return;
+    if (open) this.optionsPanel.focus();
+    else this.buttons.options.focus({ preventScroll: true });
+  }
+
+  private reportState() {
+    const text = JSON.stringify(this.state);
+    if (text === this.lastState) return;
+    this.lastState = text;
+    this.options.onStateChange?.(this.state);
+  }
+
+  /** The indexes of the events in the current view that match the search. */
+  private matchesHere(): number[] {
+    const { matches } = this;
+    if (!matches) return [];
+    return this.current.level.events.flatMap((event, i) => (matches.has(event.id) ? [i] : []));
+  }
+
+  private stepMatch(by: 1 | -1) {
+    const found = this.matchesHere();
+    if (found.length === 0) return;
+    const { level, viewport, camera, selected } = this.current;
+    let from = level.events.findIndex((event) => event.id === selected);
+    if (from < 0) {
+      // Start from what is on screen.
+      const first = this.firstEventAfter(viewport.axis(camera.scale), camera.left);
+      from = by === 1 ? first - 1 : first;
+    }
+    const next =
+      by === 1
+        ? (found.find((i) => i > from) ?? found[0]!)
+        : (found.findLast((i) => i < from) ?? found[found.length - 1]!);
+    const { id, title } = level.events[next]!;
+    this.select(id);
+    this.announce(`${title}, ${found.indexOf(next) + 1} of ${found.length} matches`);
+    if (this.opened !== null) this.openEvent(id, false);
   }
 
   private clearCards() {
@@ -388,7 +786,8 @@ export class Timeline {
       `${title}, ${count} ${count === 1 ? 'event' : 'events'}. ` +
         'Use the arrow keys to move between events, Enter to open one, and plus and minus to zoom.',
     );
-    this.root.firstElementChild!.toggleAttribute('hidden', this.depth === 0);
+    this.trailBar.hidden = this.depth === 0;
+    this.empty.hidden = count > 0;
     this.trail.replaceChildren(
       ...this.levels.map((open, i) => {
         const item = this.stage.ownerDocument.createElement('li');
@@ -399,8 +798,9 @@ export class Timeline {
     );
   }
 
-  private panBy(pixels: number) {
+  private panBy(pixels: number, across = 0) {
     const { scale, left } = this.current.camera;
+    this.across = Math.min(Math.max(this.across - across, 0), this.acrossLimit);
     this.moveTo(this.current.viewport.clamp({ scale, left: left - pixels }));
   }
 
@@ -463,11 +863,28 @@ export class Timeline {
     this.animation = requestAnimationFrame(step);
   }
 
-  private reveal(card: Placed) {
+  /** Moves a card into view, clear of a details panel that covers the end of the timeline. */
+  private reveal(card: TrackCard) {
     const { viewport, camera } = this.current;
+    const place = this.places[card.track];
+    if (place && this.acrossLimit > 0) {
+      const top = place.from + this.across;
+      const visible = this.places.reduce((sum, { size }) => sum + size, 0) - this.acrossLimit;
+      const least = top + place.size - visible;
+      this.across = Math.min(Math.max(this.across, least), Math.max(top, 0));
+      this.across = Math.min(Math.max(this.across, 0), this.acrossLimit);
+    }
+    const length = this.length - this.coveredLength();
     const at = card.at - camera.left;
-    if (at >= CARD_OFFSET && at + this.cardLength <= this.length) return;
-    this.animateTo(viewport.clamp({ scale: camera.scale, left: card.at - this.length / 2 }));
+    const end = at - CARD_OFFSET + this.cardLength - CARD.gap;
+    if (at >= CARD_OFFSET && end <= length) return;
+    this.animateTo(viewport.clamp({ scale: camera.scale, left: card.at - length / 2 }));
+  }
+
+  private coveredLength(): number {
+    if (!this.details.isOpen || this.horizontal === this.narrow) return 0;
+    const { offsetWidth, offsetHeight } = this.details.element;
+    return this.horizontal ? offsetWidth : offsetHeight;
   }
 
   private readonly onClick = (event: MouseEvent) => {
@@ -475,6 +892,7 @@ export class Timeline {
     const id = target?.dataset['event'];
     if (id === undefined) return;
     this.current.selected = id;
+    this.current.selectedTrack = target!.dataset['track'] ?? '';
     // A bar belongs to one event, even if that event's card is merged.
     if (target!.classList.contains('cg-span')) this.openEvent(id);
     else this.openSelected();
@@ -487,22 +905,58 @@ export class Timeline {
     else this.focusOn(card);
   }
 
-  private openEvent(id: string) {
+  private openEvent(id: string, focus = true) {
+    // Select it first, because that can lead to another level or change the filters.
     this.select(id);
-    this.focusSelected();
+    if (this.isOn('details')) {
+      this.opened = id;
+      this.refreshDetails();
+      // The panel may cover it now.
+      const card = this.placed[this.selectedIndex()];
+      if (card) this.reveal(card);
+      if (focus) this.details.focus();
+    } else if (focus) {
+      this.focusSelected();
+    }
+    this.reportState();
     const event = this.model.events.find((e) => e.id === id);
     if (event) this.options.onEventOpen?.(event);
   }
 
+  /** Moves the details panel to the event before or after the one it shows. */
+  private step(by: 1 | -1) {
+    const { events } = this.current.level;
+    const next = events[events.findIndex((event) => event.id === this.opened) + by];
+    if (next) this.openEvent(next.id, false);
+  }
+
+  /** Updates the details panel, or closes it if its event is no longer in view. */
+  private refreshDetails() {
+    if (this.opened === null) return;
+    const { events } = this.current.level;
+    const index = events.findIndex((event) => event.id === this.opened);
+    if (index < 0) {
+      this.close();
+      return;
+    }
+    const event = events[index]!;
+    const labels = new Map(this.model.tags.map((tag) => [tag.id, tag.label]));
+    this.details.show(event, {
+      number: index + 1,
+      total: events.length,
+      tags: event.tags.map((id) => labels.get(id) ?? id),
+    });
+  }
+
   /** Opens a merged card, which then takes over the whole area. */
-  private focusOn(card: Placed) {
+  private focusOn(card: TrackCard) {
     this.stop();
     const { level } = this.current;
     const events = card.members.map((index) => level.events[index]!);
     const title = this.rangeOf(events);
     // Spreading them out by date would only merge them all again.
     const ordered = events.length === level.events.length;
-    this.levels.push(this.openLevel(focusLevel(this.model, title, events, ordered)));
+    this.levels.push(this.openLevel(focusLevel(this.model, title, events, ordered), events));
     this.changeLevel();
     this.stage.focus({ preventScroll: true });
     this.announce(`Focused on ${events.length} events, ${title}`);
@@ -522,7 +976,10 @@ export class Timeline {
 
   private changeLevel() {
     this.clearCards();
+    this.across = 0;
     this.describe();
+    this.refreshDetails();
+    this.reportState();
     // The trail takes up room when it appears, or when it wraps onto another line.
     this.resize();
   }
@@ -533,8 +990,21 @@ export class Timeline {
     const go = (index: number) => {
       const card = this.placed[Math.min(Math.max(index, 0), last)];
       if (!card) return;
+      this.current.selectedTrack = this.current.tracks[card.track]!.id;
       this.select(this.current.level.events[card.members[0]!]!.id);
       this.focusSelected();
+    };
+    /** Goes to the nearest card in the track before or after this one. */
+    const changeTrack = (by: 1 | -1) => {
+      const from = this.placed[index];
+      if (!from) return go(Math.max(visible, 0));
+      let nearest = -1;
+      this.placed.forEach((card, i) => {
+        if (card.track !== from.track + by) return;
+        const best = this.placed[nearest];
+        if (!best || Math.abs(card.at - from.at) < Math.abs(best.at - from.at)) nearest = i;
+      });
+      if (nearest >= 0) go(nearest);
     };
     const index = this.selectedIndex();
     // With nothing selected, start from what is on screen.
@@ -543,6 +1013,12 @@ export class Timeline {
       this.zoomBy(factor);
       this.announceRange();
     };
+    const [back, on] = this.horizontal ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+    if (this.current.tracks.length > 1 && (event.key === back || event.key === on)) {
+      changeTrack(event.key === on ? 1 : -1);
+      event.preventDefault();
+      return;
+    }
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
@@ -566,8 +1042,14 @@ export class Timeline {
       case '_':
         zoom(1 / ZOOM_STEP);
         break;
+      case '/':
+        if (!this.isOn('search')) return;
+        this.toggleSearch(true);
+        break;
       case 'Escape':
-        if (this.current.selected !== null) {
+        if (this.opened !== null) {
+          this.close();
+        } else if (this.current.selected !== null) {
           this.select(null);
           this.stage.focus({ preventScroll: true });
         } else if (this.depth > 0) {
@@ -589,10 +1071,14 @@ export class Timeline {
 
   /** Which card holds the selected event, or -1. */
   private selectedIndex(): number {
-    const { selected, level } = this.current;
+    const { selected, selectedTrack, level, tracks } = this.current;
     if (selected === null) return -1;
-    const index = level.events.findIndex((event) => event.id === selected);
-    return this.placed.findIndex((card) => card.members.includes(index));
+    const event = level.events.findIndex((e) => e.id === selected);
+    const holds = (card: TrackCard) => card.members.includes(event);
+    const inTrack = this.placed.findIndex(
+      (card) => tracks[card.track]?.id === selectedTrack && holds(card),
+    );
+    return inTrack >= 0 ? inTrack : this.placed.findIndex(holds);
   }
 
   private focusSelected() {
@@ -600,9 +1086,9 @@ export class Timeline {
     if (card) this.cards.get(this.keyOf(card))?.button.focus({ preventScroll: true });
   }
 
-  private keyOf(card: Placed): string {
+  private keyOf(card: TrackCard): string {
     const first = this.current.level.events[card.members[0]!]!.id;
-    return card.members.length === 1 ? `event:${first}` : `merged:${first}`;
+    return `${card.members.length === 1 ? 'event' : 'merged'}:${card.track}:${first}`;
   }
 
   private announce(message: string) {
@@ -659,27 +1145,27 @@ export class Timeline {
     const { horizontal } = this;
     const { level, viewport, camera } = this.current;
     const axis = viewport.axis(camera.scale);
-    const direction = horizontal ? 'horizontal' : 'vertical';
-    this.root.dataset['direction'] = direction;
-
-    const eras = this.placeEras(axis);
-    const bars = this.placeSpans(axis);
     const breadth = horizontal ? this.size.height : this.size.width;
-    const band = BAND[direction];
-    const gutter = eras.rows * ERA_ROW;
-    const barRoom = bars.rows * BAR_ROW;
-    // The bars sit just before the line, and the date labels just after it.
-    const lineAt = Math.round((breadth + gutter + barRoom - band) / 2);
+    const eras = this.placeEras(axis);
+    const band = BAND[horizontal ? 'horizontal' : 'vertical'];
+    const lineAt = this.placeTracks(axis, breadth, eras.rows * ERA_ROW, band);
     setBox(this.line, horizontal, 0, lineAt, this.length, LINE);
 
     this.renderEras(eras.items, breadth);
     this.renderStretches(axis, lineAt, band);
     this.renderTicks(axis, lineAt, band);
-    this.renderSpans(bars.items, lineAt);
-    this.renderCards(axis, lineAt - gutter - barRoom, lineAt, barRoom, band);
-    this.renderDots(axis, lineAt);
+    this.renderTracks();
+    this.renderSpans();
+    this.renderCards(axis);
+    this.renderDots(axis);
 
-    this.range.textContent = this.rangeInView();
+    const label = this.rangeInView();
+    this.range.textContent = label;
+    if (!this.overview.element.hidden) {
+      const shown = this.off.has('eras') ? [] : this.model.eras;
+      this.overview.render({ eras: shown, matches: this.matches, label });
+    }
+    this.renderSearch();
     const view = viewport.view(camera);
     if (this.reported?.start !== view.start || this.reported.end !== view.end) {
       this.reported = view;
@@ -687,8 +1173,101 @@ export class Timeline {
     }
   }
 
+  private renderSearch() {
+    if (this.searchBar.element.hidden) return;
+    const found = this.matchesHere();
+    const { level, selected } = this.current;
+    const at = found.findIndex((i) => level.events[i]!.id === selected);
+    let status = '';
+    if (this.matches) {
+      if (found.length === 0) status = 'No matches';
+      else if (at >= 0) status = `${at + 1} of ${found.length}`;
+      else status = `${found.length} ${found.length === 1 ? 'match' : 'matches'}`;
+    }
+    this.searchBar.sync(this.query, status, found.length > 0);
+  }
+
+  /** Works out where the line and each track go. Returns the place of the line. */
+  private placeTracks(axis: Axis, breadth: number, gutter: number, band: number): number {
+    const { tracks } = this.current;
+    const { horizontal } = this;
+    const depth = horizontal ? CARD.height : CARD.width;
+    const layersIn = (room: number) =>
+      Math.min(Math.max(Math.floor(room / (depth + CARD.gap)), 1), MAX_LAYERS);
+    // A narrow vertical timeline has thinner cards rather than none.
+    const depthIn = (room: number, layers: number) =>
+      Math.max(Math.min(depth, room / layers - CARD.gap), 40);
+
+    if (this.splitBy === null) {
+      this.acrossLimit = 0;
+      const track = tracks[0]!;
+      const { bars, room: barRoom } = this.placeSpans(axis, track);
+      // The bars sit just before the line, and the date labels just after it.
+      const lineAt = Math.round((breadth + gutter + barRoom - band) / 2);
+      const room = lineAt - gutter - barRoom - CARD.gap;
+      const layers = layersIn(room);
+      const cardDepth = depthIn(room, layers);
+      const gap = band - LINE / 2;
+      this.places = [
+        { track, from: 0, size: breadth, lineAt, sides: 2, layers, cardDepth, gap, bars, barRoom },
+      ];
+      setBox(this.tracks, horizontal, 0, 0, this.length, breadth);
+      return lineAt;
+    }
+
+    // The dates stay in place along one edge, and the tracks share the rest.
+    const lineAt = gutter + 10;
+    const start = lineAt + band;
+    const room = Math.max(breadth - start, 0);
+    const before = horizontal ? TRACK_LABEL : 6;
+    const spans = tracks.map((track) => this.placeSpans(axis, track));
+    const least = TRACK_CARDS[horizontal ? 'horizontal' : 'vertical'] + before + CARD.gap * 2;
+    const sizes = spans.map((span) => Math.max(room / tracks.length, least + span.room));
+    const total = sizes.reduce((sum, size) => sum + size, 0);
+    this.acrossLimit = Math.max(total - room, 0);
+    // Less than a pixel over is only rounding.
+    if (this.acrossLimit < 1) this.acrossLimit = 0;
+    this.across = Math.min(this.across, this.acrossLimit);
+    let from = -this.across;
+    this.places = tracks.map((track, i) => {
+      const { bars, room: barRoom } = spans[i]!;
+      const size = sizes[i]!;
+      const cards = size - before - barRoom - CARD.gap;
+      const layers = layersIn(cards);
+      const place: TrackPlace = {
+        track,
+        from,
+        size,
+        lineAt: from + before + barRoom,
+        sides: 1,
+        layers,
+        cardDepth: depthIn(cards, layers),
+        gap: CARD.gap,
+        bars,
+        barRoom,
+      };
+      from += size;
+      return place;
+    });
+    setBox(this.tracks, horizontal, 0, start, this.length, room);
+    return lineAt;
+  }
+
+  private renderTracks() {
+    const { horizontal } = this;
+    const shown = this.splitBy === null ? [] : this.places;
+    this.root.classList.toggle('cg-split', shown.length > 0);
+    const nodes = this.pool('track', shown.length);
+    shown.forEach(({ track, from, size, lineAt }, i) => {
+      const node = nodes[i]!;
+      setBox(node, horizontal, 0, from, this.length, size);
+      node.style.setProperty('--cg-line-at', `${lineAt - from - LINE / 2}px`);
+      setText(node.firstElementChild!, track.label);
+    });
+  }
+
   /** Reuses elements between frames. Returns `count` elements of one kind. */
-  private pool(kind: keyof Timeline['pools'], count: number): HTMLElement[] {
+  private pool(kind: PoolKind, count: number): HTMLElement[] {
     const nodes = this.pools[kind];
     while (nodes.length < count) {
       const node = this.stage.ownerDocument.createElement('div');
@@ -706,7 +1285,7 @@ export class Timeline {
   private placeEras(axis: Axis) {
     const { level, camera } = this.current;
     const { eras } = this.model;
-    if (level.ordered) return { items: [], rows: 0 };
+    if (level.ordered || this.off.has('eras')) return { items: [], rows: 0 };
     const all = eras.map((era) => ({ era, from: axis.at(era.start), to: axis.at(era.end, true) }));
     const rows = placeBars(all, MAX_ERA_ROWS, 0);
     return {
@@ -747,7 +1326,7 @@ export class Timeline {
     const { level, camera } = this.current;
     const { horizontal } = this;
     // When everything shares one date the order is all there is, and there is no gap to mark.
-    const shown = level.ordered && !level.events[0]!.undated ? [] : level.stretches;
+    const shown = level.ordered && !level.events[0]?.undated ? [] : level.stretches;
     const nodes = this.pool('stretch', shown.length);
     shown.forEach((_, i) => {
       const node = nodes[i]!;
@@ -787,102 +1366,132 @@ export class Timeline {
   }
 
   /** Finds rows for spans and imprecise dates, which are drawn as bars beside the line. */
-  private placeSpans(axis: Axis) {
+  private placeSpans(axis: Axis, track: Track): { bars: BarPlace[]; room: number } {
     const { level, camera } = this.current;
-    if (level.ordered) return { items: [], rows: 0 };
-    const all = level.bars.map((event) => ({
+    if (level.ordered || this.off.has('spans')) return { bars: [], room: 0 };
+    let events = level.bars;
+    if (this.splitBy !== null) {
+      const ids = new Set(track.members.map((i) => level.events[i]!.id));
+      events = events.filter((event) => ids.has(event.id));
+    }
+    const all = events.map((event) => ({
       event,
       from: axis.at(event.start),
       to: axis.at(event.end, true),
     }));
     const rows = placeBars(all, MAX_BAR_ROWS, 2);
+    const used = rows.reduce((most, row) => Math.max(most, row + 1), 0);
     return {
-      items: all
+      bars: all
         .map((item, i) => ({ ...item, row: rows[i]! }))
         .filter(
           ({ from, to, row }) =>
             row >= 0 && to - from > DOT_GAP && to > camera.left && from < camera.left + this.length,
         ),
-      rows: Math.max(...rows, -1) + 1,
+      room: used * BAR_ROW,
     };
   }
 
-  private renderSpans(items: ReturnType<Timeline['placeSpans']>['items'], lineAt: number) {
+  private renderSpans() {
     const { horizontal } = this;
     const { camera, viewport, selected } = this.current;
     const axis = viewport.axis(camera.scale);
+    const items = this.places.flatMap(({ bars, lineAt, track }) =>
+      bars.map((bar) => ({ ...bar, lineAt, track: track.id })),
+    );
     const nodes = this.pool('bar', items.length);
-    items.forEach(({ event, from, to, row }, i) => {
+    items.forEach(({ event, from, to, row, lineAt, track }, i) => {
       const node = nodes[i]!;
       const start = Math.max(from - camera.left, -OFFSCREEN);
       const end = Math.min(to - camera.left, this.length + OFFSCREEN);
       setBox(node, horizontal, start, lineAt - (row + 1) * BAR_ROW, end - start, BAR_ROW - 3);
       node.dataset['event'] = event.id;
+      node.dataset['track'] = track;
       node.classList.toggle('cg-selected', event.id === selected);
+      node.classList.toggle('cg-faded', this.matches?.has(event.id) === false);
       const solidFrom = event.span ? axis.at(event.startLatest) : (from + to) / 2;
       const solidTo = event.span ? axis.at(event.endEarliest, true) : (from + to) / 2;
       fade(node, horizontal, start, end, solidFrom - camera.left, solidTo - camera.left);
     });
   }
 
-  private renderDots(axis: Axis, lineAt: number) {
-    const { level, camera } = this.current;
-    const spots: number[] = [];
-    const first = this.firstEventAfter(axis, camera.left - OFFSCREEN);
-    let last = -Infinity;
-    for (let i = first; i < level.events.length; i++) {
-      const at = axis.eventAt(i) - camera.left;
-      if (at > this.length + OFFSCREEN) break;
-      if (at - last < DOT_GAP) continue;
-      last = at;
-      spots.push(at);
+  private renderDots(axis: Axis) {
+    const { camera } = this.current;
+    const spots: { at: number; lineAt: number }[] = [];
+    for (const { track, lineAt } of this.places) {
+      const first = this.firstEventAfter(axis, camera.left - OFFSCREEN, track.members);
+      let last = -Infinity;
+      for (let i = first; i < track.members.length; i++) {
+        const at = axis.eventAt(track.members[i]!) - camera.left;
+        if (at > this.length + OFFSCREEN) break;
+        if (at - last < DOT_GAP) continue;
+        last = at;
+        spots.push({ at, lineAt });
+      }
     }
     const nodes = this.pool('dot', spots.length);
-    spots.forEach((at, i) => {
+    spots.forEach(({ at, lineAt }, i) => {
       nodes[i]!.style.transform = translate(this.horizontal, at, lineAt + LINE / 2);
     });
   }
 
-  private firstEventAfter(axis: Axis, position: number): number {
+  /** Finds the first of some events, given by index, that is at or after a position. */
+  private firstEventAfter(axis: Axis, position: number, members?: readonly number[]): number {
     let low = 0;
-    let high = this.current.level.events.length;
+    let high = members ? members.length : this.current.level.events.length;
     while (low < high) {
       const middle = (low + high) >> 1;
-      if (axis.eventAt(middle) < position) low = middle + 1;
+      if (axis.eventAt(members ? members[middle]! : middle) < position) low = middle + 1;
       else high = middle;
     }
     return low;
   }
 
-  private renderCards(axis: Axis, before: number, lineAt: number, barRoom: number, band: number) {
-    const { level, camera, viewport } = this.current;
-    const { horizontal } = this;
-    const depth = horizontal ? CARD.height : CARD.width;
-    const room = before - CARD.gap;
-    const layers = Math.min(Math.max(Math.floor(room / (depth + CARD.gap)), 1), MAX_LAYERS);
-    // A narrow vertical timeline has thinner cards rather than none.
-    const cardDepth = Math.max(Math.min(depth, room / layers - CARD.gap), 40);
-    const cardLength = this.cardLength - CARD.gap;
-
-    // Panning keeps the zoom, so the cards only need placing again after a zoom.
-    const key = [viewport, camera.scale, layers];
-    if (key.some((part, i) => part !== this.placedKey[i])) {
-      this.placedKey = key;
-      const { events } = level;
-      this.placed = placeCards(
-        events.map((_, i) => axis.eventAt(i)),
-        level.importance,
+  /** Gives every event a card. Panning keeps the zoom, so this is only needed after a zoom. */
+  private placeAllCards(axis: Axis) {
+    const { level, camera, viewport, tracks } = this.current;
+    const key = [viewport, camera.scale, tracks, ...this.places.map((place) => place.layers)];
+    if (
+      key.length === this.placedKey.length &&
+      key.every((part, i) => part === this.placedKey[i])
+    ) {
+      return;
+    }
+    this.placedKey = key;
+    this.placed = this.places.flatMap(({ track, layers, sides }, index) => {
+      const { members } = track;
+      const cards = placeCards(
+        members.map((i) => axis.eventAt(i)),
+        members.map((i) => level.importance[i]!),
         this.cardLength,
         layers,
+        sides,
       );
-    }
+      return cards.map((card) => ({
+        ...card,
+        track: index,
+        members: card.members.map((i) => members[i]!),
+      }));
+    });
+  }
+
+  private renderCards(axis: Axis) {
+    const { level, camera } = this.current;
+    const { horizontal, matches } = this;
+    const cardLength = this.cardLength - CARD.gap;
+    this.placeAllCards(axis);
+    const counts = this.places.map(() => ({ total: 0, seen: 0 }));
+    for (const card of this.placed) counts[card.track]!.total++;
 
     const focused = this.list.contains(this.stage.ownerDocument.activeElement);
     const selected = this.placed[this.selectedIndex()];
     const from = camera.left - cardLength - OFFSCREEN;
     const to = camera.left + this.length + OFFSCREEN;
     const seen = new Set<string>();
-    this.placed.forEach((placed, i) => {
+    this.placed.forEach((placed) => {
+      const count = counts[placed.track]!;
+      count.seen++;
+      const place = this.places[placed.track]!;
       // The selected card keeps its element when it is off screen, so it doesn't lose focus.
       if ((placed.at < from || placed.at > to) && placed !== selected) return;
       const key = this.keyOf(placed);
@@ -891,25 +1500,33 @@ export class Timeline {
       const { button, stem, card, title, date } = element;
       const events = placed.members.map((index) => level.events[index]!);
       const merged = events.length > 1;
-      if (element.shows !== placed) {
+      if (element.shows !== placed || element.search !== matches) {
         element.shows = placed;
+        element.search = matches;
+        const found = matches ? events.filter((event) => matches.has(event.id)).length : 0;
         button.dataset['event'] = events[0]!.id;
+        button.dataset['track'] = place.track.id;
         button.classList.toggle('cg-merged', merged);
+        button.classList.toggle('cg-match', found > 0);
+        button.classList.toggle('cg-faded', matches !== null && found === 0);
         setText(title, merged ? `${events.length} events` : events[0]!.title);
-        setText(date, merged ? this.rangeOf(events) : events[0]!.dateLabel);
+        let line = merged ? this.rangeOf(events) : events[0]!.dateLabel;
+        if (merged && found > 0) line = `${found} ${found === 1 ? 'match' : 'matches'}`;
+        setText(date, line);
       }
-      const label = `${title.textContent}, ${date.textContent}, ${i + 1} of ${this.placed.length}`;
+      const where = place.track.label ? ` in ${place.track.label}` : '';
+      const label = `${title.textContent}, ${date.textContent}, ${count.seen} of ${count.total}${where}`;
       if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       button.classList.toggle('cg-selected', placed === selected);
 
       // Not a transform: that would stop cards from covering the stems of other events.
       const at = placed.at - camera.left;
+      const { lineAt, cardDepth, barRoom, gap } = place;
       const [left, top] = horizontal ? [at, lineAt] : [lineAt, at];
       button.style.left = `${left.toFixed(2)}px`;
       button.style.top = `${top.toFixed(2)}px`;
       const near = placed.layer * (cardDepth + CARD.gap);
-      const across =
-        placed.side === -1 ? -barRoom - CARD.gap - near - cardDepth : band - LINE / 2 + near;
+      const across = placed.side === -1 ? -barRoom - CARD.gap - near - cardDepth : gap + near;
       setBox(card, horizontal, -CARD_OFFSET, across, cardLength, cardDepth);
       const stemFrom = placed.side === -1 ? across + cardDepth : 0;
       setBox(stem, horizontal, 0, stemFrom, 1, placed.side === -1 ? -stemFrom : across);
@@ -947,7 +1564,16 @@ export class Timeline {
     const title = span('cg-title', card);
     const date = span('cg-date', card);
     this.list.append(item);
-    const created: CardElement = { item, button, stem, card, title, date, shows: null };
+    const created: CardElement = {
+      item,
+      button,
+      stem,
+      card,
+      title,
+      date,
+      shows: null,
+      search: null,
+    };
     this.cards.set(key, created);
     return created;
   }
@@ -973,49 +1599,4 @@ function coveredBy(model: TimelineModel) {
     last = Math.max(last, era.end - 1);
   }
   return { model, first, last };
-}
-
-function setText(node: HTMLElement, text: string) {
-  if (node.textContent !== text) node.textContent = text;
-}
-
-function translate(horizontal: boolean, along: number, across: number): string {
-  const [x, y] = horizontal ? [along, across] : [across, along];
-  return `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
-}
-
-function setBox(
-  node: HTMLElement,
-  horizontal: boolean,
-  along: number,
-  across: number,
-  length: number,
-  depth: number,
-) {
-  const [left, top, width, height] = horizontal
-    ? [along, across, length, depth]
-    : [across, along, depth, length];
-  Object.assign(node.style, {
-    left: `${left}px`,
-    top: `${top}px`,
-    width: `${width}px`,
-    height: `${height}px`,
-  });
-}
-
-/** Fades the ends of a bar, between its edges and where it is certain. */
-function fade(
-  node: HTMLElement,
-  horizontal: boolean,
-  start: number,
-  end: number,
-  solidFrom: number,
-  solidTo: number,
-) {
-  const soft = solidFrom > start + 0.5 || solidTo < end - 0.5;
-  const mask = soft
-    ? `linear-gradient(to ${horizontal ? 'right' : 'bottom'}, transparent, ` +
-      `#000 ${(solidFrom - start).toFixed(1)}px, #000 ${(solidTo - start).toFixed(1)}px, transparent)`
-    : '';
-  if (node.style.maskImage !== mask) node.style.maskImage = mask;
 }

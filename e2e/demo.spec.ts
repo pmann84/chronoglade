@@ -5,6 +5,7 @@ const range = (page: Page) => page.locator('.cg-range');
 const places = (page: Page) =>
   page.locator('.cg-dot').evaluateAll((dots) => dots.map((dot) => dot.getAttribute('style')));
 const stage = (page: Page) => page.getByRole('application');
+const details = (page: Page) => page.getByRole('region', { name: 'Event details' });
 
 /** On a phone, the choices are behind a button that shows the current timeline. */
 async function choose(page: Page, label: 'Timeline' | 'Direction', value: string) {
@@ -49,7 +50,11 @@ test('moves through events with the keyboard and opens one', async ({ page }) =>
   await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/2 of \d+$/);
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
-  await expect(page.locator('footer')).toContainText('The Music of the Ainur');
+  await expect(details(page).getByRole('heading')).toHaveText('The Music of the Ainur');
+  await expect(details(page).getByRole('heading')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(details(page)).toBeHidden();
+  await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/^The Music/);
   await page.keyboard.press('Escape');
   await expect(stage(page)).toBeFocused();
 });
@@ -72,7 +77,7 @@ test('drags along the direction of time without opening an event', async ({ page
     await page.mouse.move(x - 150, y - 150, { steps: 5 });
     await page.mouse.up();
     await expect.poll(() => places(page)).not.toEqual(before);
-    await expect(page.locator('footer')).toContainText('Drag to move');
+    await expect(details(page)).toBeHidden();
   }
 });
 
@@ -108,7 +113,7 @@ test('opens an event with a click or tap', async ({ page }) => {
   const card = page.locator('.cg-event:not(.cg-merged) .cg-card').first();
   const title = await card.locator('.cg-title').textContent();
   await card.click();
-  await expect(page.locator('footer')).toContainText(title!);
+  await expect(details(page).getByRole('heading')).toHaveText(title!);
 });
 
 test('works in a plain page without React', async ({ page }) => {
@@ -122,6 +127,7 @@ test('keeps the selected event on screen while zooming in to its day', async ({ 
   // This one keeps its own card on any size of screen, whichever fonts are installed.
   const card = page.locator('.cg-event', { hasText: 'Sauron forges the One Ring' });
   await card.locator('.cg-card').click();
+  await page.getByRole('button', { name: 'Close details' }).click();
   await expect(card).toBeFocused();
   const day = /\d+ \S+ 1600 SA/;
   for (let i = 0; i < 60 && !day.test((await range(page).textContent())!); i++) {
@@ -132,15 +138,16 @@ test('keeps the selected event on screen while zooming in to its day', async ({ 
   await expect(range(page)).toHaveText(day);
 });
 
-test('leaves a card where it is when it is selected', async ({ page }) => {
-  for (const card of await page.locator('.cg-event:not(.cg-merged) .cg-card').all()) {
-    const before = await card.boundingBox();
-    const stageBox = (await stage(page).boundingBox())!;
-    // One that runs off the end is brought into view, which is meant to move it.
-    if (before!.x + before!.width > stageBox.x + stageBox.width) continue;
-    if (before!.y + before!.height > stageBox.y + stageBox.height) continue;
-    await card.click({ position: { x: 5, y: 5 } });
-    expect(await card.boundingBox()).toEqual(before);
+test('leaves a card where it is when it is selected', async ({ page, isMobile }) => {
+  // A details panel covers part of the timeline, and may move a card clear of it.
+  const names = isMobile ? ['The Two Trees'] : ['The Music', 'The Elves awake', 'Sauron forges'];
+  for (const name of names) {
+    const card = page.locator('.cg-event:not(.cg-merged)', { hasText: name }).first();
+    const before = await card.locator('.cg-card').boundingBox();
+    await card.locator('.cg-card').click();
+    await expect(details(page)).toBeVisible();
+    expect(await card.locator('.cg-card').boundingBox()).toEqual(before);
+    await page.getByRole('button', { name: 'Close details' }).click();
   }
 });
 
@@ -219,4 +226,115 @@ test('folds the choices away on a phone without moving the timeline', async ({
   const { x, y, width, height } = before!;
   await page.mouse.click(x + width / 2, y + height - 5);
   await expect(direction).toBeHidden();
+});
+
+test('steps through events in the details panel, and keeps the card in sight', async ({ page }) => {
+  await page.locator('.cg-event', { hasText: 'Sauron forges' }).locator('.cg-card').click();
+  const heading = details(page).getByRole('heading');
+  await expect(heading).toHaveText('Sauron forges the One Ring');
+  await page.getByRole('button', { name: 'Next event' }).click();
+  await expect(heading).toHaveText('War of the Elves and Sauron begins');
+  await page.getByRole('button', { name: 'Previous event' }).click();
+  await expect(heading).toHaveText('Sauron forges the One Ring');
+  await page.waitForTimeout(400);
+  const card = (await page.locator('.cg-selected .cg-card').boundingBox())!;
+  const panel = (await details(page).boundingBox())!;
+  const clear = card.x + card.width <= panel.x || card.y + card.height <= panel.y;
+  expect(clear).toBe(true);
+});
+
+test('searches, and moves between the matches', async ({ page }) => {
+  await stage(page).focus();
+  await page.keyboard.press('/');
+  const box = page.getByRole('searchbox');
+  await expect(box).toBeFocused();
+  // The search bar takes some room, so count the cards once it is there.
+  await page.waitForTimeout(300);
+  const cards = await page.locator('.cg-event').count();
+  await box.fill('feanor');
+  await expect(page.getByRole('search').getByRole('status')).toHaveText('1 match');
+  await expect(page.locator('.cg-event')).toHaveCount(cards);
+  await expect(page.locator('.cg-match')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('search').getByRole('status')).toHaveText('1 of 1');
+  await expect(page.locator('.cg-match.cg-selected')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(page.locator('.cg-match')).toHaveCount(0);
+});
+
+test('filters by tag', async ({ page }) => {
+  const options = page.getByRole('region', { name: 'View options' });
+  const button = page.getByRole('button', { name: /^View options/ });
+  await button.click();
+  await options.getByRole('button', { name: 'Hide all Peoples' }).click();
+  await options.getByRole('checkbox', { name: 'Dwarves' }).check();
+  await expect(stage(page)).toHaveAccessibleName(/, 6 events\./);
+  await expect(button).toHaveAccessibleName('View options, some events are hidden');
+  await options.getByRole('button', { name: 'Show all Peoples' }).click();
+  await expect(stage(page)).toHaveAccessibleName(/, 71 events\./);
+  await page.keyboard.press('Escape');
+  await expect(options).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+test('splits into tracks that scroll and can be reached with the keyboard', async ({ page }) => {
+  const button = page.getByRole('button', { name: /^View options/ });
+  await button.click();
+  await page.getByRole('combobox', { name: 'Split into tracks' }).selectOption('peoples');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cg-track')).toHaveCount(7);
+  const direction = await page.locator('.chronoglade').getAttribute('data-direction');
+  await stage(page).focus();
+  await page.keyboard.press('Home');
+  await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/in Valar and Maiar$/);
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press(direction === 'horizontal' ? 'ArrowDown' : 'ArrowRight');
+  }
+  await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/in Other$/);
+  await page.waitForTimeout(400);
+  const card = (await page.locator('.cg-event:focus .cg-card').boundingBox())!;
+  const area = (await stage(page).boundingBox())!;
+  expect(card.x + card.width).toBeLessThanOrEqual(area.x + area.width + 1);
+  expect(card.y + card.height).toBeLessThanOrEqual(area.y + area.height + 1);
+});
+
+test('moves and zooms with the overview strip', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const strip = (await page.locator('.cg-overview').boundingBox())!;
+  const horizontal = strip.width > strip.height;
+  const length = horizontal ? strip.width : strip.height;
+  const at = (part: number): [number, number] =>
+    horizontal
+      ? [strip.x + length * part, strip.y + strip.height / 2]
+      : [strip.x + strip.width / 2, strip.y + length * part];
+  const place = async () => {
+    const box = (await page.locator('.cg-window').boundingBox())!;
+    const [from, size] = horizontal ? [box.x - strip.x, box.width] : [box.y - strip.y, box.height];
+    return { from: from / length, to: (from + size) / length };
+  };
+  const drag = async (from: number, to: number) => {
+    await page.mouse.move(...at(from));
+    await page.mouse.down();
+    await page.mouse.move(...at(to), { steps: 6 });
+    await page.mouse.up();
+  };
+
+  const full = await place();
+  await drag(full.from, 0.5);
+  await expect.poll(async () => (await place()).from).toBeCloseTo(0.5, 1);
+  expect((await place()).to).toBeCloseTo(full.to, 1);
+
+  await drag(0.75, 0.5);
+  await expect.poll(async () => (await place()).from).toBeCloseTo(0.25, 1);
+
+  // Tapping outside the window goes there.
+  await page.mouse.click(...at(0.9));
+  await expect.poll(async () => (await place()).to).toBeGreaterThan(0.9);
+
+  const window = page.getByRole('slider', { name: 'Part of the timeline on screen' });
+  await window.focus();
+  const before = await place();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => (await place()).from).toBeLessThan(before.from);
 });

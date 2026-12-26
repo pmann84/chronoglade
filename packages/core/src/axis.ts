@@ -31,9 +31,12 @@ export interface LevelStretch {
 
 const HALF_DAY = 43_200;
 
+/** Says which events are shown. The rest are left out of the level. */
+type Filter = (event: TimelineEvent) => boolean;
+
 /** The level that shows the whole timeline. */
-export function topLevel(model: TimelineModel): Level {
-  return buildLevel(model, model.title, model.events, model.start, model.end);
+export function topLevel(model: TimelineModel, shows: Filter = () => true): Level {
+  return buildLevel(model, model.title, model.events, model.start, model.end, shows);
 }
 
 /** The level for the events inside a merged card. With `ordered`, dates don't decide the spacing. */
@@ -42,6 +45,7 @@ export function focusLevel(
   title: string,
   events: readonly TimelineEvent[],
   ordered: boolean,
+  shows: Filter = () => true,
 ): Level {
   const dated = events.filter((event) => !event.undated);
   const times = dated.map((event) => event.at);
@@ -49,18 +53,19 @@ export function focusLevel(
   const end = Math.max(...times);
   // Zooming can't separate events that share a date, so they are spread out in order instead.
   if (dated.length === 0 || start === end || ordered) {
+    const shown = events.filter(shows);
     return {
       title,
-      events,
+      events: shown,
       start: dated.length ? start : 0,
       end: dated.length ? start : 0,
-      stretches: [{ time: -Infinity, before: true, count: events.length }],
-      slots: events.map((_, place) => ({ stretch: 0, place })),
+      stretches: [{ time: -Infinity, before: true, count: shown.length }],
+      slots: shown.map((_, place) => ({ stretch: 0, place })),
       ordered: true,
-      ...details(events),
+      ...details(shown),
     };
   }
-  return buildLevel(model, title, events, start, end);
+  return buildLevel(model, title, events, start, end, shows);
 }
 
 function buildLevel(
@@ -69,10 +74,14 @@ function buildLevel(
   events: readonly TimelineEvent[],
   start: number,
   end: number,
+  shows: Filter,
 ): Level {
+  // Hidden events still count here, so that filtering doesn't change which dates are covered.
+  const ordered = events.length > 0 && events.every((event) => event.undated);
+  const shown = events.filter(shows);
   const stretches: LevelStretch[] = [];
   const indexes = new Map<number, number>();
-  const slots = events.map((event) => {
+  const slots = shown.map((event) => {
     if (event.stretch === null) return null;
     let stretch = indexes.get(event.stretch);
     if (stretch === undefined) {
@@ -82,13 +91,12 @@ function buildLevel(
     }
     return { stretch, place: stretches[stretch]!.count++ };
   });
-  const ordered = events.every((event) => event.undated);
   // A single moment has no length, so show a day around it.
   if (!ordered && start === end) {
     start -= HALF_DAY;
     end += HALF_DAY;
   }
-  return { title, events, start, end, stretches, slots, ordered, ...details(events) };
+  return { title, events: shown, start, end, stretches, slots, ordered, ...details(shown) };
 }
 
 function details(events: readonly TimelineEvent[]) {

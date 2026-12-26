@@ -1,9 +1,4 @@
-import {
-  Timeline,
-  type Direction,
-  type TimelineDefinition,
-  type TimelineEvent,
-} from 'chronoglade-react';
+import { Timeline, type Direction, type TimelineDefinition } from 'chronoglade-react';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
@@ -25,7 +20,6 @@ function watchPortrait(onChange: () => void) {
 export function App() {
   const [timeline, setTimeline] = useState(timelines[0]!);
   const [chosen, setChosen] = useState<Direction | null>(null);
-  const [opened, setOpened] = useState<TimelineEvent | null>(null);
   // On a phone the choices are folded away behind a button. Wider screens always show them.
   const [choosing, setChoosing] = useState(false);
   const chooser = useRef<HTMLButtonElement>(null);
@@ -64,7 +58,6 @@ export function App() {
               value={timeline.id}
               onChange={(e) => {
                 setTimeline(timelines.find((t) => t.id === e.target.value)!);
-                setOpened(null);
                 fold();
               }}
             >
@@ -91,22 +84,8 @@ export function App() {
         </div>
       </header>
       <main onPointerDownCapture={() => setChoosing(false)}>
-        <Timeline
-          key={timeline.id}
-          data={timeline.data}
-          direction={direction}
-          onEventOpen={setOpened}
-        />
+        <Timeline key={timeline.id} data={timeline.data} direction={direction} />
       </main>
-      <footer aria-live="polite">
-        {opened ? (
-          <>
-            <strong>{opened.title}</strong> ({opened.dateLabel}). {opened.definition.summary}
-          </>
-        ) : (
-          'Drag to move, scroll or pinch to zoom, and tap an event to open it.'
-        )}
-      </footer>
     </div>
   );
 }

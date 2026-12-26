@@ -27,6 +27,8 @@ interface Entry {
  * important ones merge. A merged card never covers more than `size` pixels of
  * the timeline, so zooming in always splits it unless its events share a date.
  *
+ * With one side, every card goes after the line.
+ *
  * Every event takes part, not only those on screen, so that cards don't move
  * between layers while the timeline is panned.
  */
@@ -35,8 +37,9 @@ export function placeCards(
   importance: ArrayLike<number>,
   size: number,
   layers: number,
+  sides: 1 | 2 = 2,
 ): Placed[] {
-  const laneCount = layers * 2;
+  const laneCount = layers * sides;
   const active: (Entry | null)[] = new Array<Entry | null>(laneCount).fill(null);
   const entries = new Set<Entry>();
   let flip = 0;
@@ -45,7 +48,7 @@ export function placeCards(
     active[lane] = entry;
     entries.add(entry);
     // Start on the other side next time, so that cards alternate.
-    flip = lane % 2 === 0 ? 1 : 0;
+    flip = sides === 2 && lane % 2 === 0 ? 1 : 0;
   };
   /** Merges two cards at the place of the earlier one, and returns the layer this frees. */
   const merge = (a: Entry, b: Entry): number => {
@@ -103,8 +106,8 @@ export function placeCards(
     .map(({ at: position, members, lane }) => ({
       at: position,
       members: members.sort((a, b) => a - b),
-      side: lane % 2 === 0 ? -1 : 1,
-      layer: lane >> 1,
+      side: sides === 2 && lane % 2 === 0 ? -1 : 1,
+      layer: Math.floor(lane / sides),
     }));
 }
 
