@@ -107,6 +107,10 @@ export function App() {
         onKeyDown={(e) => {
           if (e.key === 'Escape') fold();
         }}
+        onBlur={(e) => {
+          // The open choices would cover whatever has the focus next.
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setChoosing(false);
+        }}
       >
         <h1>Chronoglade</h1>
         <button

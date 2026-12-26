@@ -340,7 +340,7 @@ export class Timeline {
     this.zoomButtons = [
       control('Zoom in', '+', () => this.zoomBy(ZOOM_STEP)),
       control('Zoom out', '−', () => this.zoomBy(1 / ZOOM_STEP)),
-      control('Show everything', 'Fit', () => this.fit()),
+      control('Fit everything', 'Fit', () => this.fit()),
     ];
     this.announcer = add(this.root, 'div', 'cg-hidden');
     this.announcer.setAttribute('role', 'status');
@@ -371,6 +371,11 @@ export class Timeline {
     this.stage.addEventListener('keydown', this.onKey);
     this.stage.addEventListener('click', this.onClick);
     this.stage.addEventListener('pointerdown', () => this.toggleOptions(false, false));
+    // The panel can cover whatever the focus goes to next.
+    this.optionsPanel.element.addEventListener('focusout', ({ relatedTarget: next }) => {
+      if (!next || next === this.buttons.options) return;
+      if (!this.optionsPanel.element.contains(next as Node)) this.toggleOptions(false, false);
+    });
 
     this.observer =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.resize());
@@ -741,6 +746,11 @@ export class Timeline {
     this.refreshDetails();
     this.render();
     this.reportState();
+    // The list says this itself.
+    if (!this.reading) {
+      const { length } = this.levels[0]!.level.events;
+      this.announce(`Showing ${length} of ${this.model.events.length} events`);
+    }
   }
 
   private replaceModel(model: TimelineModel) {
@@ -1816,6 +1826,8 @@ export class Timeline {
     const heading = span('cg-title', card);
     const mark = span('cg-mark', heading);
     const title = span('', heading);
+    // Keeps the title and the date apart for anything that reads the text.
+    card.append(' ');
     const date = span('cg-date', card);
     this.list.append(item);
     const created: CardElement = {

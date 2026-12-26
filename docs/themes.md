@@ -44,4 +44,4 @@ Colours and icons work as they do in [the data](data-format.md#colours-and-icons
 
 ## Readable colours
 
-The default theme's colours meet the contrast rules in WCAG 2.2 AA. When you choose your own colours, aim for a contrast of at least 4.5 to 1 for `text` and `muted`, and 3 to 1 for the rest, against both `background` and `surface`.
+The default theme's colours meet the contrast rules in WCAG 2.2 AA. [Accessibility](accessibility.md) says what to aim for with your own.

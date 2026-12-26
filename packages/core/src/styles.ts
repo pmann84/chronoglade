@@ -4,7 +4,7 @@ const CSS = `
   --cg-surface: #ffffff;
   --cg-text: #1d2a22;
   --cg-muted: #55635a;
-  --cg-line: #809086;
+  --cg-line: #75857b;
   --cg-accent: #2f6b46;
   --cg-match: #a8540a;
   --cg-font: system-ui, sans-serif;
@@ -155,8 +155,10 @@ const CSS = `
   background: color-mix(in srgb, var(--cg-accent) 10%, var(--cg-surface));
   box-shadow: 3px 3px 0 -1px var(--cg-surface), 3px 3px 0 0 var(--cg-line);
 }
-.cg-event.cg-faded .cg-card::before, .cg-event.cg-faded .cg-title, .cg-event.cg-faded .cg-date { opacity: 0.4; }
-.cg-event.cg-faded .cg-card { border-style: dashed; }
+.cg-event.cg-faded .cg-card::before, .cg-event.cg-faded .cg-mark, .cg-event.cg-faded .cg-dot { opacity: 0.4; }
+/* Quieter, but the text stays easy to read. */
+.cg-event.cg-faded .cg-card { border-style: dashed; background: var(--cg-background); box-shadow: none; }
+.cg-event.cg-faded .cg-title { color: var(--cg-muted); font-weight: 400; }
 .cg-event.cg-match .cg-card { border-color: var(--cg-match); box-shadow: 0 0 0 2px var(--cg-match); }
 .cg-event.cg-match.cg-merged .cg-date { color: var(--cg-text); font-weight: 600; }
 .cg-span.cg-faded { opacity: 0.25; }
@@ -307,6 +309,8 @@ const CSS = `
 :is(.cg-options, .cg-reader-filters) fieldset label { display: flex; flex-direction: row; clear: both; gap: 10px; align-items: center; min-height: 36px; cursor: pointer; }
 :is(.cg-options, .cg-reader-filters) input { width: 18px; height: 18px; margin: 0; accent-color: var(--cg-accent); }
 .chronoglade button:not(.cg-event):focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
+/* Room to tap one link without the next. */
+.cg-details-links li { padding: 3px 0; }
 /* Out of sight until the keyboard reaches it. The view options have a button that anyone can see. */
 .chronoglade .cg-switch { position: absolute; z-index: 6; top: 8px; left: 8px; }
 .chronoglade:not(.cg-reading) .cg-switch:not(:focus-visible) { clip-path: inset(50%); }
@@ -351,6 +355,13 @@ const CSS = `
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* High contrast mode takes away background colours, which these are made of. */
+@media (forced-colors: active) {
+  .cg-line, .cg-tick::before, .cg-stem, .cg-dot, .cg-span, .cg-track::before, .cg-handle::before { background: CanvasText; forced-color-adjust: none; }
+  .cg-swatch, .cg-colored .cg-card::before { forced-color-adjust: none; }
+  .cg-marks { stroke: CanvasText; }
+  .cg-event.cg-selected .cg-card, .cg-event.cg-match .cg-card { border: 3px solid Highlight; }
 }
 `;
 
