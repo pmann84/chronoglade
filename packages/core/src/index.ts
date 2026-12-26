@@ -39,4 +39,5 @@ export type {
   Render,
 } from './components.js';
 export type { Mark, Style, Theme } from './theme.js';
+export type { InputOptions } from './input.js';
 export type { View } from './viewport.js';

@@ -7,7 +7,7 @@ import type { Part, TimelineDefinition, TimelineEvent, TimelineModel } from './d
 import { Details } from './details.js';
 import { add, addButton, icon, setText } from './dom.js';
 import { fade, setBox, translate } from './draw.js';
-import { connectPointer } from './input.js';
+import { connectPointer, touchAction, type InputOptions } from './input.js';
 import { placeBars, placeCards, type Placed } from './layout.js';
 import { Overview } from './overview.js';
 import { Options, SearchBar } from './panels.js';
@@ -33,6 +33,13 @@ export interface TimelineOptions {
   onViewChange?: (view: View) => void;
   /** Called when the search, the filters, the tracks or the open event change. */
   onStateChange?: (state: TimelineState) => void;
+  /**
+   * For a timeline partway down a longer page. Scrolling moves the page, and
+   * zooming with the wheel needs Ctrl, or Cmd on a Mac.
+   */
+  embedded?: boolean;
+  /** Turns off ways of moving around with a mouse, touch or keyboard. */
+  input?: InputOptions;
   /** Turns off built-in controls. They are all on by default. */
   controls?: TimelineControls;
 }
@@ -167,6 +174,8 @@ export class Timeline {
   private readonly tracks: HTMLElement;
   private readonly list: HTMLElement;
   private readonly empty: HTMLElement;
+  private readonly hint: HTMLElement;
+  private hintTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly overview: Overview;
   private readonly details: Details;
   private readonly searchBar: SearchBar;
@@ -255,6 +264,11 @@ export class Timeline {
     this.poolLayers = { era, stretch, tick, track, bar, dot };
     this.list = add(this.tracks, 'ul', 'cg-events');
     this.empty = add(main, 'p', 'cg-empty', 'No events match the filters.');
+    const mac = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
+    this.hint = add(main, 'p', 'cg-hint', `Hold ${mac ? '⌘' : 'Ctrl'} and scroll to zoom`);
+    // The zoom buttons and keys do the same for a screen reader.
+    this.hint.setAttribute('aria-hidden', 'true');
+    this.hint.hidden = true;
 
     this.optionsPanel = new Options(main, {
       onHidden: (hidden) => this.setHidden(hidden),
@@ -309,11 +323,14 @@ export class Timeline {
 
     this.syncControls();
     this.root.classList.toggle('cg-narrow', this.narrow);
-    this.root.dataset['direction'] = this.horizontal ? 'horizontal' : 'vertical';
+    this.syncDirection();
     this.size = this.measure();
     this.levels = [this.startingLevel()];
 
     this.disconnectPointer = connectPointer(this.stage, {
+      options: () => this.options.input ?? {},
+      isEmbedded: () => this.options.embedded === true,
+      explainWheel: () => this.showHint(),
       isHorizontal: () => this.horizontal,
       panBy: (along, across) => this.panBy(along, across),
       zoomAt: (factor, x, y) => {
@@ -540,6 +557,7 @@ export class Timeline {
     this.stop();
     cancelAnimationFrame(this.frame);
     clearTimeout(this.announceTimer);
+    clearTimeout(this.hintTimer);
     this.observer?.disconnect();
     this.disconnectPointer();
     // Custom components may have something to clean up.
@@ -622,10 +640,18 @@ export class Timeline {
       current.fitted = fitted;
     }
     this.root.classList.toggle('cg-narrow', this.narrow);
-    this.root.dataset['direction'] = this.horizontal ? 'horizontal' : 'vertical';
+    this.syncDirection();
     this.size = this.measure();
     for (const open of this.levels) this.refit(open, this.viewportFor(open.level));
     this.render();
+  }
+
+  private syncDirection() {
+    const { embedded = false, input = {} } = this.options;
+    this.root.dataset['direction'] = this.horizontal ? 'horizontal' : 'vertical';
+    this.stage.style.touchAction = touchAction(this.horizontal, embedded, input);
+    // The strip is always dragged along, so it only has to leave swipes across it.
+    this.overview.element.style.touchAction = touchAction(this.horizontal, embedded, {});
   }
 
   private refit(open: OpenLevel, viewport: Viewport) {
@@ -769,6 +795,13 @@ export class Timeline {
     if (!focus) return;
     if (open) this.optionsPanel.focus();
     else this.buttons.options.focus({ preventScroll: true });
+  }
+
+  /** Says how to zoom, because scrolling moves the page instead. */
+  private showHint() {
+    clearTimeout(this.hintTimer);
+    this.hint.hidden = false;
+    this.hintTimer = setTimeout(() => (this.hint.hidden = true), 1500);
   }
 
   private reportState() {
@@ -1031,6 +1064,7 @@ export class Timeline {
 
   private readonly onKey = (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.options.input?.keyboard === false) return;
     const last = this.placed.length - 1;
     const go = (index: number) => {
       const card = this.placed[Math.min(Math.max(index, 0), last)];

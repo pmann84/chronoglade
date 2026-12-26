@@ -9,7 +9,11 @@ const stage = (page: Page) => page.getByRole('application');
 const details = (page: Page) => page.getByRole('region', { name: 'Event details' });
 
 /** On a phone, the choices are behind a button that shows the current timeline. */
-async function choose(page: Page, label: 'Timeline' | 'Direction' | 'Theme', value: string) {
+async function choose(
+  page: Page,
+  label: 'Timeline' | 'Direction' | 'Theme' | 'Layout',
+  value: string,
+) {
   const list = page.getByRole('combobox', { name: label });
   if (!(await list.isVisible())) await page.locator('header button').click();
   await list.selectOption(value);
@@ -392,4 +396,49 @@ test('links every event in the demo timelines to a source', () => {
     const without = events.filter(({ links }) => !links?.some(({ url }) => /^https:/.test(url)));
     expect(without.map(({ title }) => title)).toEqual([]);
   }
+});
+
+test('scrolls the page past an embedded timeline', async ({ page, isMobile }) => {
+  await choose(page, 'Layout', 'page');
+  await stage(page).scrollIntoViewIfNeeded();
+  await expect(stage(page)).toHaveCSS('touch-action', 'pan-y');
+  await page.waitForTimeout(300);
+  const box = (await stage(page).boundingBox())!;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const scrolled = () => page.evaluate(() => window.scrollY);
+  const [before, from] = [await places(page), await scrolled()];
+  if (isMobile) {
+    // Real touches, because the browser decides what a swipe does.
+    const client = await page.context().newCDPSession(page);
+    const swipe = async (dx: number, dy: number) => {
+      const at = (t: number) => [{ x: middle.x + dx * t, y: middle.y + dy * t }];
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let i = 1; i <= 8; i++) {
+        await client.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: at(i / 8),
+        });
+        await page.waitForTimeout(16);
+      }
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(500);
+    };
+    await swipe(0, -120);
+    expect(await scrolled()).toBeGreaterThan(from);
+    const there = await scrolled();
+    const still = await places(page);
+    await swipe(-100, 0);
+    expect(await places(page)).not.toEqual(still);
+    expect(await scrolled()).toBe(there);
+    return;
+  }
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.wheel(0, 100);
+  await expect.poll(scrolled).toBeGreaterThan(from);
+  expect(await places(page)).toEqual(before);
+  await expect(page.getByText('Hold Ctrl and scroll to zoom')).toBeVisible();
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect.poll(() => places(page)).not.toEqual(before);
 });

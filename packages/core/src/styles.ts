@@ -31,7 +31,6 @@ const CSS = `
   flex: 1;
   min-height: 0;
   overflow: clip;
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
@@ -219,7 +218,9 @@ const CSS = `
 }
 .cg-empty { position: absolute; top: 50%; right: 0; left: 0; margin: 24px; color: var(--cg-muted); text-align: center; pointer-events: none; }
 
-.cg-overview { position: relative; flex: none; overflow: clip; background: var(--cg-surface); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.cg-hint { position: absolute; z-index: 3; top: 50%; left: 50%; margin: 0; padding: 10px 16px; transform: translate(-50%, -50%); border-radius: var(--cg-corners); background: var(--cg-text); color: var(--cg-background); font-weight: 600; pointer-events: none; }
+
+.cg-overview { position: relative; flex: none; overflow: clip; background: var(--cg-surface); user-select: none; -webkit-user-select: none; cursor: pointer; }
 [data-direction='horizontal'] .cg-overview { height: 37px; border-top: 1px solid var(--cg-line); }
 [data-direction='vertical'] .cg-overview { width: 37px; border-left: 1px solid var(--cg-line); }
 .cg-overview svg { display: block; pointer-events: none; }

@@ -1,4 +1,35 @@
+/** Turns off ways of moving around. They are all on by default. */
+export interface InputOptions {
+  /** Dragging or swiping to move. */
+  drag?: boolean;
+  /** Pinching to zoom. */
+  pinch?: boolean;
+  /** Zooming and moving with a mouse wheel or trackpad. */
+  wheel?: boolean;
+  /** Every keyboard shortcut. Some people can only use a keyboard, so give them another way. */
+  keyboard?: boolean;
+}
+
+/**
+ * Says which touches the browser keeps for itself, for the CSS `touch-action`
+ * property. An embedded timeline leaves swipes across it for scrolling the page.
+ */
+export function touchAction(
+  horizontal: boolean,
+  embedded: boolean,
+  { drag = true, pinch = true }: InputOptions,
+): string {
+  if (drag && !embedded) return 'none';
+  const swipes = drag ? (horizontal ? 'pan-y' : 'pan-x') : 'pan-x pan-y';
+  return pinch ? swipes : `${swipes} pinch-zoom`;
+}
+
 export interface InputTarget {
+  options(): InputOptions;
+  /** Whether the timeline is part of a longer page, which the wheel should scroll. */
+  isEmbedded(): boolean;
+  /** Called when the wheel turns over an embedded timeline without the key for zooming. */
+  explainWheel(): void;
   /** Whether time runs across the screen (true) or down it. */
   isHorizontal(): boolean;
   /** Moves along the direction of time, and across it when there are more tracks than fit. */
@@ -53,6 +84,8 @@ export function connectPointer(stage: HTMLElement, target: InputTarget): () => v
     const sideways = across(event.clientX - last.x, event.clientY - last.y);
     travelled += Math.hypot(event.clientX - last.x, event.clientY - last.y);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const { drag = true, pinch: pinching = true } = target.options();
+    if (before ? !pinching : !drag) return;
     if (!dragging) {
       if (travelled < DRAG_THRESHOLD && !before) return;
       dragging = true;
@@ -90,12 +123,19 @@ export function connectPointer(stage: HTMLElement, target: InputTarget): () => v
   };
 
   const onWheel = (event: WheelEvent) => {
-    event.preventDefault();
-    target.stop();
+    if (target.options().wheel === false) return;
     const unit = event.deltaMode === 1 ? LINE_HEIGHT : event.deltaMode === 2 ? 400 : 1;
     const dx = event.deltaX * unit;
     const dy = event.deltaY * unit;
-    if (!event.ctrlKey && (event.shiftKey || Math.abs(dx) > Math.abs(dy))) {
+    const sideways = event.shiftKey || Math.abs(dx) > Math.abs(dy);
+    const zooming = event.ctrlKey || event.metaKey;
+    if (target.isEmbedded() && !zooming && !(sideways && target.isHorizontal())) {
+      if (!sideways) target.explainWheel();
+      return;
+    }
+    event.preventDefault();
+    target.stop();
+    if (!zooming && sideways) {
       target.panBy(-(Math.abs(dx) > Math.abs(dy) ? dx : dy), 0);
       return;
     }

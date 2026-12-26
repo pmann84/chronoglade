@@ -63,6 +63,10 @@ The controls are `zoom`, `search`, `options`, `tracks`, `overview` and `details`
 
 Pass a `theme` to change the colours, fonts, icons and cards. [Themes](docs/themes.md) lists everything it can hold.
 
+For a timeline partway down a longer page, set `embedded`. Scrolling then moves the page, and zooming with the wheel needs Ctrl (Cmd on a Mac). On a touchscreen, swiping across the timeline scrolls the page, swiping along it moves the timeline, and pinching zooms. Embedded timelines work best left to right, because pages scroll up and down.
+
+`input` turns off ways of moving around: `drag`, `pinch`, `wheel` and `keyboard`. Some people can only use a keyboard, so leave that on unless you have another way.
+
 You can also draw the cards, era bands and details yourself, with your own React components or plain functions. See [Custom components](docs/components.md).
 
 The timeline fills its container, so give the container a height. [The data format](docs/data-format.md) explains everything the JSON can hold.
