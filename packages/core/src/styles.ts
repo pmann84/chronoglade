@@ -14,6 +14,8 @@ const CSS = `
   height: 100%;
   min-height: 240px;
   overflow: clip;
+  /* Keeps the cards from covering menus that the page opens over the timeline. */
+  isolation: isolate;
   background: var(--cg-background);
   color: var(--cg-text);
   font: 14px/1.3 var(--cg-font);
