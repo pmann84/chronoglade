@@ -1,0 +1,1059 @@
+{
+  "title": "Ancient Egypt",
+  "events": [
+    {
+      "id": "early-burials",
+      "title": "Early burials in the desert",
+      "date": {
+        "earliest": "3450 BC",
+        "latest": "3350 BC",
+        "label": "c. 3400 BC"
+      },
+      "importance": 1,
+      "tags": ["belief"],
+      "summary": "People are buried in dug graves, with jars of food for the afterlife.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "hieroglyphs",
+      "title": "Hieroglyphic writing develops",
+      "date": {
+        "earliest": "3300 BC",
+        "latest": "3200 BC",
+        "label": "c. 3250 BC"
+      },
+      "importance": 3,
+      "tags": ["writing"],
+      "summary": "Egyptians start to write with pictures that stand for sounds and ideas.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "narmer",
+      "title": "Narmer rules Upper and Lower Egypt",
+      "date": {
+        "earliest": "3250 BC",
+        "latest": "2950 BC",
+        "label": "c. 3100 BC"
+      },
+      "importance": 5,
+      "tags": ["rulers"],
+      "summary": "One king rules both the Nile valley and the Delta.",
+      "description": "The Narmer Palette shows the king with the crown of Upper Egypt on one side and the crown of Lower Egypt on the other. It was found at Hierakonpolis in the 1897–98 season.\n\nThe date could be out by about 150 years either way.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        },
+        {
+          "label": "Wikipedia: Narmer",
+          "url": "https://en.wikipedia.org/wiki/Narmer"
+        }
+      ]
+    },
+    {
+      "id": "hieratic",
+      "title": "Hieratic script is fully developed",
+      "date": {
+        "earliest": "2750 BC",
+        "latest": "2650 BC",
+        "label": "c. 2700 BC"
+      },
+      "tags": ["writing"],
+      "summary": "A faster, joined-up way of writing for everyday use.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "mummification",
+      "title": "Mummification becomes advanced",
+      "date": {
+        "earliest": "2750 BC",
+        "latest": "2650 BC",
+        "label": "c. 2700 BC"
+      },
+      "importance": 2,
+      "tags": ["belief"],
+      "summary": "Embalmers remove the organs, dry the body with natron, and wrap it with oils and linen.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "step-pyramid",
+      "title": "The Step Pyramid of Djoser",
+      "date": {
+        "earliest": "2690 BC",
+        "latest": "2650 BC",
+        "label": "c. 2670 BC"
+      },
+      "importance": 4,
+      "tags": ["building"],
+      "summary": "Imhotep designs a pyramid at Saqqara for King Djoser.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Great Pyramid timeline",
+          "url": "https://www.worldhistory.org/timeline/Great_Pyramid_of_Giza"
+        }
+      ]
+    },
+    {
+      "id": "sneferu",
+      "title": "Sneferu builds the first true pyramid",
+      "date": {
+        "earliest": "2613 BC",
+        "latest": "2613 BC",
+        "label": "c. 2613 BC"
+      },
+      "end": {
+        "earliest": "2589 BC",
+        "latest": "2589 BC",
+        "label": "c. 2589 BC"
+      },
+      "importance": 1,
+      "tags": ["building", "rulers"],
+      "summary": "After some experiments, his builders make the first pyramid with smooth sides.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Great Pyramid timeline",
+          "url": "https://www.worldhistory.org/timeline/Great_Pyramid_of_Giza"
+        }
+      ]
+    },
+    {
+      "id": "khufu",
+      "title": "Reign of Khufu",
+      "date": {
+        "earliest": "2589 BC",
+        "latest": "2589 BC",
+        "label": "c. 2589 BC"
+      },
+      "end": {
+        "earliest": "2566 BC",
+        "latest": "2566 BC",
+        "label": "c. 2566 BC"
+      },
+      "tags": ["rulers"],
+      "summary": "The king who has the Great Pyramid built at Giza.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Great Pyramid timeline",
+          "url": "https://www.worldhistory.org/timeline/Great_Pyramid_of_Giza"
+        }
+      ]
+    },
+    {
+      "id": "great-pyramid",
+      "title": "The Great Pyramid of Giza",
+      "date": {
+        "earliest": "2570 BC",
+        "latest": "2550 BC",
+        "label": "c. 2560 BC"
+      },
+      "importance": 5,
+      "tags": ["building"],
+      "summary": "Built for Khufu over about twenty years.",
+      "description": "The work was done by paid Egyptian workers, not slaves. Many of them were farmers, who were free while the Nile flooded their fields.\n\nHow the blocks were raised is still argued over. Ideas include:\n\n- ramps outside the pyramid\n- ramps inside it\n- water from below the plateau",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Great Pyramid of Giza",
+          "url": "https://www.worldhistory.org/Great_Pyramid_of_Giza"
+        }
+      ]
+    },
+    {
+      "id": "khafre",
+      "title": "Khafre's pyramid and the Great Sphinx",
+      "date": {
+        "earliest": "2558 BC",
+        "latest": "2558 BC",
+        "label": "c. 2558 BC"
+      },
+      "end": {
+        "earliest": "2532 BC",
+        "latest": "2532 BC",
+        "label": "c. 2532 BC"
+      },
+      "importance": 3,
+      "tags": ["building", "rulers"],
+      "summary": "The second pyramid complex at Giza is finished, and the Sphinx is added.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Great Pyramid of Giza",
+          "url": "https://www.worldhistory.org/Great_Pyramid_of_Giza"
+        }
+      ]
+    },
+    {
+      "id": "menkaure",
+      "title": "Menkaure's pyramid",
+      "date": {
+        "earliest": "2532 BC",
+        "latest": "2532 BC",
+        "label": "c. 2532 BC"
+      },
+      "end": {
+        "earliest": "2503 BC",
+        "latest": "2503 BC",
+        "label": "c. 2503 BC"
+      },
+      "importance": 1,
+      "tags": ["building", "rulers"],
+      "summary": "The third and smallest of the Giza pyramid complexes is begun.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Great Pyramid of Giza",
+          "url": "https://www.worldhistory.org/Great_Pyramid_of_Giza"
+        }
+      ]
+    },
+    {
+      "id": "collapse",
+      "title": "The Old Kingdom's government collapses",
+      "date": {
+        "earliest": "2230 BC",
+        "latest": "2170 BC",
+        "label": "c. 2200 BC"
+      },
+      "importance": 3,
+      "tags": ["rulers"],
+      "summary": "Central rule breaks down, and Egypt is divided.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "coffin-texts",
+      "title": "The Coffin Texts are first used",
+      "date": {
+        "earliest": "2130 BC",
+        "latest": "2070 BC",
+        "label": "c. 2100 BC"
+      },
+      "importance": 1,
+      "tags": ["belief", "writing"],
+      "summary": "Writing meant to help the dead in the afterlife.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "mentuhotep",
+      "title": "Mentuhotep II reunites Egypt",
+      "date": {
+        "earliest": "2065 BC",
+        "latest": "2045 BC",
+        "label": "c. 2055 BC"
+      },
+      "importance": 4,
+      "tags": ["rulers", "war"],
+      "summary": "The start of the Middle Kingdom.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "tomb-models",
+      "title": "Wooden models are placed in tombs",
+      "date": {
+        "earliest": "2055 BC",
+        "latest": "2055 BC",
+        "label": "c. 2055 BC"
+      },
+      "end": {
+        "earliest": "1650 BC",
+        "latest": "1650 BC",
+        "label": "c. 1650 BC"
+      },
+      "tags": ["belief"],
+      "summary": "Models to give the dead food and transport in the afterlife.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "senusret",
+      "title": "The reign of Senusret III",
+      "date": {
+        "earliest": "1875 BC",
+        "latest": "1845 BC",
+        "label": "c. 1860 BC"
+      },
+      "importance": 2,
+      "tags": ["rulers"],
+      "summary": "A long and prosperous reign.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "neferusobek",
+      "title": "Queen Neferusobek rules Egypt",
+      "date": {
+        "earliest": "1799 BC",
+        "latest": "1799 BC",
+        "label": "c. 1799 BC"
+      },
+      "end": {
+        "earliest": "1795 BC",
+        "latest": "1795 BC",
+        "label": "c. 1795 BC"
+      },
+      "importance": 1,
+      "tags": ["rulers"],
+      "summary": "One of the first women known to rule Egypt in her own right.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "book-of-the-dead",
+      "title": "The Book of the Dead is first used",
+      "date": {
+        "earliest": "1730 BC",
+        "latest": "1670 BC",
+        "label": "c. 1700 BC"
+      },
+      "importance": 3,
+      "tags": ["belief", "writing"],
+      "summary": "Spells to guide and protect the dead.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "hyksos",
+      "title": "The Hyksos rule from Avaris",
+      "date": {
+        "earliest": "1650 BC",
+        "latest": "1650 BC",
+        "label": "c. 1650 BC"
+      },
+      "end": {
+        "earliest": "1550 BC",
+        "latest": "1550 BC",
+        "label": "c. 1550 BC"
+      },
+      "importance": 3,
+      "tags": ["rulers", "war"],
+      "summary": "Kings of the Fifteenth Dynasty rule from a capital in the Nile Delta.",
+      "links": [
+        {
+          "label": "Wikipedia: Hyksos",
+          "url": "https://en.wikipedia.org/wiki/Hyksos"
+        }
+      ]
+    },
+    {
+      "id": "ahmose",
+      "title": "Ahmose drives out the Hyksos",
+      "date": {
+        "earliest": "1550 BC",
+        "latest": "1550 BC",
+        "label": "c. 1550 BC"
+      },
+      "end": {
+        "earliest": "1525 BC",
+        "latest": "1525 BC",
+        "label": "c. 1525 BC"
+      },
+      "importance": 4,
+      "tags": ["rulers", "war"],
+      "summary": "He rules all of Egypt again, which starts the New Kingdom.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        },
+        {
+          "label": "Wikipedia: Hyksos",
+          "url": "https://en.wikipedia.org/wiki/Hyksos"
+        }
+      ]
+    },
+    {
+      "id": "shabtis",
+      "title": "Shabtis are placed in tombs",
+      "date": {
+        "earliest": "1530 BC",
+        "latest": "1470 BC",
+        "label": "c. 1500 BC"
+      },
+      "tags": ["belief"],
+      "summary": "Small figures that would do the dead person's work in the afterlife.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "nubia",
+      "title": "Egypt takes full control of Nubia",
+      "date": {
+        "earliest": "1530 BC",
+        "latest": "1470 BC",
+        "label": "c. 1500 BC"
+      },
+      "importance": 1,
+      "tags": ["war"],
+      "summary": "Egypt now rules the land along the Nile to its south.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "hatshepsut",
+      "title": "Hatshepsut rules as king",
+      "date": {
+        "earliest": "1473 BC",
+        "latest": "1473 BC",
+        "label": "c. 1473 BC"
+      },
+      "end": {
+        "earliest": "1458 BC",
+        "latest": "1458 BC",
+        "label": "c. 1458 BC"
+      },
+      "importance": 4,
+      "tags": ["rulers", "building"],
+      "summary": "She starts as regent for the young Thutmose III and takes the throne herself.",
+      "description": "Her temple at Deir el-Bahari was built between her seventh and twentieth years as ruler. Its carvings show an expedition to the land of Punt bringing goods back to Thebes.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        },
+        {
+          "label": "Wikipedia: Mortuary Temple of Hatshepsut",
+          "url": "https://en.wikipedia.org/wiki/Mortuary_Temple_of_Hatshepsut"
+        }
+      ]
+    },
+    {
+      "id": "megiddo",
+      "title": "The Battle of Megiddo",
+      "date": {
+        "earliest": "1457 BC",
+        "latest": "1457 BC",
+        "label": "c. 1457 BC"
+      },
+      "importance": 2,
+      "tags": ["war"],
+      "summary": "Thutmose III defeats a group of Canaanite rulers, then besieges Megiddo for seven months.",
+      "links": [
+        {
+          "label": "Wikipedia: Battle of Megiddo",
+          "url": "https://en.wikipedia.org/wiki/Battle_of_Megiddo_(15th_century_BC)"
+        }
+      ]
+    },
+    {
+      "id": "akhenaten",
+      "title": "Akhenaten promotes one god, the Aten",
+      "date": {
+        "earliest": "1352 BC",
+        "latest": "1352 BC",
+        "label": "c. 1352 BC"
+      },
+      "end": {
+        "earliest": "1336 BC",
+        "latest": "1336 BC",
+        "label": "c. 1336 BC"
+      },
+      "importance": 4,
+      "tags": ["rulers", "belief"],
+      "summary": "He turns Egypt towards the worship of the sun disc. His monuments are later destroyed.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "amarna",
+      "title": "Akhenaten founds a new capital",
+      "date": {
+        "earliest": "1348 BC",
+        "latest": "1344 BC",
+        "label": "c. 1346 BC"
+      },
+      "importance": 1,
+      "tags": ["building"],
+      "summary": "The city of Akhetaten, now called Amarna. It is mostly abandoned soon after his death.",
+      "links": [
+        {
+          "label": "Wikipedia: Amarna",
+          "url": "https://en.wikipedia.org/wiki/Amarna"
+        }
+      ]
+    },
+    {
+      "id": "tutankhamun",
+      "title": "The reign of Tutankhamun",
+      "date": {
+        "earliest": "1336 BC",
+        "latest": "1336 BC",
+        "label": "c. 1336 BC"
+      },
+      "end": {
+        "earliest": "1327 BC",
+        "latest": "1327 BC",
+        "label": "c. 1327 BC"
+      },
+      "importance": 4,
+      "tags": ["rulers"],
+      "summary": "He becomes king as a child, and the capital returns to Thebes.",
+      "description": "Howard Carter's team found the first step down to his tomb on **4 November 1922**. The burial chamber was formally opened on 16 February 1923.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        },
+        {
+          "label": "Wikipedia: Discovery of the tomb of Tutankhamun",
+          "url": "https://en.wikipedia.org/wiki/Discovery_of_the_tomb_of_Tutankhamun"
+        }
+      ]
+    },
+    {
+      "id": "ramesses",
+      "title": "The reign of Ramesses II",
+      "date": {
+        "earliest": "1279 BC",
+        "latest": "1279 BC",
+        "label": "c. 1279 BC"
+      },
+      "end": {
+        "earliest": "1213 BC",
+        "latest": "1213 BC",
+        "label": "c. 1213 BC"
+      },
+      "importance": 4,
+      "tags": ["rulers", "building"],
+      "summary": "He rules for 66 years and builds all over Egypt.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "kadesh",
+      "title": "The Battle of Kadesh",
+      "date": "1274-05 BC",
+      "importance": 3,
+      "tags": ["war"],
+      "summary": "Ramesses II fights the Hittites. Both sides claim to have won.",
+      "description": "Historians generally call it a draw. The date is the usual one, worked out from the fifth year of the king's reign.",
+      "links": [
+        {
+          "label": "Wikipedia: Battle of Kadesh",
+          "url": "https://en.wikipedia.org/wiki/Battle_of_Kadesh"
+        }
+      ]
+    },
+    {
+      "id": "abu-simbel",
+      "title": "The temples of Abu Simbel",
+      "date": {
+        "earliest": "1264 BC",
+        "latest": "1224 BC",
+        "label": "c. 1264–1224 BC"
+      },
+      "importance": 3,
+      "tags": ["building"],
+      "summary": "Ramesses II has temples built at Abu Simbel.",
+      "description": "The building work is probably from about 1264 to 1244 BC, or from about 1244 to 1224 BC.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Abu Simbel timeline",
+          "url": "https://worldhistory.org/timeline/Abu_Simbel"
+        }
+      ]
+    },
+    {
+      "id": "treaty",
+      "title": "Peace with the Hittites",
+      "date": {
+        "earliest": "1258 BC",
+        "latest": "1258 BC",
+        "label": "c. 1258 BC"
+      },
+      "importance": 2,
+      "tags": ["war", "writing"],
+      "summary": "About 15 years after Kadesh, the two sides sign one of the first known peace treaties.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Abu Simbel timeline",
+          "url": "https://worldhistory.org/timeline/Abu_Simbel"
+        },
+        {
+          "label": "Wikipedia: Battle of Kadesh",
+          "url": "https://en.wikipedia.org/wiki/Battle_of_Kadesh"
+        }
+      ]
+    },
+    {
+      "id": "sea-peoples",
+      "title": "Ramesses III defeats the Sea Peoples",
+      "date": {
+        "earliest": "1179 BC",
+        "latest": "1175 BC",
+        "label": "c. 1175 BC"
+      },
+      "importance": 3,
+      "tags": ["war"],
+      "summary": "Their ships are overturned or dragged ashore in the Nile Delta.",
+      "links": [
+        {
+          "label": "Wikipedia: Battle of the Delta",
+          "url": "https://en.wikipedia.org/wiki/Battle_of_the_Delta"
+        }
+      ]
+    },
+    {
+      "id": "kushites",
+      "title": "Kings from Kush rule Egypt",
+      "date": {
+        "earliest": "728 BC",
+        "latest": "728 BC",
+        "label": "c. 728 BC"
+      },
+      "end": {
+        "earliest": "664 BC",
+        "latest": "664 BC",
+        "label": "c. 664 BC"
+      },
+      "importance": 3,
+      "tags": ["rulers", "war"],
+      "summary": "Rulers from the south conquer Egypt.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "demotic",
+      "title": "Demotic script replaces hieratic",
+      "date": {
+        "earliest": "720 BC",
+        "latest": "680 BC",
+        "label": "c. 700 BC"
+      },
+      "importance": 1,
+      "tags": ["writing"],
+      "summary": "A new script for everyday writing.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "thebes",
+      "title": "The Assyrians sack Thebes",
+      "date": "663 BC",
+      "importance": 3,
+      "tags": ["war"],
+      "summary": "The army of Ashurbanipal defeats the Kushite king Tantamani and takes the city.",
+      "links": [
+        {
+          "label": "Wikipedia: Sack of Thebes",
+          "url": "https://en.wikipedia.org/wiki/Sack_of_Thebes"
+        }
+      ]
+    },
+    {
+      "id": "persians",
+      "title": "Persia rules Egypt",
+      "date": "525 BC",
+      "end": "404 BC",
+      "importance": 3,
+      "tags": ["war", "rulers"],
+      "summary": "Cambyses II wins the Battle of Pelusium, takes Memphis and becomes pharaoh.",
+      "links": [
+        {
+          "label": "Wikipedia: First Achaemenid conquest of Egypt",
+          "url": "https://en.wikipedia.org/wiki/First_Achaemenid_conquest_of_Egypt"
+        }
+      ]
+    },
+    {
+      "id": "alexander",
+      "title": "Alexander the Great takes Egypt",
+      "date": "332 BC",
+      "importance": 4,
+      "tags": ["rulers", "war"],
+      "summary": "Persian rule ends, and Greek becomes the main language of government.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "alexandria",
+      "title": "Alexandria is founded",
+      "date": {
+        "earliest": "331 BC",
+        "latest": "331 BC",
+        "label": "c. 331 BC"
+      },
+      "importance": 3,
+      "tags": ["building"],
+      "summary": "Alexander gives his name to a town on the coast, which becomes the capital.",
+      "links": [
+        {
+          "label": "Wikipedia: Timeline of Alexandria",
+          "url": "https://en.wikipedia.org/wiki/Timeline_of_Alexandria"
+        }
+      ]
+    },
+    {
+      "id": "ptolemy",
+      "title": "Ptolemy I makes himself king",
+      "date": "305 BC",
+      "importance": 2,
+      "tags": ["rulers"],
+      "summary": "One of Alexander's generals starts the last dynasty of pharaohs.",
+      "links": [
+        {
+          "label": "Wikipedia: Timeline of Alexandria",
+          "url": "https://en.wikipedia.org/wiki/Timeline_of_Alexandria"
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "The Library of Alexandria opens",
+      "date": {
+        "earliest": "288 BC",
+        "latest": "278 BC",
+        "label": "c. 283 BC"
+      },
+      "importance": 3,
+      "tags": ["building", "writing"],
+      "summary": "It becomes one of the great libraries of the ancient world.",
+      "links": [
+        {
+          "label": "Wikipedia: Timeline of Alexandria",
+          "url": "https://en.wikipedia.org/wiki/Timeline_of_Alexandria"
+        }
+      ]
+    },
+    {
+      "id": "lighthouse",
+      "title": "The Lighthouse of Alexandria is built",
+      "date": {
+        "earliest": "252 BC",
+        "latest": "242 BC",
+        "label": "c. 247 BC"
+      },
+      "importance": 2,
+      "tags": ["building"],
+      "summary": "It is later counted as one of the Seven Wonders of the Ancient World.",
+      "links": [
+        {
+          "label": "Wikipedia: Timeline of Alexandria",
+          "url": "https://en.wikipedia.org/wiki/Timeline_of_Alexandria"
+        }
+      ]
+    },
+    {
+      "id": "rosetta",
+      "title": "The Rosetta Stone is carved",
+      "date": "196-03-27 BC",
+      "importance": 4,
+      "tags": ["writing"],
+      "summary": "A decree for Ptolemy V, in hieroglyphs, Demotic and Greek.",
+      "description": "A French officer found the stone near Rosetta in July 1799. Because it says the same thing in three scripts, it helped Jean-François Champollion to work out how hieroglyphs are read. He announced it on 27 September 1822.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        },
+        {
+          "label": "Wikipedia: Rosetta Stone",
+          "url": "https://en.wikipedia.org/wiki/Rosetta_Stone"
+        }
+      ]
+    },
+    {
+      "id": "cleopatra",
+      "title": "The reign of Cleopatra VII",
+      "date": "51 BC",
+      "end": "30 BC",
+      "importance": 4,
+      "tags": ["rulers"],
+      "summary": "The last ruler of the Ptolemaic dynasty.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        },
+        {
+          "label": "World History Encyclopedia: Cleopatra timeline",
+          "url": "https://worldhistory.org/timeline/Cleopatra_VII"
+        }
+      ]
+    },
+    {
+      "id": "caesar",
+      "title": "Caesar wins the siege of Alexandria",
+      "date": "47 BC",
+      "importance": 1,
+      "tags": ["war"],
+      "summary": "Cleopatra becomes sole ruler of Egypt.",
+      "links": [
+        {
+          "label": "Wikipedia: Timeline of Alexandria",
+          "url": "https://en.wikipedia.org/wiki/Timeline_of_Alexandria"
+        },
+        {
+          "label": "World History Encyclopedia: Cleopatra timeline",
+          "url": "https://worldhistory.org/timeline/Cleopatra_VII"
+        }
+      ]
+    },
+    {
+      "id": "actium",
+      "title": "The Battle of Actium",
+      "date": "31-09-02 BC",
+      "importance": 3,
+      "tags": ["war"],
+      "summary": "Octavian defeats Antony and Cleopatra.",
+      "links": [
+        {
+          "label": "World History Encyclopedia: Cleopatra timeline",
+          "url": "https://worldhistory.org/timeline/Cleopatra_VII"
+        }
+      ]
+    },
+    {
+      "id": "cleopatra-dies",
+      "title": "Cleopatra dies",
+      "date": {
+        "earliest": "30-08-10 BC",
+        "latest": "30-08-12 BC",
+        "label": "10 or 12 August 30 BC"
+      },
+      "importance": 5,
+      "tags": ["rulers"],
+      "summary": "Egypt becomes a Roman province.",
+      "description": "The famous story is that she let a snake bite her. Ancient writers such as Strabo and Plutarch also describe poison, and historians still disagree about what happened.",
+      "links": [
+        {
+          "label": "Wikipedia: Death of Cleopatra",
+          "url": "https://en.wikipedia.org/wiki/Death_of_Cleopatra"
+        }
+      ]
+    },
+    {
+      "id": "portraits",
+      "title": "Painted portraits are placed on mummies",
+      "date": {
+        "earliest": "AD 30",
+        "latest": "AD 30",
+        "label": "c. AD 30"
+      },
+      "end": {
+        "earliest": "AD 350",
+        "latest": "AD 350",
+        "label": "c. AD 350"
+      },
+      "importance": 2,
+      "tags": ["belief"],
+      "summary": "Lifelike faces, painted in a Roman style.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        }
+      ]
+    },
+    {
+      "id": "last-hieroglyphs",
+      "title": "The last known hieroglyphs are carved",
+      "date": "AD 394-08-24",
+      "importance": 4,
+      "tags": ["writing", "belief"],
+      "summary": "An inscription on a gateway at the temple of Philae.",
+      "links": [
+        {
+          "label": "British Museum: timeline of ancient Egypt",
+          "url": "https://www.britishmuseum.org/learn/schools/ages-7-11/ancient-egypt/timeline-ancient-egypt"
+        },
+        {
+          "label": "Wikipedia: Graffito of Esmet-Akhom",
+          "url": "https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom"
+        }
+      ]
+    },
+    {
+      "id": "philae",
+      "title": "The temple of Philae is closed",
+      "date": {
+        "earliest": "AD 535",
+        "latest": "AD 537",
+        "label": "AD 535–537"
+      },
+      "importance": 4,
+      "tags": ["belief"],
+      "summary": "Emperor Justinian I closes the temple. It later becomes a church.",
+      "links": [
+        {
+          "label": "Wikipedia: Graffito of Esmet-Akhom",
+          "url": "https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom"
+        }
+      ]
+    }
+  ],
+  "eras": [
+    {
+      "title": "Predynastic",
+      "start": "3500 BC",
+      "end": "3101 BC"
+    },
+    {
+      "title": "Early Dynastic",
+      "start": "3100 BC",
+      "end": "2687 BC"
+    },
+    {
+      "title": "Old Kingdom",
+      "start": "2686 BC",
+      "end": "2182 BC"
+    },
+    {
+      "title": "First Intermediate Period",
+      "start": "2181 BC",
+      "end": "2056 BC"
+    },
+    {
+      "title": "Middle Kingdom",
+      "start": "2055 BC",
+      "end": "1796 BC"
+    },
+    {
+      "title": "Second Intermediate Period",
+      "start": "1795 BC",
+      "end": "1551 BC"
+    },
+    {
+      "title": "New Kingdom",
+      "start": "1550 BC",
+      "end": "1070 BC"
+    },
+    {
+      "title": "Third Intermediate Period",
+      "start": "1069 BC",
+      "end": "665 BC"
+    },
+    {
+      "title": "Late Period",
+      "start": "664 BC",
+      "end": "333 BC"
+    },
+    {
+      "title": "Ptolemaic Period",
+      "start": "332 BC",
+      "end": "31 BC"
+    },
+    {
+      "title": "Roman Egypt",
+      "start": "30 BC",
+      "end": "AD 395"
+    }
+  ],
+  "tagGroups": [
+    {
+      "id": "subjects",
+      "label": "Subjects"
+    }
+  ],
+  "tags": [
+    {
+      "id": "rulers",
+      "label": "Rulers",
+      "group": "subjects",
+      "color": "#a87b00",
+      "icon": "👑"
+    },
+    {
+      "id": "building",
+      "label": "Building",
+      "group": "subjects",
+      "color": "#b5692e",
+      "icon": "🏛️"
+    },
+    {
+      "id": "war",
+      "label": "War",
+      "group": "subjects",
+      "color": "#c8453a",
+      "icon": "⚔️"
+    },
+    {
+      "id": "writing",
+      "label": "Writing",
+      "group": "subjects",
+      "color": "#2f7fae",
+      "icon": "📜"
+    },
+    {
+      "id": "belief",
+      "label": "Belief and burial",
+      "group": "subjects",
+      "color": "#8573cf",
+      "icon": "🏺"
+    }
+  ]
+}
