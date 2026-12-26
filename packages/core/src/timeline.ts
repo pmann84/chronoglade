@@ -583,6 +583,7 @@ export class Timeline {
    * card, that card is highlighted. Pass null to clear it.
    */
   select(id: string | null): void {
+    this.finishZoom();
     // The search can leave it out of the list.
     if (this.reading && id !== null && this.matches?.has(id) === false) this.search('');
     if (id !== null && !this.current.level.events.some((event) => event.id === id)) {
@@ -709,13 +710,7 @@ export class Timeline {
       this.render();
       return;
     }
-    if (this.target) {
-      const { current, target } = this;
-      const { fitted } = current;
-      this.stop();
-      current.camera = target;
-      current.fitted = fitted;
-    }
+    this.settle();
     this.arrange();
     this.syncDirection();
     this.size = this.measure();
@@ -883,6 +878,7 @@ export class Timeline {
 
   private switchReading(on: boolean) {
     if (on) {
+      this.settle();
       this.stop();
       this.close();
       this.toggleOptions(false, false);
@@ -928,6 +924,7 @@ export class Timeline {
   }
 
   private stepMatch(by: 1 | -1) {
+    this.finishZoom();
     const found = this.matchesHere();
     if (found.length === 0) return;
     const { level, viewport, camera, selected } = this.levelInUse;
@@ -1005,6 +1002,23 @@ export class Timeline {
       this.target = null;
       this.current.fitted = false;
     }
+  }
+
+  /** Goes straight to where the view is gliding to, for changes that can't wait for it. */
+  private settle() {
+    if (!this.target) return;
+    const { current, target } = this;
+    const { fitted } = current;
+    this.stop();
+    current.camera = target;
+    current.fitted = fitted;
+  }
+
+  /** Which cards there are depends on the zoom, so moving between them needs the final one. */
+  private finishZoom() {
+    if (!this.target || this.target.scale === this.current.camera.scale) return;
+    this.settle();
+    this.render();
   }
 
   private get reducedMotion() {

@@ -47,6 +47,21 @@ test('counts every press when zooming quickly', async ({ page }) => {
   await expect.poll(() => places(page)).toEqual(slowly);
 });
 
+test('finishes a move when something interrupts it', async ({ page }) => {
+  const everything = await places(page);
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  for (let i = 0; i < 3; i++) await zoomIn.click();
+  await expect.poll(() => places(page)).not.toEqual(everything);
+  await page.waitForTimeout(400);
+  await page.evaluate(() => {
+    const press = (selector: string) => document.querySelector<HTMLElement>(selector)!.click();
+    press('[aria-label="Fit everything"]');
+    press('.cg-switch');
+    press('.cg-switch');
+  });
+  await expect.poll(() => places(page)).toEqual(everything);
+});
+
 test('moves through events with the keyboard and opens one', async ({ page }) => {
   await stage(page).focus();
   await page.keyboard.press('Home');
