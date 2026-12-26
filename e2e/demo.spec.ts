@@ -519,3 +519,36 @@ test('splits World War 2 into its theatres', async ({ page }) => {
     'Other',
   ]);
 });
+
+for (const height of [262, 340]) {
+  test(`fits a phone turned on its side, ${height} pixels high`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 760 });
+    await page.setViewportSize({ width: 757, height });
+    await expect(page.locator('.cg-short')).toBeVisible();
+    // Anything wider makes the phone shrink the whole page.
+    const { width, bottom } = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      bottom: document.documentElement.scrollHeight,
+    }));
+    expect([width, bottom]).toEqual([757, height]);
+    const buttons = page.locator('.cg-bar button');
+    for (const button of await buttons.all()) await expect(button).toBeInViewport({ ratio: 1 });
+    for (const timeline of ['middle-earth', 'ancient-egypt', 'world-war-2', 'apollo-11']) {
+      await choose(page, 'Timeline', timeline);
+      const cut = await page.evaluate(() => {
+        const stage = document.querySelector('.cg-stage')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.cg-event .cg-card')]
+          .filter((card) => {
+            const { top, bottom } = card.getBoundingClientRect();
+            const inside = top >= stage.top && bottom <= stage.bottom;
+            return !inside || card.scrollHeight > card.clientHeight;
+          })
+          .map((card) => card.textContent);
+      });
+      expect(cut).toEqual([]);
+    }
+    await choose(page, 'Timeline', 'middle-earth');
+    await page.locator('.cg-event:not(.cg-merged) .cg-card').first().click();
+    await expect(details(page)).toBeInViewport({ ratio: 1 });
+  });
+}

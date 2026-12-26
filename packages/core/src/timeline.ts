@@ -165,8 +165,14 @@ const DOT_GAP = 3;
 const TRACK_LABEL = 24;
 /** The least room for cards in a track. Beyond that, the tracks scroll. */
 const TRACK_CARD_WIDTH = 116;
+/** Cards are never lower than this, or thinner when time runs down the page. */
+const LEAST_DEPTH = 40;
 /** Below this width, panels open from the bottom instead of the side. */
 const NARROW = 600;
+/** With less height than this, such as on a phone on its side, the buttons go beside the timeline. */
+const SHORT = 340;
+/** The least width that leaves room for the buttons there. */
+const SHORT_WIDTH = 480;
 
 /** A timeline inside an element of the page. The element decides its size. */
 export class Timeline {
@@ -348,7 +354,7 @@ export class Timeline {
     this.look.apply(this.root);
 
     this.syncControls();
-    this.root.classList.toggle('cg-narrow', this.narrow);
+    this.arrange();
     this.syncDirection();
     this.size = this.measure();
     this.levels = [this.startingLevel()];
@@ -652,8 +658,12 @@ export class Timeline {
     return { width: this.stage.clientWidth, height: this.stage.clientHeight };
   }
 
-  private get narrow() {
-    return this.root.clientWidth < NARROW;
+  /** Fits the arrangement of the panels and buttons to the room there is. */
+  private arrange() {
+    const { clientWidth: width, clientHeight: height } = this.root;
+    const short = height > 0 && height < SHORT && width >= SHORT_WIDTH;
+    this.root.classList.toggle('cg-short', short);
+    this.root.classList.toggle('cg-narrow', width < NARROW && !short);
   }
 
   private viewportFor(level: Level): Viewport {
@@ -706,7 +716,7 @@ export class Timeline {
       current.camera = target;
       current.fitted = fitted;
     }
-    this.root.classList.toggle('cg-narrow', this.narrow);
+    this.arrange();
     this.syncDirection();
     this.size = this.measure();
     for (const open of this.levels) this.refit(open, this.viewportFor(open.level));
@@ -1057,7 +1067,8 @@ export class Timeline {
   }
 
   private coveredLength(): number {
-    if (!this.details.isOpen || this.horizontal === this.narrow) return 0;
+    if (!this.details.isOpen || this.horizontal === this.root.classList.contains('cg-narrow'))
+      return 0;
     const { offsetWidth, offsetHeight } = this.details.element;
     return this.horizontal ? offsetWidth : offsetHeight;
   }
@@ -1387,20 +1398,29 @@ export class Timeline {
       Math.min(Math.max(Math.floor(room / (depth + this.look.card.gap)), 1), MAX_LAYERS);
     // A narrow vertical timeline has thinner cards rather than none.
     const depthIn = (room: number, layers: number) =>
-      Math.max(Math.min(depth, room / layers - this.look.card.gap), 40);
+      Math.max(Math.min(depth, room / layers - this.look.card.gap), LEAST_DEPTH);
 
     if (this.splitBy === null) {
       this.acrossLimit = 0;
       const track = tracks[0]!;
       const { bars, room: barRoom } = this.placeSpans(axis, track);
       // The bars sit just before the line, and the date labels just after it.
-      const lineAt = Math.round((breadth + gutter + barRoom - band) / 2);
-      const room = lineAt - gutter - barRoom - this.look.card.gap;
-      const layers = layersIn(room);
+      let lineAt = Math.round((breadth + gutter + barRoom - band) / 2);
+      let room = lineAt - gutter - barRoom - this.look.card.gap;
+      let layers = layersIn(room);
+      let sides: 1 | 2 = 2;
+      // With no room for cards on both sides, they all go after the line.
+      if (horizontal && room < LEAST_DEPTH + this.look.card.gap) {
+        sides = 1;
+        lineAt = gutter + barRoom + 8;
+        room = breadth - lineAt - band;
+        const fits = Math.floor(room / (LEAST_DEPTH + this.look.card.gap));
+        layers = Math.max(Math.min(fits, 2), layersIn(room));
+      }
       const cardDepth = depthIn(room, layers);
       const gap = band - LINE / 2;
       this.places = [
-        { track, from: 0, size: breadth, lineAt, sides: 2, layers, cardDepth, gap, bars, barRoom },
+        { track, from: 0, size: breadth, lineAt, sides, layers, cardDepth, gap, bars, barRoom },
       ];
       setBox(this.tracks, horizontal, 0, 0, this.length, breadth);
       return lineAt;
