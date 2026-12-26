@@ -189,6 +189,13 @@ export class Axis {
     return this.stretchStarts[slot.stretch]! + (slot.place + 0.5) * this.step;
   }
 
+  /** Tells apart events that have a break between them. */
+  sectionOf(index: number): number {
+    const slot = this.level.slots[index];
+    const time = slot ? this.level.stretches[slot.stretch]!.time : this.level.events[index]!.at;
+    return this.breaks.filter(({ start }) => start < time).length;
+  }
+
   pointAt(position: number): Point {
     let used = 0;
     for (let i = 0; i < this.stretchStarts.length; i++) {

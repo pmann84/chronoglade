@@ -130,7 +130,7 @@ const CSS = `
   border-radius: 50%;
   background: var(--cg-color, var(--cg-accent));
 }
-.cg-stem { position: absolute; z-index: 0; background: var(--cg-line); opacity: 0.6; }
+.cg-stem { position: absolute; transform-origin: 0 0; z-index: 0; background: var(--cg-line); opacity: 0.6; }
 .cg-card {
   position: absolute;
   z-index: 1;
