@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const range = (page: Page) => page.locator('.cg-range');
+/** Where everything is along the line, which changes with every move and zoom. */
+const places = (page: Page) =>
+  page.locator('.cg-dot').evaluateAll((dots) => dots.map((dot) => dot.getAttribute('style')));
 const stage = (page: Page) => page.getByRole('application');
 const details = (page: Page) => page.getByRole('region', { name: 'Event details' });
 
@@ -17,11 +20,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('zooms with the buttons and goes back to everything', async ({ page }) => {
-  const everything = await range(page).textContent();
+  const everything = await places(page);
   await page.getByRole('button', { name: 'Zoom in' }).click();
-  await expect(range(page)).not.toHaveText(everything!);
+  await expect.poll(() => places(page)).not.toEqual(everything);
   await page.getByRole('button', { name: 'Show everything' }).click();
-  await expect(range(page)).toHaveText(everything!);
+  await expect.poll(() => places(page)).toEqual(everything);
 });
 
 test('counts every press when zooming quickly', async ({ page }) => {
@@ -30,13 +33,13 @@ test('counts every press when zooming quickly', async ({ page }) => {
     await zoomIn.click();
     await page.waitForTimeout(400);
   }
-  const slowly = await range(page).textContent();
+  const slowly = await places(page);
   await page.getByRole('button', { name: 'Show everything' }).click();
   await page.waitForTimeout(400);
   await zoomIn.evaluate((button: HTMLElement) => {
     for (let i = 0; i < 4; i++) button.click();
   });
-  await expect(range(page)).toHaveText(slowly!);
+  await expect.poll(() => places(page)).toEqual(slowly);
 });
 
 test('moves through events with the keyboard and opens one', async ({ page }) => {
@@ -66,29 +69,29 @@ test('drags along the direction of time without opening an event', async ({ page
     await page.getByRole('button', { name: 'Zoom in' }).click();
     // Wait for the zoom to settle before reading where the timeline is.
     await page.waitForTimeout(400);
-    const before = await range(page).textContent();
+    const before = await places(page);
     const box = (await stage(page).boundingBox())!;
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 150, y - 150, { steps: 5 });
     await page.mouse.up();
-    await expect(range(page)).not.toHaveText(before!);
+    await expect.poll(() => places(page)).not.toEqual(before);
     await expect(details(page)).toBeHidden();
   }
 });
 
 test('zooms where the wheel is used', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones have no wheel');
-  const before = await range(page).textContent();
+  const before = await places(page);
   await stage(page).hover();
   await page.mouse.wheel(0, -400);
-  await expect(range(page)).not.toHaveText(before!);
+  await expect.poll(() => places(page)).not.toEqual(before);
 });
 
 test('pinches to zoom', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'needs a touch screen');
-  const before = await range(page).textContent();
+  const before = await places(page);
   const box = (await stage(page).boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
   const touch = await page.context().newCDPSession(page);
@@ -103,7 +106,7 @@ test('pinches to zoom', async ({ page, isMobile }) => {
   await send('touchStart', 40);
   for (const gap of [60, 90, 130]) await send('touchMove', gap);
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await expect(range(page)).not.toHaveText(before!);
+  await expect.poll(() => places(page)).not.toEqual(before);
 });
 
 test('opens an event with a click or tap', async ({ page }) => {
@@ -241,11 +244,13 @@ test('steps through events in the details panel, and keeps the card in sight', a
 });
 
 test('searches, and moves between the matches', async ({ page }) => {
-  const cards = await page.locator('.cg-event').count();
   await stage(page).focus();
   await page.keyboard.press('/');
   const box = page.getByRole('searchbox');
   await expect(box).toBeFocused();
+  // The search bar takes some room, so count the cards once it is there.
+  await page.waitForTimeout(300);
+  const cards = await page.locator('.cg-event').count();
   await box.fill('feanor');
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 match');
   await expect(page.locator('.cg-event')).toHaveCount(cards);

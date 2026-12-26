@@ -9,6 +9,9 @@ Chronoglade is at an early stage and isn't on npm yet. So far you can:
 - pan and zoom, left to right or top to bottom, with a mouse, a keyboard or touch
 - open merged cards, which stand in for events that would overlap
 - show spans, eras, imprecise dates and events with no date
+- see the whole timeline in an overview strip, and drag its window to move or its ends to zoom
+- search, filter by tag, and split the timeline into tracks
+- read about an event in a details panel
 
 ## Using it
 
@@ -38,6 +41,24 @@ import { createTimeline } from 'chronoglade';
 const timeline = createTimeline(document.getElementById('timeline'), { data });
 timeline.showRange('1944', '1945');
 ```
+
+Every built-in control can be turned off, and everything they do can be done from code, so an app can have its own:
+
+```js
+const timeline = createTimeline(element, {
+  data,
+  controls: { search: false, details: false },
+  onEventOpen: (event) => showMyOwnPanel(event),
+  onStateChange: (state) => console.log(state.matches, state.tags),
+});
+timeline.search('normandy');
+timeline.nextMatch();
+timeline.showTags(['pacific']);
+timeline.splitInto('theatre');
+timeline.show('eras', false);
+```
+
+The controls are `zoom`, `search`, `options`, `tracks`, `overview` and `details`. In React, use a `ref` to reach the same commands.
 
 The timeline fills its container, so give the container a height. [The data format](docs/data-format.md) explains everything the JSON can hold.
 

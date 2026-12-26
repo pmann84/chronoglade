@@ -11,7 +11,7 @@ A timeline is a JSON object with a title and a list of events. Each event needs 
 
 If something is wrong, Chronoglade throws a `TimelineDataError` that lists every problem and where it is, such as `events[3].date`. Fields it doesn't know are listed in `warnings` on the parsed data.
 
-Some fields are checked but have no effect yet. They are marked "not drawn yet" or "not used yet" below.
+Some fields are checked but have no effect yet. They are marked "not used yet" below.
 
 ## Dates
 
@@ -43,23 +43,46 @@ An imprecise date is an object. It is drawn as a bar with soft edges, and `label
 | `end`           | Makes the event a span, drawn as a bar.                                                                                                                                                        |
 | `id`            | A name for this event that nothing else uses.                                                                                                                                                  |
 | `summary`       | A sentence or two.                                                                                                                                                                             |
-| `description`   | The full text. Not drawn yet.                                                                                                                                                                  |
-| `images`        | A list of `{ "src", "alt" }`. Not drawn yet.                                                                                                                                                   |
-| `links`         | A list of `{ "url", "label" }`. Not drawn yet.                                                                                                                                                 |
-| `tags`          | A list of tag ids. Not used yet.                                                                                                                                                               |
+| `description`   | The full text, shown in the details panel. See [Formatting](#formatting).                                                                                                                      |
+| `images`        | A list of `{ "src", "alt" }`, shown in the details panel.                                                                                                                                      |
+| `links`         | A list of `{ "url", "label" }`, shown in the details panel. Web and email addresses only.                                                                                                      |
+| `tags`          | A list of tag ids, for filtering, tracks and search.                                                                                                                                           |
 | `importance`    | A number. When there isn't room for every card, higher ones keep their own and lower ones merge. Defaults to 0.                                                                                |
 | `color`, `icon` | Suggestions that a theme can override. Not used yet.                                                                                                                                           |
 | `data`          | Anything your own components need. It is passed through untouched.                                                                                                                             |
 
 ## The rest of the timeline
 
-| Field       | What it is                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------- |
-| `view`      | What to show first, as `{ "start", "end" }`. Without it, everything is shown.                     |
-| `calendar`  | A custom calendar, described below.                                                               |
-| `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color" }`. |
-| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. Not used yet.              |
-| `tagGroups` | Groups of tags, as `{ "id", "label" }`. Not used yet.                                             |
+| Field       | What it is                                                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `view`      | How the timeline looks when it opens, described below.                                                                                                      |
+| `calendar`  | A custom calendar, described below.                                                                                                                         |
+| `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color" }`.                                                           |
+| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. A tag that isn't listed uses its id as its name. Colours and icons are not used yet. |
+| `tagGroups` | Groups of tags, as `{ "id", "label" }`. The timeline can be split into tracks by any group.                                                                 |
+
+### Tags and groups
+
+Tags in a group answer the same question, such as which theatre of a war an event was in. Splitting by a group gives each of its tags a track. An event with two of the tags is in both tracks, and events with none of them are in a track called "Other".
+
+Filtering looks at each group on its own. An event needs a tag that is shown in every group, so hiding "Pacific" hides an event tagged "Pacific" and "Battle", even while battles are shown.
+
+### The opening view
+
+Every field in `view` is optional:
+
+| Field          | What it is                                                             |
+| -------------- | ---------------------------------------------------------------------- |
+| `start`, `end` | The dates to show first. Give both. Without them, everything is shown. |
+| `splitBy`      | The id of a tag group to split into tracks.                            |
+| `tags`         | A list of tag ids. Only events with these tags are shown.              |
+| `hide`         | What to leave out: any of `"eras"`, `"spans"` and `"overview"`.        |
+
+People can change all of these from the view options, unless the app turns that control off.
+
+## Formatting
+
+A `description` can have paragraphs with a blank line between them, lists where every line starts with `- `, `**bold**`, `*italic*` and `[links](https://example.com)`. Anything else is shown as it is written, including HTML.
 
 ## Custom calendars
 
