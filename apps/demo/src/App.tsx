@@ -1,8 +1,10 @@
 import { Timeline, type Direction, type Theme, type TimelineDefinition } from 'chronoglade-react';
 import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import egypt from './data/ancient-egypt.json';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
 import { stressTest } from './data/stress-test';
+import lapis from './themes/lapis.json';
 import night from './themes/night.json';
 import parchment from './themes/parchment.json';
 
@@ -10,11 +12,13 @@ import parchment from './themes/parchment.json';
 const themes: { id: string; label: string; theme: Theme }[] = [
   { id: 'glade', label: 'Glade', theme: {} },
   { id: 'parchment', label: 'Parchment', theme: parchment },
+  { id: 'lapis', label: 'Lapis', theme: lapis },
   { id: 'night', label: 'Night', theme: night },
 ];
 
 const timelines: { id: string; label: string; data: TimelineDefinition; theme: string }[] = [
   { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: 'parchment' },
+  { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis' },
   { id: 'apollo-11', label: 'Apollo 11', data: apollo, theme: 'night' },
   {
     id: 'stress-test',

@@ -355,3 +355,18 @@ test('changes the theme without moving the timeline', async ({ page }) => {
     .evaluateAll((dots) => dots.map((d) => d.style.transform));
   expect(now).toEqual(at);
 });
+
+test('shows ancient Egypt, with where each date comes from', async ({ page }) => {
+  await choose(page, 'Timeline', 'ancient-egypt');
+  await expect(stage(page)).toHaveAccessibleName(/^Ancient Egypt, 49 events\./);
+  await expect(range(page)).toHaveText('3500 BC – AD 537');
+  await stage(page).focus();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  if (await details(page).isHidden()) {
+    // The last events can be in a merged card on a small screen.
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+  }
+  await expect(details(page).getByRole('link').first()).toHaveAttribute('href', /^https:/);
+});
