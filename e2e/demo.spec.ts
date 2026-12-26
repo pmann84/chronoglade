@@ -392,7 +392,7 @@ test('shows the app’s own cards', async ({ page }) => {
 });
 
 test('links every event in the demo timelines to a source', () => {
-  for (const name of ['middle-earth', 'ancient-egypt', 'apollo-11']) {
+  for (const name of ['middle-earth', 'ancient-egypt', 'world-war-2', 'apollo-11']) {
     const file = new URL(`../apps/demo/src/data/${name}.json`, import.meta.url);
     const { events } = JSON.parse(readFileSync(file, 'utf8')) as {
       events: { title: string; links?: { url: string; label: string }[] }[];
@@ -496,4 +496,19 @@ test('closes the view options when the focus moves on, and says how many events 
   await page.getByRole('button', { name: 'View options' }).click();
   await page.getByRole('button', { name: 'View options', exact: true }).click();
   await expect(options).toBeHidden();
+});
+
+test('splits World War 2 into its theatres', async ({ page }) => {
+  await choose(page, 'Timeline', 'world-war-2');
+  await expect(range(page)).toHaveText('1937 – 1945');
+  await page.getByRole('button', { name: 'View options' }).click();
+  await page.getByRole('combobox', { name: 'Split into tracks' }).selectOption('theatre');
+  await expect(page.locator('.cg-track')).toHaveText([
+    'Western Europe',
+    'Eastern Europe',
+    'Mediterranean and Africa',
+    'Asia and the Pacific',
+    'Atlantic',
+    'Other',
+  ]);
 });
