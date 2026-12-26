@@ -68,8 +68,12 @@ export interface OptionsActions {
   onHidden(hidden: Set<string>): void;
   onSplit(group: string | null): void;
   onPart(part: Part, shown: boolean): void;
+  onRead(): void;
   onClose(): void;
 }
+
+/** What the buttons that turn the timeline into a list say. */
+export const READ = 'Read as a list';
 
 const PART_LABELS: Record<Part, string> = {
   eras: 'Eras',
@@ -77,11 +81,85 @@ const PART_LABELS: Record<Part, string> = {
   overview: 'Overview strip',
 };
 
+/** A box to tick for each tag, in a section for each group. */
+export class TagFilters {
+  private readonly boxes = new Map<string, HTMLInputElement>();
+
+  constructor(
+    private readonly parent: HTMLElement,
+    private readonly onHidden: (hidden: Set<string>) => void,
+  ) {}
+
+  /** Without a look, the tags have no colours or icons. */
+  build(model: TimelineModel, look?: Look): void {
+    this.parent.replaceChildren();
+    this.boxes.clear();
+    const groups = [
+      ...model.tagGroups.map((group) => ({ ...group, key: group.id as string | null })),
+      { id: null, key: null, label: model.tagGroups.length > 0 ? 'Other tags' : 'Tags' },
+    ];
+    for (const { key, label } of groups) {
+      const tags = model.tags.filter((tag) => tag.group === key);
+      if (tags.length === 0) continue;
+      const ids = tags.map((tag) => tag.id);
+      const own = new Set(ids);
+      const some = model.events.some((event) => !event.tags.some((id) => own.has(id)));
+      if (some) ids.push(withoutTag(key));
+      const set = addSection(this.parent, label);
+      const all = add(set, 'div', 'cg-options-all');
+      const setAll = (hide: boolean) => () => {
+        const hidden = this.hiddenNow();
+        for (const id of ids) {
+          if (hide) hidden.add(id);
+          else hidden.delete(id);
+        }
+        this.onHidden(hidden);
+      };
+      addButton(all, `Show all ${label}`, 'All', setAll(false));
+      addButton(all, `Hide all ${label}`, 'None', setAll(true));
+      for (const tag of tags) {
+        this.boxes.set(tag.id, addBox(set, tag.label, look?.tag(tag.id)));
+      }
+      // The same name as the track that these events go in.
+      if (some) this.boxes.set(withoutTag(key), addBox(set, 'Other'));
+    }
+    for (const box of this.boxes.values()) {
+      box.addEventListener('change', () => this.onHidden(this.hiddenNow()));
+    }
+  }
+
+  sync(hidden: ReadonlySet<string>): void {
+    for (const [id, box] of this.boxes) box.checked = !hidden.has(id);
+  }
+
+  private hiddenNow(): Set<string> {
+    return new Set([...this.boxes].filter(([, box]) => !box.checked).map(([id]) => id));
+  }
+}
+
+function addSection(parent: Element, label: string): HTMLFieldSetElement {
+  const set = add(parent, 'fieldset');
+  add(set, 'legend', '', label);
+  return set;
+}
+
+function addBox(parent: Element, text: string, mark?: Mark): HTMLInputElement {
+  const label = add(parent, 'label');
+  const input = add(label, 'input');
+  input.type = 'checkbox';
+  if (mark) addMark(label, mark);
+  label.append(text);
+  return input;
+}
+
 /** The panel for choosing which tags and parts are shown, and how to split into tracks. */
 export class Options {
   readonly element: HTMLElement;
   private readonly content: HTMLElement;
-  private readonly tagBoxes = new Map<string, HTMLInputElement>();
+  private readonly splitPlace: HTMLElement;
+  private readonly partPlace: HTMLElement;
+  private readonly read: HTMLButtonElement;
+  private readonly tagFilters: TagFilters;
   private readonly partBoxes = new Map<Part, HTMLInputElement>();
   private split: HTMLSelectElement | null = null;
 
@@ -97,6 +175,10 @@ export class Options {
     const close = icon(parent.ownerDocument, 'M5 5l10 10M15 5L5 15');
     addButton(top, 'Close view options', close, () => actions.onClose());
     this.content = add(this.element, 'div', 'cg-options-body');
+    this.splitPlace = add(this.content, 'div');
+    this.tagFilters = new TagFilters(add(this.content, 'div'), actions.onHidden);
+    this.partPlace = add(this.content, 'div');
+    this.read = addButton(this.content, READ, READ, () => actions.onRead());
     this.element.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
@@ -105,14 +187,19 @@ export class Options {
   }
 
   /** Lists what there is to choose from. Returns false if there is nothing. */
-  build(model: TimelineModel, look: Look, parts: readonly Part[], tracks: boolean): boolean {
-    this.content.replaceChildren();
-    this.tagBoxes.clear();
+  build(
+    model: TimelineModel,
+    look: Look,
+    { parts, tracks, reading }: { parts: readonly Part[]; tracks: boolean; reading: boolean },
+  ): boolean {
+    this.splitPlace.replaceChildren();
+    this.partPlace.replaceChildren();
+    this.read.hidden = !reading;
     this.partBoxes.clear();
     this.split = null;
 
     if (tracks && model.tagGroups.length > 0) {
-      const label = add(this.content, 'label', 'cg-options-split', 'Split into tracks');
+      const label = add(this.splitPlace, 'label', 'cg-options-split', 'Split into tracks');
       this.split = add(label, 'select');
       add(this.split, 'option', '', 'One timeline').value = '';
       for (const group of model.tagGroups) {
@@ -121,52 +208,22 @@ export class Options {
       this.split.addEventListener('change', () => this.actions.onSplit(this.split!.value || null));
     }
 
-    const groups = [
-      ...model.tagGroups.map((group) => ({ ...group, key: group.id as string | null })),
-      { id: null, key: null, label: model.tagGroups.length > 0 ? 'Other tags' : 'Tags' },
-    ];
-    for (const { key, label } of groups) {
-      const tags = model.tags.filter((tag) => tag.group === key);
-      if (tags.length === 0) continue;
-      const ids = tags.map((tag) => tag.id);
-      const own = new Set(ids);
-      const some = model.events.some((event) => !event.tags.some((id) => own.has(id)));
-      if (some) ids.push(withoutTag(key));
-      const set = this.section(label);
-      const all = add(set, 'div', 'cg-options-all');
-      const setAll = (hide: boolean) => () => {
-        const hidden = this.hiddenNow();
-        for (const id of ids) {
-          if (hide) hidden.add(id);
-          else hidden.delete(id);
-        }
-        this.actions.onHidden(hidden);
-      };
-      addButton(all, `Show all ${label}`, 'All', setAll(false));
-      addButton(all, `Hide all ${label}`, 'None', setAll(true));
-      for (const tag of tags) {
-        this.tagBoxes.set(tag.id, this.box(set, tag.label, look.tag(tag.id)));
-      }
-      // The same name as the track that these events go in.
-      if (some) this.tagBoxes.set(withoutTag(key), this.box(set, 'Other'));
-    }
-    for (const box of this.tagBoxes.values()) {
-      box.addEventListener('change', () => this.actions.onHidden(this.hiddenNow()));
-    }
+    this.tagFilters.build(model, look);
 
     if (parts.length > 0) {
-      const set = this.section('Show');
+      const set = addSection(this.partPlace, 'Show');
       for (const part of parts) {
-        const box = this.box(set, PART_LABELS[part]);
+        const box = addBox(set, PART_LABELS[part]);
         box.addEventListener('change', () => this.actions.onPart(part, box.checked));
         this.partBoxes.set(part, box);
       }
     }
-    return this.content.childElementCount > 0;
+    const split = this.split !== null;
+    return split || model.tags.length > 0 || parts.length > 0 || reading;
   }
 
   sync({ hidden, splitBy, off }: OptionsState): void {
-    for (const [id, box] of this.tagBoxes) box.checked = !hidden.has(id);
+    this.tagFilters.sync(hidden);
     for (const [part, box] of this.partBoxes) box.checked = !off.has(part);
     if (this.split) this.split.value = splitBy ?? '';
   }
@@ -175,24 +232,5 @@ export class Options {
     this.element
       .querySelector<HTMLElement>('select, input, button')
       ?.focus({ preventScroll: true });
-  }
-
-  private hiddenNow(): Set<string> {
-    return new Set([...this.tagBoxes].filter(([, box]) => !box.checked).map(([id]) => id));
-  }
-
-  private section(label: string): HTMLFieldSetElement {
-    const set = add(this.content, 'fieldset');
-    add(set, 'legend', '', label);
-    return set;
-  }
-
-  private box(parent: Element, text: string, mark?: Mark): HTMLInputElement {
-    const label = add(parent, 'label');
-    const input = add(label, 'input');
-    input.type = 'checkbox';
-    if (mark) addMark(label, mark);
-    label.append(text);
-    return input;
   }
 }

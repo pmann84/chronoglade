@@ -129,7 +129,7 @@ export class Look {
   /** Puts the theme's colours, fonts and shapes on the timeline's outer element. */
   apply(root: HTMLElement): void {
     const { colors, fonts, cards, dark } = this.theme;
-    for (const property of PROPERTIES) root.style.removeProperty(property);
+    removeTheme(root);
     const set = (name: string, value: string | null | undefined) => {
       if (value) root.style.setProperty(`--cg-${name}`, value);
     };
@@ -176,6 +176,12 @@ export class Look {
       (turns?.length ? readColor(turns[index % turns.length]) : null)
     );
   }
+}
+
+/** Takes away whatever a theme put on the timeline's outer element. */
+export function removeTheme(root: HTMLElement): void {
+  for (const property of PROPERTIES) root.style.removeProperty(property);
+  root.style.colorScheme = '';
 }
 
 /** Gives an element a colour of its own, or takes it away. */

@@ -52,8 +52,6 @@ export class Details {
   }
 
   show(event: TimelineEvent, { number, total, mark, tags, custom }: DetailsPlace): void {
-    const { definition } = event;
-    const doc = this.element.ownerDocument;
     this.element.hidden = false;
     setText(this.heading, event.title);
     setText(this.count, `${number} of ${total}`);
@@ -70,30 +68,7 @@ export class Details {
     }
     this.custom.clear();
     add(this.body, 'p', 'cg-details-date', event.dateLabel);
-    for (const { src, alt } of asList(definition.images)) {
-      const url = safeUrl(src, doc, 'image');
-      if (url === null) continue;
-      const image = add(this.body, 'img');
-      image.alt = alt ?? '';
-      image.loading = 'lazy';
-      image.src = url;
-    }
-    if (definition.summary) add(this.body, 'p', 'cg-details-summary', definition.summary);
-    if (definition.description) addFormatted(this.body, definition.description);
-    const links = asList(definition.links);
-    if (links.length > 0) {
-      const list = add(this.body, 'ul', 'cg-details-links');
-      for (const { label, url } of links) addLink(add(list, 'li'), label ?? url, url);
-    }
-    if (tags.length > 0) {
-      const list = add(this.body, 'ul', 'cg-details-tags');
-      list.setAttribute('aria-label', 'Tags');
-      for (const tag of tags) {
-        const item = add(list, 'li');
-        addMark(item, tag);
-        item.append(tag.label);
-      }
-    }
+    addContent(this.body, event, tags);
   }
 
   hide(): void {
@@ -103,6 +78,39 @@ export class Details {
 
   focus(): void {
     this.heading.focus({ preventScroll: true });
+  }
+}
+
+/** Adds everything about an event that goes under its title and date. */
+export function addContent(
+  parent: Element,
+  { definition }: TimelineEvent,
+  tags: DetailsProps['tags'],
+): void {
+  const doc = parent.ownerDocument;
+  for (const { src, alt } of asList(definition.images)) {
+    const url = safeUrl(src, doc, 'image');
+    if (url === null) continue;
+    const image = add(parent, 'img');
+    image.alt = alt ?? '';
+    image.loading = 'lazy';
+    image.src = url;
+  }
+  if (definition.summary) add(parent, 'p', 'cg-details-summary', definition.summary);
+  if (definition.description) addFormatted(parent, definition.description);
+  const links = asList(definition.links);
+  if (links.length > 0) {
+    const list = add(parent, 'ul', 'cg-details-links');
+    for (const { label, url } of links) addLink(add(list, 'li'), label ?? url, url);
+  }
+  if (tags.length > 0) {
+    const list = add(parent, 'ul', 'cg-details-tags');
+    list.setAttribute('aria-label', 'Tags');
+    for (const tag of tags) {
+      const item = add(list, 'li');
+      addMark(item, tag);
+      item.append(tag.label);
+    }
   }
 }
 

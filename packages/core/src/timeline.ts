@@ -10,11 +10,12 @@ import { fade, setBox, translate } from './draw.js';
 import { connectPointer, touchAction, type InputOptions } from './input.js';
 import { placeBars, placeCards, type Placed } from './layout.js';
 import { Overview } from './overview.js';
-import { Options, SearchBar } from './panels.js';
+import { Options, READ, SearchBar } from './panels.js';
+import { Reader } from './reading.js';
 import { SearchIndex } from './search.js';
 import { addStyles } from './styles.js';
 import { hideAllBut, splitIntoTracks, tagFilter, withoutTag, type Track } from './tags.js';
-import { isImage, Look, paint, setIcon, type Theme } from './theme.js';
+import { isImage, Look, paint, removeTheme, setIcon, type Theme } from './theme.js';
 import { Viewport, type Camera, type View } from './viewport.js';
 
 export type Direction = 'horizontal' | 'vertical';
@@ -27,6 +28,11 @@ export interface TimelineOptions {
   components?: Components;
   /** Left to right ("horizontal", the default) or top to bottom ("vertical"). */
   direction?: Direction;
+  /**
+   * Shows the timeline as plain text, in a list that suits a screen reader.
+   * People can switch this themselves, and `onStateChange` says when they do.
+   */
+  reading?: boolean;
   /** Called when someone opens an event, by click, tap or the Enter key. */
   onEventOpen?: (event: TimelineEvent) => void;
   /** Called when the visible stretch of time changes, at most once a frame. */
@@ -53,6 +59,8 @@ export interface TimelineControls {
   /** The choice of tracks in that panel. */
   tracks?: boolean;
   overview?: boolean;
+  /** The switches between the timeline and a list that is easier to read out. */
+  reading?: boolean;
   /** The panel that opens with an event. Turn it off to show your own from `onEventOpen`. */
   details?: boolean;
 }
@@ -66,6 +74,8 @@ export interface TimelineState {
   /** The id of the tag group that the timeline is split by. */
   splitBy: string | null;
   hide: Part[];
+  /** Whether the timeline is shown as a list. */
+  reading: boolean;
   /** The id of the event that is open in the details panel. */
   open: string | null;
 }
@@ -167,6 +177,11 @@ export class Timeline {
   private levels: OpenLevel[];
 
   private readonly root: HTMLElement;
+  /** Goes between the timeline and the list. It comes before everything else. */
+  private readonly readingSwitch: HTMLButtonElement;
+  private readonly reader: Reader;
+  private readonly body: HTMLElement;
+  private readonly bar: HTMLElement;
   private readonly trailBar: HTMLElement;
   private readonly trail: HTMLElement;
   private readonly stage: HTMLElement;
@@ -212,6 +227,7 @@ export class Timeline {
   private hidden = new Set<string>();
   private off = new Set<Part>();
   private splitBy: string | null = null;
+  private reading = false;
   /** The id of the event in the details panel. */
   private opened: string | null = null;
   private lastState = '';
@@ -237,6 +253,13 @@ export class Timeline {
 
     const doc = container.ownerDocument;
     this.root = add(container, 'div', 'chronoglade');
+    this.readingSwitch = addButton(this.root, READ, READ, () => this.setReading(!this.reading));
+    this.readingSwitch.classList.add('cg-switch');
+    this.reader = new Reader(
+      this.root,
+      (query) => this.search(query),
+      (hidden) => this.setHidden(hidden),
+    );
     this.trailBar = add(this.root, 'nav', 'cg-trail');
     this.trailBar.setAttribute('aria-label', 'Focused view');
     this.trailBar.hidden = true;
@@ -245,6 +268,7 @@ export class Timeline {
     this.trail = add(this.trailBar, 'ol');
 
     const body = add(this.root, 'div', 'cg-body');
+    this.body = body;
     const main = add(body, 'div', 'cg-main');
     this.stage = add(main, 'div', 'cg-stage');
     this.stage.tabIndex = 0;
@@ -274,6 +298,7 @@ export class Timeline {
       onHidden: (hidden) => this.setHidden(hidden),
       onSplit: (group) => this.splitInto(group),
       onPart: (part, shown) => this.show(part, shown),
+      onRead: () => this.setReading(true),
       onClose: () => this.toggleOptions(false),
     });
     this.details = new Details(
@@ -298,6 +323,7 @@ export class Timeline {
       () => this.toggleSearch(false),
     );
     const controls = add(this.root, 'div', 'cg-bar');
+    this.bar = controls;
     this.range = add(controls, 'div', 'cg-range');
     const magnifier = icon(doc, 'M13 13l4 4M8.5 14a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z');
     const sliders = icon(doc, 'M3 6h7m4 0h3M12 4v4M3 14h3m4 0h7M8 12v4');
@@ -351,6 +377,7 @@ export class Timeline {
     this.observer?.observe(this.stage);
     this.describe();
     this.render();
+    if (options.reading) this.switchReading(true);
     this.lastState = JSON.stringify(this.state);
   }
 
@@ -375,18 +402,21 @@ export class Timeline {
     const model = next.data === this.options.data ? null : parseTimeline(next.data);
     if (model || next.theme !== this.options.theme) {
       this.look = new Look(model ?? this.model, next.theme);
-      this.look.apply(this.root);
+      if (!this.reading) this.look.apply(this.root);
       this.clearCards();
     }
     if (next.components !== this.options.components) {
       this.clearCards();
       this.clearEras();
     }
+    // Only a change counts, so that other updates don't undo what someone has chosen.
+    const reading = next.reading === this.options.reading ? this.reading : next.reading === true;
     this.options = next;
     if (model) {
       this.stop();
       this.replaceModel(model);
     }
+    if (reading !== this.reading) this.switchReading(reading);
     this.syncControls();
     this.refreshDetails();
     this.resize();
@@ -404,6 +434,7 @@ export class Timeline {
           : this.model.tags.map((tag) => tag.id).filter((id) => !this.hidden.has(id)),
       splitBy: this.splitBy,
       hide: [...this.off],
+      reading: this.reading,
       open: this.opened,
     };
   }
@@ -463,7 +494,22 @@ export class Timeline {
     this.reportState();
   }
 
-  /** Opens an event, as a click on its card does. */
+  /**
+   * Shows the timeline as a plain list without the theme, or goes back to the
+   * timeline. The search and the filters stay as they are.
+   */
+  setReading(on: boolean): void {
+    if (on === this.reading) return;
+    const active = this.stage.ownerDocument.activeElement;
+    // Whatever has the focus is about to disappear, unless it is the switch.
+    const focused = this.root.contains(active);
+    this.switchReading(on);
+    if (focused) this.readingSwitch.focus({ preventScroll: true });
+    this.announce(on ? 'Showing a list' : 'Showing the timeline');
+    this.reportState();
+  }
+
+  /** Opens an event, as a click on its card does. In the list, it goes to the event. */
   open(id: string): void {
     if (!this.model.events.some((event) => event.id === id)) {
       throw new RangeError(`There is no event "${id}".`);
@@ -526,6 +572,8 @@ export class Timeline {
    * card, that card is highlighted. Pass null to clear it.
    */
   select(id: string | null): void {
+    // The search can leave it out of the list.
+    if (this.reading && id !== null && this.matches?.has(id) === false) this.search('');
     if (id !== null && !this.current.level.events.some((event) => event.id === id)) {
       if (!this.model.events.some((event) => event.id === id)) {
         throw new RangeError(`There is no event "${id}".`);
@@ -537,6 +585,11 @@ export class Timeline {
       if (!this.current.level.events.some((event) => event.id === id)) this.backToTop();
     }
     this.current.selected = id;
+    if (this.reading) {
+      this.render();
+      if (id !== null) this.reader.goTo(id, false);
+      return;
+    }
     const card = this.placed[this.selectedIndex()];
     if (card) this.reveal(card);
     this.render();
@@ -569,6 +622,11 @@ export class Timeline {
 
   private get current(): OpenLevel {
     return this.levels[this.levels.length - 1]!;
+  }
+
+  /** The list always has the whole timeline, even if a merged card was open before. */
+  private get levelInUse(): OpenLevel {
+    return this.reading ? this.levels[0]! : this.current;
   }
 
   private get horizontal() {
@@ -632,6 +690,10 @@ export class Timeline {
   }
 
   private resize() {
+    if (this.reading) {
+      this.render();
+      return;
+    }
     if (this.target) {
       const { current, target } = this;
       const { fitted } = current;
@@ -751,7 +813,9 @@ export class Timeline {
     if (model.eras.length > 0) parts.push('eras');
     if (model.events.some((event) => event.end > event.start)) parts.push('spans');
     if (this.isOn('overview')) parts.push('overview');
-    const choices = this.optionsPanel.build(model, this.look, parts, this.isOn('tracks'));
+    const [tracks, reading] = [this.isOn('tracks'), this.isOn('reading')];
+    const choices = this.optionsPanel.build(model, this.look, { parts, tracks, reading });
+    this.readingSwitch.hidden = !reading;
     this.syncOptions();
     this.buttons.options.hidden = !choices || !this.isOn('options');
     this.buttons.search.hidden = !this.isOn('search');
@@ -797,6 +861,31 @@ export class Timeline {
     else this.buttons.options.focus({ preventScroll: true });
   }
 
+  private switchReading(on: boolean) {
+    if (on) {
+      this.stop();
+      this.close();
+      this.toggleOptions(false, false);
+      removeTheme(this.root);
+    } else {
+      this.look.apply(this.root);
+    }
+    this.reading = on;
+    this.root.classList.toggle('cg-reading', on);
+    const label = on ? 'Show the timeline' : READ;
+    this.readingSwitch.setAttribute('aria-label', label);
+    this.readingSwitch.textContent = label;
+    this.reader.element.hidden = !on;
+    this.body.hidden = on;
+    this.bar.hidden = on;
+    this.trailBar.hidden = on || this.depth === 0;
+    // Someone who searched the list needs a way to clear it.
+    const searching = !on && this.query !== '' && this.isOn('search');
+    this.searchBar.element.hidden = !searching;
+    this.buttons.search.setAttribute('aria-expanded', String(searching));
+    this.resize();
+  }
+
   /** Says how to zoom, because scrolling moves the page instead. */
   private showHint() {
     clearTimeout(this.hintTimer);
@@ -815,13 +904,13 @@ export class Timeline {
   private matchesHere(): number[] {
     const { matches } = this;
     if (!matches) return [];
-    return this.current.level.events.flatMap((event, i) => (matches.has(event.id) ? [i] : []));
+    return this.levelInUse.level.events.flatMap((event, i) => (matches.has(event.id) ? [i] : []));
   }
 
   private stepMatch(by: 1 | -1) {
     const found = this.matchesHere();
     if (found.length === 0) return;
-    const { level, viewport, camera, selected } = this.current;
+    const { level, viewport, camera, selected } = this.levelInUse;
     let from = level.events.findIndex((event) => event.id === selected);
     if (from < 0) {
       // Start from what is on screen.
@@ -862,7 +951,7 @@ export class Timeline {
       `${title}, ${count} ${count === 1 ? 'event' : 'events'}. ` +
         'Use the arrow keys to move between events, Enter to open one, and plus and minus to zoom.',
     );
-    this.trailBar.hidden = this.depth === 0;
+    this.trailBar.hidden = this.reading || this.depth === 0;
     this.empty.hidden = count > 0;
     this.trail.replaceChildren(
       ...this.levels.map((open, i) => {
@@ -984,7 +1073,9 @@ export class Timeline {
   private openEvent(id: string, focus = true) {
     // Select it first, because that can lead to another level or change the filters.
     this.select(id);
-    if (this.isOn('details')) {
+    if (this.reading) {
+      this.reader.goTo(id, focus);
+    } else if (this.isOn('details')) {
       this.opened = id;
       this.refreshDetails();
       // The panel may cover it now.
@@ -1220,6 +1311,17 @@ export class Timeline {
   }
 
   private render() {
+    if (this.reading) {
+      const left = new Set(this.levels[0]!.level.events.map((event) => event.id));
+      this.reader.show(this.model, {
+        query: this.query,
+        shows: ({ id }) => left.has(id) && this.matches?.has(id) !== false,
+        hidden: this.hidden,
+        search: this.isOn('search'),
+        filters: this.isOn('options'),
+      });
+      return;
+    }
     if (this.length === 0) return;
     const { horizontal } = this;
     const { level, viewport, camera } = this.current;

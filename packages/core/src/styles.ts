@@ -9,6 +9,7 @@ const CSS = `
   --cg-match: #a8540a;
   --cg-font: system-ui, sans-serif;
   --cg-corners: 8px;
+  position: relative;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -295,17 +296,52 @@ const CSS = `
 .cg-details img { display: block; max-width: 100%; margin-top: 12px; border-radius: 6px; }
 .cg-details ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.5; }
 .cg-details a { position: relative; color: var(--cg-accent); }
-.cg-details a .cg-icon { display: inline-block; width: 14px; height: 14px; margin: 0 0 0 4px; vertical-align: -1px; }
-.cg-details .cg-details-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding: 0; list-style: none; }
+:is(.cg-details, .cg-reader) a .cg-icon { display: inline-block; width: 14px; height: 14px; margin: 0 0 0 4px; vertical-align: -1px; }
+.chronoglade .cg-details-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding: 0; list-style: none; }
 .cg-details-tags li { padding: 2px 9px; border: 1px solid var(--cg-line); border-radius: 99px; font-size: 12px; }
 .cg-options-split { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 14px; font-weight: 600; }
-.cg-options fieldset { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
-.cg-options legend { float: left; padding: 0; font-weight: 600; line-height: 36px; }
+:is(.cg-options, .cg-reader-filters) fieldset { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+:is(.cg-options, .cg-reader-filters) legend { float: left; padding: 0; font-weight: 600; line-height: 36px; }
 .cg-options-all { display: flex; gap: 6px; justify-content: flex-end; }
 .cg-options-all button { height: 36px !important; font-size: 13px !important; }
-.cg-options fieldset label { display: flex; flex-direction: row; clear: both; gap: 10px; align-items: center; min-height: 36px; cursor: pointer; }
-.cg-options input { width: 18px; height: 18px; margin: 0; accent-color: var(--cg-accent); }
+:is(.cg-options, .cg-reader-filters) fieldset label { display: flex; flex-direction: row; clear: both; gap: 10px; align-items: center; min-height: 36px; cursor: pointer; }
+:is(.cg-options, .cg-reader-filters) input { width: 18px; height: 18px; margin: 0; accent-color: var(--cg-accent); }
 .chronoglade button:not(.cg-event):focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
+/* Out of sight until the keyboard reaches it. The view options have a button that anyone can see. */
+.chronoglade .cg-switch { position: absolute; z-index: 6; top: 8px; left: 8px; }
+.chronoglade:not(.cg-reading) .cg-switch:not(:focus-visible) { clip-path: inset(50%); }
+
+/* The list has the colours of the person's own system, not the theme's. */
+.chronoglade.cg-reading {
+  --cg-background: Canvas;
+  --cg-surface: Canvas;
+  --cg-text: CanvasText;
+  --cg-muted: CanvasText;
+  --cg-line: CanvasText;
+  --cg-accent: LinkText;
+  --cg-font: system-ui, sans-serif;
+  --cg-title-font: inherit;
+  --cg-corners: 4px;
+  color-scheme: light dark;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.cg-reading .cg-switch { position: static; flex: none; align-self: flex-start; margin: 8px 16px; }
+.cg-reader { flex: 1; min-height: 0; padding: 0 16px 24px; overflow-y: auto; overflow-wrap: break-word; border-top: 1px solid var(--cg-line); }
+.cg-reader:focus-visible, .cg-reader-event:focus-visible, .cg-reader summary:focus-visible, .cg-reader input:focus-visible, .cg-reader a:focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
+.cg-reader:focus-visible { outline-offset: -3px; }
+.cg-reader > *, .cg-reader section { max-width: 42em; }
+.cg-reader h2 { margin: 16px 0 12px; font-size: 1.5em; line-height: 1.25; }
+.cg-reader h3 { margin: 32px 0 0; font-size: 1.25em; line-height: 1.25; }
+.cg-reader p { margin: 4px 0 0; }
+.cg-reader-search label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.cg-reader-search input { width: 100%; height: 44px; padding: 0 10px; border: 1px solid; border-radius: var(--cg-corners); background: Field; color: FieldText; font: inherit; font-weight: 400; }
+.cg-reader summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
+.cg-reader ol { margin: 12px 0 0; padding: 0; list-style: none; }
+.cg-reader-event { padding: 14px 0; border-top: 1px solid var(--cg-line); }
+.cg-reader-event ul { margin: 4px 0 0; padding-left: 20px; }
+.cg-reader-event img { display: block; max-width: 100%; margin-top: 8px; }
+.cg-reader a { position: relative; color: LinkText; }
 /* The panel's rows already have gaps. */
 .cg-options .cg-swatch, .cg-options .cg-mark { margin-right: -4px; }
 .cg-hidden {
