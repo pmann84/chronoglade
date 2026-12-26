@@ -331,8 +331,12 @@ const CSS = `
   border-top: 0;
   border-left: 1px solid var(--cg-line);
 }
-/* The cards need the room more while someone types. */
-.cg-short:has(> .cg-search:not([hidden])) .cg-overview { display: none; }
+/* The cards need the room more when there is another row. */
+.cg-short:has(> :is(.cg-trail, .cg-search):not([hidden])) .cg-overview { display: none; }
+/* Lets the panels cover the overview too. */
+.cg-short .cg-body { position: relative; }
+.cg-short .cg-main { position: static; }
+.cg-short :is(.cg-details-top, .cg-options-top) { padding-block: 2px; }
 .cg-short .cg-range { grid-column: 1 / 3; padding: 0; font-size: 12px; }
 /* Out of sight until the keyboard reaches it. The view options have a button that anyone can see. */
 .chronoglade .cg-switch { position: absolute; z-index: 6; top: 8px; left: 8px; }
