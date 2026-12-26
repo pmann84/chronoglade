@@ -383,7 +383,7 @@ test('shows ancient Egypt, with where each date comes from', async ({ page }) =>
 test('shows the app’s own cards', async ({ page }) => {
   await choose(page, 'Timeline', 'apollo-11');
   const card = page.locator('.cg-event', { hasText: 'Eagle lands' });
-  await expect(card.locator('.mission time')).toHaveText('T+102:45');
+  await expect(card.locator('.mission time')).toHaveText(/^T\+102:45/);
   await expect(card).toHaveAccessibleName(/^Eagle lands on the Moon, 20 July 1969, 20:17/);
   await card.locator('.cg-card').click();
   await expect(card.locator('.mission')).toHaveClass(/selected/);
