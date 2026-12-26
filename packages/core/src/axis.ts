@@ -1,0 +1,182 @@
+import type { TimelineEvent, TimelineModel } from './data.js';
+
+/**
+ * What one view of the timeline shows: everything, or the events inside a
+ * merged card that has been opened.
+ */
+export interface Level {
+  title: string;
+  events: readonly TimelineEvent[];
+  /** The stretch of dated time it covers. */
+  start: number;
+  end: number;
+  stretches: readonly LevelStretch[];
+  /** For each event, its place in a stretch, or null if it sits at its date. */
+  slots: readonly ({ stretch: number; place: number } | null)[];
+  /** How much each event matters when there isn't room for them all. */
+  importance: readonly number[];
+  /** Spans and imprecise dates, in order of their earliest start. */
+  bars: readonly TimelineEvent[];
+  /** True when the events are only in order, with no dates to space them by. */
+  ordered: boolean;
+}
+
+/** A part of the line where events are in order, but the spacing isn't real time. */
+export interface LevelStretch {
+  time: number;
+  /** Comes before anything dated exactly `time`, not after it. */
+  before: boolean;
+  count: number;
+}
+
+const HALF_DAY = 43_200;
+
+/** The level that shows the whole timeline. */
+export function topLevel(model: TimelineModel): Level {
+  return buildLevel(model, model.title, model.events, model.start, model.end);
+}
+
+/** The level for the events inside a merged card. */
+export function focusLevel(
+  model: TimelineModel,
+  title: string,
+  events: readonly TimelineEvent[],
+  parent: Level,
+): Level {
+  const dated = events.filter((event) => !event.undated);
+  const times = dated.map((event) => event.at);
+  const start = Math.min(...times);
+  const end = Math.max(...times);
+  // Zooming can't separate events that share a date, so they are spread out in order instead.
+  if (dated.length === 0 || start === end || events.length === parent.events.length) {
+    return {
+      title,
+      events,
+      start: dated.length ? start : 0,
+      end: dated.length ? start : 0,
+      stretches: [{ time: -Infinity, before: true, count: events.length }],
+      slots: events.map((_, place) => ({ stretch: 0, place })),
+      ordered: true,
+      ...details(events),
+    };
+  }
+  return buildLevel(model, title, events, start, end);
+}
+
+function buildLevel(
+  model: TimelineModel,
+  title: string,
+  events: readonly TimelineEvent[],
+  start: number,
+  end: number,
+): Level {
+  const stretches: LevelStretch[] = [];
+  const indexes = new Map<number, number>();
+  const slots = events.map((event) => {
+    if (event.stretch === null) return null;
+    let stretch = indexes.get(event.stretch);
+    if (stretch === undefined) {
+      stretch = stretches.length;
+      indexes.set(event.stretch, stretch);
+      stretches.push({ ...model.stretches[event.stretch]!, count: 0 });
+    }
+    return { stretch, place: stretches[stretch]!.count++ };
+  });
+  const ordered = events.every((event) => event.undated);
+  // A single moment has no length, so show a day around it.
+  if (!ordered && start === end) {
+    start -= HALF_DAY;
+    end += HALF_DAY;
+  }
+  return { title, events, start, end, stretches, slots, ordered, ...details(events) };
+}
+
+function details(events: readonly TimelineEvent[]) {
+  return {
+    importance: events.map((event) => event.definition.importance ?? 0),
+    bars: events.filter((event) => event.end > event.start).sort((a, b) => a.start - b.start),
+  };
+}
+
+/** A place on the line that means the same thing at any zoom. */
+export type Point = { time: number } | { stretch: number; part: number };
+
+/**
+ * Turns times into distances along the line and back, at one zoom.
+ *
+ * Dated time grows with the zoom, while undated stretches keep the same size
+ * on screen.
+ */
+export class Axis {
+  /** The distance where each stretch starts. */
+  readonly stretchStarts: number[] = [];
+  readonly stretchLengths: number[];
+  readonly length: number;
+
+  constructor(
+    readonly level: Level,
+    /** Pixels per second. */
+    readonly scale: number,
+    private readonly step: number,
+  ) {
+    this.stretchLengths = level.stretches.map((stretch) => stretch.count * step);
+    let used = 0;
+    level.stretches.forEach((stretch, i) => {
+      this.stretchStarts.push(this.dated(stretch.time) + used);
+      used += this.stretchLengths[i]!;
+    });
+    this.length = this.dated(level.end) + used;
+  }
+
+  /** Where a time falls. With `closing`, a stretch right before that time is left out. */
+  at(time: number, closing = false): number {
+    let position = (time - this.level.start) * this.scale;
+    if (time < this.level.start) return position;
+    this.level.stretches.forEach((stretch, i) => {
+      if (
+        time > this.level.end ||
+        stretch.time < time ||
+        (!closing && stretch.before && stretch.time === time)
+      ) {
+        position += this.stretchLengths[i]!;
+      }
+    });
+    return position;
+  }
+
+  eventAt(index: number): number {
+    const slot = this.level.slots[index];
+    if (!slot) return this.at(this.level.events[index]!.at);
+    return this.stretchStarts[slot.stretch]! + (slot.place + 0.5) * this.step;
+  }
+
+  pointAt(position: number): Point {
+    let used = 0;
+    for (let i = 0; i < this.stretchStarts.length; i++) {
+      const start = this.stretchStarts[i]!;
+      const length = this.stretchLengths[i]!;
+      if (position < start) break;
+      if (position < start + length) return { stretch: i, part: (position - start) / length };
+      used += length;
+    }
+    return { time: this.level.start + (position - used) / this.scale };
+  }
+
+  positionOf(point: Point): number {
+    if ('time' in point) return this.at(point.time);
+    return this.stretchStarts[point.stretch]! + point.part * this.stretchLengths[point.stretch]!;
+  }
+
+  /** The time at a position, or the nearest one if it falls in an undated stretch. */
+  timeAt(position: number): number {
+    const point = this.pointAt(position);
+    if ('time' in point) return point.time;
+    const { time } = this.level.stretches[point.stretch]!;
+    return Math.min(Math.max(time, this.level.start), this.level.end);
+  }
+
+  private dated(time: number): number {
+    const { start, end } = this.level;
+    return (Math.min(Math.max(time, start), end) - start) * this.scale;
+  }
+}

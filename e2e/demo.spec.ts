@@ -12,18 +12,19 @@ test('zooms with the buttons and goes back to everything', async ({ page }) => {
   const everything = await range(page).textContent();
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(range(page)).not.toHaveText(everything!);
-  await page.getByRole('button', { name: 'Show the whole timeline' }).click();
+  await page.getByRole('button', { name: 'Show everything' }).click();
   await expect(range(page)).toHaveText(everything!);
 });
 
 test('moves through events with the keyboard and opens one', async ({ page }) => {
   await stage(page).focus();
   await page.keyboard.press('Home');
-  await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/^The Two Trees.*1 of \d+$/);
+  await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/^The Music.*1 of \d+$/);
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/2 of \d+$/);
+  await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
-  await expect(page.locator('footer')).toContainText('The Elves awake');
+  await expect(page.locator('footer')).toContainText('The Music of the Ainur');
   await page.keyboard.press('Escape');
   await expect(stage(page)).toBeFocused();
 });
@@ -32,6 +33,9 @@ test('drags along the direction of time without opening an event', async ({ page
   for (const direction of ['horizontal', 'vertical']) {
     await page.getByLabel('Direction').selectOption(direction);
     await expect(page.locator('.chronoglade')).toHaveAttribute('data-direction', direction);
+    // Start in the middle, because the last drag may have gone as far as it can.
+    await page.getByRole('button', { name: 'Show everything' }).click();
+    await page.waitForTimeout(300);
     await page.getByRole('button', { name: 'Zoom in' }).click();
     // Wait for the zoom to settle before reading where the timeline is.
     await page.waitForTimeout(400);
@@ -40,7 +44,7 @@ test('drags along the direction of time without opening an event', async ({ page
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x + 150, y + 150, { steps: 5 });
+    await page.mouse.move(x - 150, y - 150, { steps: 5 });
     await page.mouse.up();
     await expect(range(page)).not.toHaveText(before!);
     await expect(page.locator('footer')).toContainText('Drag to move');
@@ -76,7 +80,7 @@ test('pinches to zoom', async ({ page, isMobile }) => {
 });
 
 test('opens an event with a click or tap', async ({ page }) => {
-  const card = page.locator('.cg-card:visible').first();
+  const card = page.locator('.cg-event:not(.cg-merged) .cg-card').first();
   const title = await card.locator('.cg-title').textContent();
   await card.click();
   await expect(page.locator('footer')).toContainText(title!);
@@ -88,13 +92,73 @@ test('works in a plain page without React', async ({ page }) => {
 });
 
 test('keeps the selected event on screen while zooming in to its day', async ({ page }) => {
+  // Each zoom then happens at once.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // This one keeps its own card on any size of screen, whichever fonts are installed.
+  const card = page.locator('.cg-event', { hasText: 'Sauron forges the One Ring' });
+  await card.locator('.cg-card').click();
+  await expect(card).toBeFocused();
+  const day = /\d+ \S+ 1600 SA/;
+  for (let i = 0; i < 60 && !day.test((await range(page).textContent())!); i++) {
+    await page.keyboard.press('+');
+  }
+  await expect(card).toBeFocused();
+  await expect(card.locator('.cg-card')).toBeInViewport();
+  await expect(range(page)).toHaveText(day);
+});
+
+test('leaves a card where it is when it is selected', async ({ page }) => {
+  for (const card of await page.locator('.cg-event:not(.cg-merged) .cg-card').all()) {
+    const before = await card.boundingBox();
+    const stageBox = (await stage(page).boundingBox())!;
+    // One that runs off the end is brought into view, which is meant to move it.
+    if (before!.x + before!.width > stageBox.x + stageBox.width) continue;
+    if (before!.y + before!.height > stageBox.y + stageBox.height) continue;
+    await card.click({ position: { x: 5, y: 5 } });
+    expect(await card.boundingBox()).toEqual(before);
+  }
+});
+
+test('opens merged cards inside each other and comes back', async ({ page }) => {
+  const merged = page.locator('.cg-merged .cg-card');
+  const top = await range(page).textContent();
+  await merged.last().click();
+  const trail = page.getByRole('navigation', { name: 'Focused view' });
+  await expect(trail.getByRole('listitem')).toHaveCount(2);
+  const second = await range(page).textContent();
+  await merged.first().click();
+  await expect(trail.getByRole('listitem')).toHaveCount(3);
+
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(trail.getByRole('listitem')).toHaveCount(2);
+  await expect(range(page)).toHaveText(second!);
+  await merged.first().click();
+  await page.getByRole('button', { name: 'Back to top' }).click();
+  await expect(trail).toBeHidden();
+  await expect(range(page)).toHaveText(top!);
+});
+
+test('goes in and out of a merged card with the keyboard', async ({ page }) => {
+  await page.getByRole('combobox', { name: 'Timeline' }).selectOption('stress-test');
   await stage(page).focus();
   await page.keyboard.press('Home');
-  await page.keyboard.press('ArrowRight');
-  for (let i = 0; i < 25; i++) {
-    await page.keyboard.press('+');
-    await page.waitForTimeout(250);
+  while (!(await page.locator('.cg-merged:focus').count())) await page.keyboard.press('ArrowRight');
+  const name = await page.locator('.cg-event:focus').getAttribute('aria-label');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('navigation', { name: 'Focused view' })).toBeVisible();
+  await expect(stage(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(name!);
+});
+
+test('every event can be reached by opening merged cards', async ({ page }) => {
+  await page.getByRole('combobox', { name: 'Timeline' }).selectOption('stress-test');
+  // Always choosing the first merged card must end, not go round for ever.
+  const merged = page.locator('.cg-merged .cg-card');
+  let depth = 0;
+  while ((await merged.count()) > 0) {
+    await merged.first().click();
+    expect(++depth).toBeLessThan(15);
   }
-  await expect(page.locator('.cg-event:focus .cg-card')).toBeInViewport();
-  await expect(range(page)).toContainText('1050 YT');
+  expect(depth).toBeGreaterThan(1);
 });

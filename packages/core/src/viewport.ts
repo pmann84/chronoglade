@@ -1,50 +1,119 @@
+import { Axis, type Level } from './axis.js';
+
 /** The stretch of time on screen, in seconds. */
 export interface View {
   start: number;
   end: number;
 }
 
-/** How far the view can move and zoom. */
-export interface Limits {
-  start: number;
-  end: number;
-  minSpan: number;
+/** What is on screen: how far in it is zoomed, and the distance along the line where it starts. */
+export interface Camera {
+  scale: number;
+  left: number;
+}
+
+/** The sizes that decide how a level fits the screen. */
+export interface Frame {
+  /** The length of the screen in the direction that time runs. */
+  length: number;
+  /** The room a card needs along the line. */
+  cardLength: number;
 }
 
 const SHORTEST_VIEW = 10;
 
-/** The view that shows everything, with some room at each end. */
-export function fitView(start: number, end: number): View {
-  const span = end - start;
-  // A single moment has no length, so show a day around it.
-  const pad = span > 0 ? span * 0.05 : 43_200;
-  return { start: start - pad, end: end + pad };
-}
+/** Works out where the camera can go for one level on one size of screen. */
+export class Viewport {
+  readonly fit: Camera;
+  private readonly step: number;
+  private readonly minScale: number;
+  private readonly maxScale: number;
+  private latest: Axis | null = null;
 
-export function limitsFor(start: number, end: number): Limits {
-  const all = fitView(start, end);
-  const room = (all.end - all.start) * 0.25;
-  return { start: all.start - room, end: all.end + room, minSpan: SHORTEST_VIEW };
-}
+  constructor(
+    readonly level: Level,
+    readonly frame: Frame,
+  ) {
+    const { length, cardLength } = frame;
+    const before = Math.max(16, length * 0.05);
+    // Cards run on past their event, so the end needs more room than the start.
+    const after = Math.max(before, Math.min(cardLength, length * 0.25));
+    const room = Math.max(length - before - after, 1);
+    const count = level.stretches.reduce((sum, stretch) => sum + stretch.count, 0);
+    // Undated events never take more than half the screen unless there is nothing else.
+    this.step = count
+      ? Math.min(cardLength / 2, (level.ordered ? room : length / 2) / count)
+      : cardLength / 2;
 
-/** Moves a view inside its limits, keeping its length where possible. */
-export function clampView(view: View, limits: Limits): View {
-  const widest = limits.end - limits.start;
-  const span = Math.min(Math.max(view.end - view.start, limits.minSpan), widest);
-  const middle = (view.start + view.end) / 2;
-  const start = Math.min(Math.max(middle - span / 2, limits.start), limits.end - span);
-  return { start, end: start + span };
-}
+    if (level.ordered) {
+      this.minScale = this.maxScale = 1;
+    } else {
+      const span = level.end - level.start;
+      this.minScale = Math.max(room - count * this.step, 1) / span;
+      this.maxScale = Math.max(length / Math.min(SHORTEST_VIEW, span), this.minScale);
+    }
+    const total = this.axis(this.minScale).length;
+    this.fit = {
+      scale: this.minScale,
+      left: level.ordered ? (total - length) / 2 : -before,
+    };
+  }
 
-/**
- * Zooms by `factor` (above 1 zooms in), keeping the time at `anchor` still.
- * `anchor` is how far along the view it is, from 0 to 1.
- */
-export function zoomView(view: View, factor: number, anchor: number, limits: Limits): View {
-  const span = view.end - view.start;
-  const widest = limits.end - limits.start;
-  // Limit the length first, or zooming at a limit would slide the view sideways.
-  const next = Math.min(Math.max(span / factor, limits.minSpan), widest);
-  const start = view.start + (span - next) * anchor;
-  return clampView({ start, end: start + next }, limits);
+  axis(scale: number): Axis {
+    if (this.latest?.scale !== scale) this.latest = new Axis(this.level, scale, this.step);
+    return this.latest;
+  }
+
+  clamp({ scale, left }: Camera): Camera {
+    // A little further out than everything, so that the ends are easy to see.
+    const next = Math.min(Math.max(scale, this.minScale * 0.7), this.maxScale);
+    const { length } = this.frame;
+    const spare = length * 0.4;
+    const last = this.axis(next).length - length + spare;
+    if (last < -spare) return { scale: next, left: (last - spare) / 2 };
+    return { scale: next, left: Math.min(Math.max(left, -spare), last) };
+  }
+
+  /** Zooms by `factor` (above 1 zooms in), keeping what is at `anchor` pixels still. */
+  zoom(camera: Camera, factor: number, anchor: number): Camera {
+    const point = this.axis(camera.scale).pointAt(camera.left + anchor);
+    const scale = Math.min(Math.max(camera.scale * factor, this.minScale * 0.7), this.maxScale);
+    if (scale === camera.scale) return camera;
+    return this.clamp({ scale, left: this.axis(scale).positionOf(point) - anchor });
+  }
+
+  /** The camera that shows the time between two moments. */
+  show({ start, end }: View): Camera {
+    const scale = this.frame.length / Math.max(end - start, 1);
+    const near = this.clamp({ scale, left: 0 });
+    const spare = (this.frame.length - (end - start) * near.scale) / 2;
+    return this.clamp({ scale: near.scale, left: this.axis(near.scale).at(start) - spare });
+  }
+
+  view(camera: Camera): View {
+    const axis = this.axis(camera.scale);
+    return {
+      start: axis.timeAt(camera.left),
+      end: axis.timeAt(camera.left + this.frame.length),
+    };
+  }
+
+  /** Part of the way from one camera to another, where `t` goes from 0 to 1. */
+  between(from: Camera, to: Camera, t: number): Camera {
+    if (t >= 1) return to;
+    const scale = 1 / ((1 - t) / from.scale + t / to.scale);
+    const start = this.axis(from.scale).pointAt(from.left);
+    const end = this.axis(to.scale).pointAt(to.left);
+    const axis = this.axis(scale);
+    return { scale, left: axis.positionOf(start) * (1 - t) + axis.positionOf(end) * t };
+  }
+
+  /** The camera that shows the same thing as `camera` did in an earlier viewport of this level. */
+  carryOver(old: Viewport, camera: Camera): Camera {
+    const middle = old.axis(camera.scale).pointAt(camera.left + old.frame.length / 2);
+    const scale = (camera.scale * this.frame.length) / old.frame.length;
+    const near = this.clamp({ scale, left: 0 });
+    const left = this.axis(near.scale).positionOf(middle) - this.frame.length / 2;
+    return this.clamp({ scale: near.scale, left });
+  }
 }

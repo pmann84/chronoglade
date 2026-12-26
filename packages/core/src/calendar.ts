@@ -65,8 +65,11 @@ export interface Calendar {
   readonly name: string;
   parse(text: string): ParsedDate;
   format(time: number, precision: Precision): string;
-  /** Describes a stretch of time, only as precisely as its length needs. */
-  formatRange(start: number, end: number): string;
+  /**
+   * Describes a stretch of time, only as precisely as its length needs, and no
+   * more precisely than `finest`.
+   */
+  formatRange(start: number, end: number, finest?: Precision): string;
   /** Marks for the axis, at least `minGap` seconds apart. */
   ticks(start: number, end: number, minGap: number): Tick[];
 }
@@ -106,6 +109,8 @@ interface YearRules {
 }
 
 const MINUTE = 60;
+/** From the coarsest to the finest. */
+export const PRECISIONS: readonly Precision[] = ['year', 'month', 'day', 'minute', 'second'];
 
 function fixedYears(days: number, months: readonly Month[]): YearRules {
   return {
@@ -264,17 +269,29 @@ class EpochCalendar implements Calendar {
     return `${date}, ${this.clock(p.secondOfDay, precision === 'second')}`;
   }
 
-  formatRange(start: number, end: number): string {
+  formatRange(start: number, end: number, finest: Precision = 'second'): string {
     const span = end - start;
     let precision: Precision = 'year';
     if (span < 5 * MINUTE) precision = 'second';
     else if (span < 3 * this.day) precision = 'minute';
     else if (span < 120 * this.day) precision = 'day';
     else if (span < 1500 * this.day) precision = 'month';
+    if (PRECISIONS.indexOf(finest) < PRECISIONS.indexOf(precision)) precision = finest;
+
     // The view can reach past the start of the calendar, where there are no dates.
-    const a = this.format(Math.max(start, this.epochs[0]!.start), precision);
+    const from = Math.max(start, this.epochs[0]!.start);
+    const a = this.format(from, precision);
     const b = this.format(end, precision);
-    return a === b ? a : `${a} – ${b}`;
+    if (a === b) return a;
+    const [p, q] = [this.locate(from), this.locate(end)];
+    if (p.epoch !== q.epoch || p.year !== q.year || !p.month || !q.month) return `${a} – ${b}`;
+    // Within a year or a day, say the part they share only once.
+    if (precision === 'month' || precision === 'day') {
+      const suffix = ` ${p.epoch.label(p.year)}`;
+      return `${a.slice(0, -suffix.length)} – ${b}`;
+    }
+    const sameDay = p.month === q.month && p.dayOfMonth === q.dayOfMonth;
+    return sameDay ? `${a} – ${this.clock(q.secondOfDay, precision === 'second')}` : `${a} – ${b}`;
   }
 
   ticks(start: number, end: number, minGap: number): Tick[] {

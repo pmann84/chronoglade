@@ -2,7 +2,13 @@
 
 A timeline component for the web that works at any scale, from a few minutes to thousands of years, and for real or fictional history. You describe a timeline in JSON and Chronoglade displays it.
 
-Chronoglade is at an early stage and isn't on npm yet. So far it shows events on a line that you can pan and zoom, left to right or top to bottom, with a mouse, a keyboard or touch.
+**[Try the demo](https://pmann84.github.io/chronoglade/)**
+
+Chronoglade is at an early stage and isn't on npm yet. So far you can:
+
+- pan and zoom, left to right or top to bottom, with a mouse, a keyboard or touch
+- open merged cards, which stand in for events that would overlap
+- show spans, eras, imprecise dates and events with no date
 
 ## Using it
 

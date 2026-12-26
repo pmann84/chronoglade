@@ -7,10 +7,12 @@ import {
 import { useState, useSyncExternalStore } from 'react';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
+import { stressTest } from './data/stress-test';
 
 const timelines: { id: string; label: string; data: TimelineDefinition }[] = [
   { id: 'middle-earth', label: 'Middle-earth', data: middleEarth },
   { id: 'apollo-11', label: 'Apollo 11', data: apollo },
+  { id: 'stress-test', label: 'Stress test (10,000 events)', data: stressTest(10_000) },
 ];
 
 const portrait = window.matchMedia('(orientation: portrait)');
