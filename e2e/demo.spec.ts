@@ -28,7 +28,7 @@ test('zooms with the buttons and goes back to everything', async ({ page }) => {
   const everything = await places(page);
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(() => places(page)).not.toEqual(everything);
-  await page.getByRole('button', { name: 'Show everything' }).click();
+  await page.getByRole('button', { name: 'Fit everything' }).click();
   await expect.poll(() => places(page)).toEqual(everything);
 });
 
@@ -39,7 +39,7 @@ test('counts every press when zooming quickly', async ({ page }) => {
     await page.waitForTimeout(400);
   }
   const slowly = await places(page);
-  await page.getByRole('button', { name: 'Show everything' }).click();
+  await page.getByRole('button', { name: 'Fit everything' }).click();
   await page.waitForTimeout(400);
   await zoomIn.evaluate((button: HTMLElement) => {
     for (let i = 0; i < 4; i++) button.click();
@@ -69,7 +69,7 @@ test('drags along the direction of time without opening an event', async ({ page
     await choose(page, 'Direction', direction);
     await expect(page.locator('.chronoglade')).toHaveAttribute('data-direction', direction);
     // Start in the middle, because the last drag may have gone as far as it can.
-    await page.getByRole('button', { name: 'Show everything' }).click();
+    await page.getByRole('button', { name: 'Fit everything' }).click();
     await page.waitForTimeout(300);
     await page.getByRole('button', { name: 'Zoom in' }).click();
     // Wait for the zoom to settle before reading where the timeline is.
@@ -272,11 +272,11 @@ test('filters by tag', async ({ page }) => {
   const options = page.getByRole('region', { name: 'View options' });
   const button = page.getByRole('button', { name: /^View options/ });
   await button.click();
-  await options.getByRole('button', { name: 'Hide all Peoples' }).click();
+  await options.getByRole('button', { name: 'None of Peoples' }).click();
   await options.getByRole('checkbox', { name: 'Dwarves' }).check();
   await expect(stage(page)).toHaveAccessibleName(/, 6 events\./);
   await expect(button).toHaveAccessibleName('View options, some events are hidden');
-  await options.getByRole('button', { name: 'Show all Peoples' }).click();
+  await options.getByRole('button', { name: 'All Peoples' }).click();
   await expect(stage(page)).toHaveAccessibleName(/, 71 events\./);
   await page.keyboard.press('Escape');
   await expect(options).toBeHidden();
@@ -477,4 +477,23 @@ test('starts the list from the view options', async ({ page }) => {
   await page.locator('.cg-options').getByRole('button', { name: 'Read as a list' }).click();
   await expect(page.locator('.cg-reader')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show the timeline' })).toBeFocused();
+});
+
+test('closes the view options when the focus moves on, and says how many events are left', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'View options' }).click();
+  const options = page.getByRole('region', { name: 'View options' });
+  await options.getByRole('button', { name: 'None of Peoples' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: /^Showing 0 of \d+ events$/ }),
+  ).toHaveCount(1);
+  await options.getByRole('button', { name: 'All Peoples' }).click();
+  await options.getByRole('button', { name: 'Read as a list' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(options).toBeHidden();
+  // The button that opened it closes it too.
+  await page.getByRole('button', { name: 'View options' }).click();
+  await page.getByRole('button', { name: 'View options', exact: true }).click();
+  await expect(options).toBeHidden();
 });

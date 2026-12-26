@@ -70,7 +70,7 @@ For a timeline partway down a longer page, set `embedded`. Scrolling then moves 
 
 You can also draw the cards, era bands and details yourself, with your own React components or plain functions. See [Custom components](docs/components.md).
 
-Anyone can swap the timeline for a list, with a heading for each era and everything about each event. The list ignores the theme, and follows the person's own light or dark setting instead. The switch is the first thing the keyboard reaches in the timeline, and the view options have one too. Set `reading` to start with the list. `onStateChange` says when someone switches, so an app can remember it.
+Anyone can swap the timeline for a list, with a heading for each era and everything about each event. The list ignores the theme, and follows the person's own light or dark setting instead. The switch is the first thing the keyboard reaches in the timeline, and the view options have one too. Set `reading` to start with the list. `onStateChange` says when someone switches, so an app can remember it. [Accessibility](docs/accessibility.md) covers what the library does and what is up to your app.
 
 The timeline fills its container, so give the container a height. [The data format](docs/data-format.md) explains everything the JSON can hold.
 

@@ -115,8 +115,8 @@ export class TagFilters {
         }
         this.onHidden(hidden);
       };
-      addButton(all, `Show all ${label}`, 'All', setAll(false));
-      addButton(all, `Hide all ${label}`, 'None', setAll(true));
+      addButton(all, `All ${label}`, 'All', setAll(false));
+      addButton(all, `None of ${label}`, 'None', setAll(true));
       for (const tag of tags) {
         this.boxes.set(tag.id, addBox(set, tag.label, look?.tag(tag.id)));
       }
