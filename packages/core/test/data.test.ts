@@ -122,3 +122,14 @@ describe('parseTimeline', () => {
     }
   });
 });
+
+it('gives events without an id one that nothing else uses', () => {
+  const { events } = parseTimeline({
+    title: 'Test',
+    events: [
+      { title: 'First', date: '1000', id: '#2' },
+      { title: 'Second', date: '2000' },
+    ],
+  });
+  expect(new Set(events.map((event) => event.id)).size).toBe(2);
+});

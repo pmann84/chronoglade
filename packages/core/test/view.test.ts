@@ -65,8 +65,7 @@ describe('axis and viewport', () => {
       title: 'Same day',
       events: [...Array(5)].map((_, i) => ({ title: `${i}`, date: '1944-06-06' })),
     });
-    const top = topLevel(same);
-    const level = focusLevel(same, 'Day', same.events, top);
+    const level = focusLevel(same, 'Day', same.events, true);
     expect(level.ordered).toBe(true);
     const axis = new Viewport(level, frame).axis(1);
     expect(same.events.map((_, i) => axis.eventAt(i))).toEqual([25, 75, 125, 175, 225]);

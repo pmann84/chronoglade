@@ -36,19 +36,19 @@ export function topLevel(model: TimelineModel): Level {
   return buildLevel(model, model.title, model.events, model.start, model.end);
 }
 
-/** The level for the events inside a merged card. */
+/** The level for the events inside a merged card. With `ordered`, dates don't decide the spacing. */
 export function focusLevel(
   model: TimelineModel,
   title: string,
   events: readonly TimelineEvent[],
-  parent: Level,
+  ordered: boolean,
 ): Level {
   const dated = events.filter((event) => !event.undated);
   const times = dated.map((event) => event.at);
   const start = Math.min(...times);
   const end = Math.max(...times);
   // Zooming can't separate events that share a date, so they are spread out in order instead.
-  if (dated.length === 0 || start === end || events.length === parent.events.length) {
+  if (dated.length === 0 || start === end || ordered) {
     return {
       title,
       events,
@@ -132,15 +132,18 @@ export class Axis {
   at(time: number, closing = false): number {
     let position = (time - this.level.start) * this.scale;
     if (time < this.level.start) return position;
-    this.level.stretches.forEach((stretch, i) => {
+    // A plain loop, because this runs for every event on every frame of a zoom.
+    const { stretches, end } = this.level;
+    for (let i = 0; i < stretches.length; i++) {
+      const stretch = stretches[i]!;
       if (
-        time > this.level.end ||
+        time > end ||
         stretch.time < time ||
         (!closing && stretch.before && stretch.time === time)
       ) {
         position += this.stretchLengths[i]!;
       }
-    });
+    }
     return position;
   }
 

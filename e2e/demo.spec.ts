@@ -16,6 +16,21 @@ test('zooms with the buttons and goes back to everything', async ({ page }) => {
   await expect(range(page)).toHaveText(everything!);
 });
 
+test('counts every press when zooming quickly', async ({ page }) => {
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  for (let i = 0; i < 4; i++) {
+    await zoomIn.click();
+    await page.waitForTimeout(400);
+  }
+  const slowly = await range(page).textContent();
+  await page.getByRole('button', { name: 'Show everything' }).click();
+  await page.waitForTimeout(400);
+  await zoomIn.evaluate((button: HTMLElement) => {
+    for (let i = 0; i < 4; i++) button.click();
+  });
+  await expect(range(page)).toHaveText(slowly!);
+});
+
 test('moves through events with the keyboard and opens one', async ({ page }) => {
   await stage(page).focus();
   await page.keyboard.press('Home');

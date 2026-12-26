@@ -87,6 +87,8 @@ export class Timeline {
   private placedKey: unknown[] = [];
   private frame = 0;
   private animation = 0;
+  /** Where the camera is on its way to, while it is moving there by itself. */
+  private target: Camera | null = null;
   private announceTimer: ReturnType<typeof setTimeout> | undefined;
   private reported: View | null = null;
   private readonly observer: ResizeObserver | null;
@@ -207,7 +209,9 @@ export class Timeline {
    * screen and around the middle of the view if not.
    */
   zoomBy(factor: number): void {
-    const { level, viewport, camera } = this.current;
+    const { level, viewport } = this.current;
+    // Quick presses add up, instead of each starting from wherever the last one had got to.
+    const camera = this.target ?? this.current.camera;
     const selected = level.events.findIndex((event) => event.id === this.current.selected);
     // The event's own place, because its card may be merged with earlier ones.
     const at = selected < 0 ? -1 : viewport.axis(camera.scale).eventAt(selected) - camera.left;
@@ -221,11 +225,19 @@ export class Timeline {
     this.current.fitted = true;
   }
 
-  /** Shows the time between two dates, written as they are in the data. */
+  /**
+   * Shows the time between two dates, written as they are in the data. This
+   * leaves an open merged card that has nothing between them.
+   */
   showRange(start: string, end: string): void {
     const from = this.model.calendar.parse(start).start;
     const to = this.model.calendar.parse(end).end;
     if (to <= from) throw new RangeError(`"${end}" is before "${start}".`);
+    // A merged card that is open may have nothing at that time.
+    const inside = ({ start, end }: Level) => from <= end && to > start;
+    let depth = this.depth;
+    while (depth > 0 && !inside(this.levels[depth]!.level)) depth--;
+    if (depth < this.depth) this.returnTo(depth);
     this.animateTo(this.current.viewport.show({ start: from, end: to }));
   }
 
@@ -309,6 +321,13 @@ export class Timeline {
   }
 
   private resize() {
+    if (this.target) {
+      const { current, target } = this;
+      const { fitted } = current;
+      this.stop();
+      current.camera = target;
+      current.fitted = fitted;
+    }
     this.size = this.measure();
     for (const open of this.levels) this.refit(open, this.viewportFor(open.level));
     this.render();
@@ -337,7 +356,8 @@ export class Timeline {
         const ids = new Set(open.level.events.map((event) => event.id));
         const events = parent.level.events.filter((event) => ids.has(event.id));
         if (events.length === 0) break;
-        next = this.openLevel(focusLevel(model, open.level.title, events, parent.level));
+        const ordered = open.level.ordered && events.length === parent.level.events.length;
+        next = this.openLevel(focusLevel(model, this.rangeOf(events), events, ordered));
       }
       const view = open.viewport.view(open.camera);
       const overlaps = view.start < next.level.end && view.end > next.level.start;
@@ -395,6 +415,10 @@ export class Timeline {
   private stop() {
     cancelAnimationFrame(this.animation);
     this.animation = 0;
+    if (this.target) {
+      this.target = null;
+      this.current.fitted = false;
+    }
   }
 
   private get reducedMotion() {
@@ -411,13 +435,13 @@ export class Timeline {
     const from = open.camera;
     const { viewport, fitted } = open;
     const began = performance.now();
+    this.target = target;
     const step = (now: number) => {
-      // Resizing part way through makes the target out of date.
-      if (open.viewport !== viewport) return;
       const t = Math.min(Math.max((now - began) / 220, 0), 1);
       const wasFitted = open.fitted;
       this.moveTo(viewport.between(from, target, 1 - (1 - t) ** 3));
       open.fitted = wasFitted;
+      if (t === 1) this.target = null;
       this.animation = t < 1 ? requestAnimationFrame(step) : 0;
     };
     open.fitted = fitted && target === viewport.fit;
@@ -475,7 +499,9 @@ export class Timeline {
     const { level } = this.current;
     const events = card.members.map((index) => level.events[index]!);
     const title = this.rangeOf(events);
-    this.levels.push(this.openLevel(focusLevel(this.model, title, events, level)));
+    // Spreading them out by date would only merge them all again.
+    const ordered = events.length === level.events.length;
+    this.levels.push(this.openLevel(focusLevel(this.model, title, events, ordered)));
     this.changeLevel();
     this.stage.focus({ preventScroll: true });
     this.announce(`Focused on ${events.length} events, ${title}`);
