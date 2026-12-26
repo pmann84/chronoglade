@@ -128,284 +128,566 @@
       "position": "start",
       "importance": 4,
       "tags": ["valar"],
-      "summary": "The Ainur sing the history of the world before it is made."
+      "summary": "The Ainur sing the history of the world before it is made.",
+      "links": [
+        {
+          "label": "Tolkien Gateway: Music of the Ainur",
+          "url": "https://tolkiengateway.net/wiki/Music_of_the_Ainur"
+        }
+      ]
     },
     {
       "title": "The Valar enter the world",
       "position": "start",
       "importance": 2,
-      "tags": ["valar"]
+      "tags": ["valar"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Days before days",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Days_before_days"
+        }
+      ]
     },
     {
       "title": "The Two Lamps are destroyed",
       "position": "start",
       "importance": 2,
-      "tags": ["valar"]
+      "tags": ["valar"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Two Lamps",
+          "url": "https://tolkiengateway.net/wiki/Two_Lamps"
+        }
+      ]
     },
     {
       "title": "The Two Trees of Valinor wake",
       "date": "1 YT",
       "summary": "Yavanna sings Telperion and Laurelin into being, and the count of time begins.",
       "tags": ["valar"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Two Trees of Valinor",
+          "url": "https://tolkiengateway.net/wiki/Two_Trees_of_Valinor"
+        }
+      ]
     },
     {
       "title": "The Elves awake at Cuiviénen",
       "date": "1050 YT",
       "tags": ["elves"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Years of the Trees",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Years_of_the_Trees"
+        }
+      ]
     },
     {
       "title": "Fëanor is born",
       "date": "1169 YT",
       "tags": ["elves"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Fëanor",
+          "url": "https://tolkiengateway.net/wiki/F%C3%ABanor"
+        }
+      ]
     },
     {
       "title": "The Silmarils are finished",
       "date": "1450 YT",
       "tags": ["elves"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Silmarils",
+          "url": "https://tolkiengateway.net/wiki/Silmarils"
+        }
+      ]
     },
     {
       "title": "The Two Trees are destroyed",
       "date": "1495 YT",
       "summary": "Melkor and Ungoliant poison the Trees. The Silmarils are stolen and Finwë is killed.",
       "tags": ["valar", "elves"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Two Trees of Valinor",
+          "url": "https://tolkiengateway.net/wiki/Two_Trees_of_Valinor"
+        }
+      ]
     },
     {
       "title": "The first sunrise",
       "date": "1 FA",
       "tags": ["valar"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
     },
     {
       "title": "Dagor Aglareb, the Glorious Battle",
       "date": "60 FA",
       "tags": ["elves", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Dagor Aglareb",
+          "url": "https://tolkiengateway.net/wiki/Dagor_Aglareb"
+        }
+      ]
     },
     {
       "title": "Gondolin is completed",
       "date": "116 FA",
       "tags": ["elves"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Gondolin",
+          "url": "https://tolkiengateway.net/wiki/Gondolin"
+        }
+      ]
     },
     {
       "title": "Finrod meets the first Men in Beleriand",
       "date": "310 FA",
       "tags": ["elves", "men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
     },
     {
       "title": "Dagor Bragollach, the Battle of Sudden Flame",
       "date": "455 FA",
       "tags": ["elves", "men", "war"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Dagor Bragollach",
+          "url": "https://tolkiengateway.net/wiki/Dagor_Bragollach"
+        }
+      ]
     },
     {
       "title": "Beren and Lúthien take a Silmaril",
       "date": "466 FA",
       "tags": ["elves", "men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
     },
     {
       "title": "Nirnaeth Arnoediad, the Battle of Unnumbered Tears",
       "date": "472 FA",
       "tags": ["elves", "men", "dwarves", "war"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Nirnaeth Arnoediad",
+          "url": "https://tolkiengateway.net/wiki/Nirnaeth_Arnoediad"
+        }
+      ]
     },
     {
       "title": "The Fall of Gondolin",
       "date": "510 FA",
       "tags": ["elves", "war"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Fall of Gondolin",
+          "url": "https://tolkiengateway.net/wiki/Fall_of_Gondolin"
+        }
+      ]
     },
     {
       "title": "Eärendil reaches Valinor",
       "date": "542 FA",
       "tags": ["elves", "men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
     },
     {
       "title": "The War of Wrath",
       "date": "545 FA",
       "end": "587 FA",
       "tags": ["valar", "elves", "war"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: War of Wrath",
+          "url": "https://tolkiengateway.net/wiki/War_of_Wrath"
+        }
+      ]
     },
     {
       "title": "The Grey Havens are founded",
       "date": "1 SA",
       "tags": ["elves"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Grey Havens",
+          "url": "https://tolkiengateway.net/wiki/Grey_Havens"
+        }
+      ]
     },
     {
       "title": "The Edain settle in Númenor",
       "date": "32 SA",
       "tags": ["men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "Elros, first king of Númenor, dies",
       "date": "442 SA",
-      "tags": ["men"]
+      "tags": ["men"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "Sauron begins to build Barad-dûr",
       "date": "1000 SA",
       "tags": ["sauron"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "The Elven-smiths begin the Rings of Power",
       "date": "1500 SA",
       "tags": ["elves", "sauron"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "The Three Rings are completed",
       "date": "1590 SA",
       "tags": ["elves"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Rings of Power",
+          "url": "https://tolkiengateway.net/wiki/Rings_of_Power"
+        }
+      ]
     },
     {
       "title": "Sauron forges the One Ring",
       "date": "1600 SA",
       "summary": "He makes it in secret in Mount Doom, to rule the other Rings.",
       "tags": ["sauron"],
-      "importance": 4
+      "importance": 4,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Rings of Power",
+          "url": "https://tolkiengateway.net/wiki/Rings_of_Power"
+        }
+      ]
     },
     {
       "title": "War of the Elves and Sauron begins",
       "date": "1693 SA",
       "tags": ["elves", "sauron", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: War of the Elves and Sauron",
+          "url": "https://tolkiengateway.net/wiki/War_of_the_Elves_and_Sauron"
+        }
+      ]
     },
     {
       "title": "Rivendell is founded",
       "date": "1697 SA",
       "tags": ["elves"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Rivendell",
+          "url": "https://tolkiengateway.net/wiki/Rivendell"
+        }
+      ]
     },
     {
       "title": "The Nazgûl first appear",
       "date": "2251 SA",
       "tags": ["sauron"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "Sauron is taken to Númenor as a prisoner",
       "date": "3262 SA",
       "tags": ["men", "sauron"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "The Downfall of Númenor",
       "date": "3319 SA",
       "tags": ["men", "sauron"],
-      "importance": 4
+      "importance": 4,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Downfall of Númenor",
+          "url": "https://tolkiengateway.net/wiki/Downfall_of_N%C3%BAmenor"
+        }
+      ]
     },
     {
       "title": "Arnor and Gondor are founded",
       "date": "3320 SA",
       "tags": ["men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "The Last Alliance is formed",
       "date": "3430 SA",
       "tags": ["men", "elves", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "The Battle of Dagorlad",
       "date": "3434 SA",
       "tags": ["men", "elves", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Battle of Dagorlad",
+          "url": "https://tolkiengateway.net/wiki/Battle_of_Dagorlad"
+        }
+      ]
     },
     {
       "title": "Sauron is defeated and Isildur takes the Ring",
       "date": "3441 SA",
       "tags": ["men", "elves", "sauron", "war"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
     },
     {
       "title": "Isildur is killed at the Gladden Fields",
       "date": "2 TA",
       "tags": ["men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Disaster of the Gladden Fields",
+          "url": "https://tolkiengateway.net/wiki/Disaster_of_the_Gladden_Fields"
+        }
+      ]
     },
     {
       "title": "Hobbits settle the Shire",
       "date": "1601 TA",
       "tags": ["hobbits"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
     },
     {
       "title": "The Great Plague reaches Gondor",
       "date": "1636 TA",
-      "tags": ["men"]
+      "tags": ["men"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Great Plague",
+          "url": "https://tolkiengateway.net/wiki/Great_Plague"
+        }
+      ]
     },
     {
       "title": "The North-kingdom ends",
       "date": "1974 TA",
       "tags": ["men", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
     },
     {
       "title": "A Balrog wakes in Moria",
       "date": "1980 TA",
       "tags": ["dwarves"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
     },
     {
       "title": "Minas Ithil falls to the Nazgûl",
       "date": "2002 TA",
       "tags": ["men", "sauron", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
     },
     {
       "title": "Déagol finds the Ring and Sméagol kills him",
       "date": "2463 TA",
       "tags": ["hobbits"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
     },
     {
       "title": "Eorl founds Rohan",
       "date": "2510 TA",
       "tags": ["men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
     },
     {
       "title": "The Battle of Greenfields",
       "date": "2747 TA",
-      "tags": ["hobbits", "war"]
+      "tags": ["hobbits", "war"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Battle of Greenfields",
+          "url": "https://tolkiengateway.net/wiki/Battle_of_Greenfields"
+        }
+      ]
     },
     {
       "title": "Smaug takes Erebor",
       "date": "2770 TA",
       "tags": ["dwarves"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Sack of Erebor",
+          "url": "https://tolkiengateway.net/wiki/Sack_of_Erebor"
+        }
+      ]
     },
     {
       "title": "The Battle of Azanulbizar",
       "date": "2799 TA",
       "tags": ["dwarves", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Battle of Azanulbizar",
+          "url": "https://tolkiengateway.net/wiki/Battle_of_Azanulbizar"
+        }
+      ]
     },
     {
       "title": "Bilbo is born",
       "date": "2890 TA",
       "tags": ["hobbits"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Bilbo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Bilbo_Baggins"
+        }
+      ]
     },
     {
       "title": "Aragorn is born",
       "date": "2931 TA",
       "tags": ["men"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Aragorn",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
+        }
+      ]
     },
     {
       "title": "The Quest of Erebor",
@@ -413,102 +695,204 @@
       "summary": "Bilbo finds the Ring, Smaug is killed, and the Battle of Five Armies is fought.",
       "tags": ["hobbits", "dwarves"],
       "importance": 3,
-      "description": "Thorin and twelve other Dwarves set out with Gandalf and Bilbo to win back the Lonely Mountain from Smaug. On the way, Bilbo finds a ring in the dark under the Misty Mountains."
+      "description": "Thorin and twelve other Dwarves set out with Gandalf and Bilbo to win back the Lonely Mountain from Smaug. On the way, Bilbo finds a ring in the dark under the Misty Mountains.",
+      "links": [
+        {
+          "label": "Tolkien Gateway: Quest of Erebor",
+          "url": "https://tolkiengateway.net/wiki/Quest_of_Erebor"
+        }
+      ]
     },
     {
       "title": "Frodo is born",
       "date": "2968 TA",
       "tags": ["hobbits"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "Bilbo's farewell party",
       "date": "3001-9-22 TA",
       "tags": ["hobbits"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Bilbo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Bilbo_Baggins"
+        }
+      ]
     },
     {
       "title": "Frodo leaves Bag End",
       "date": "3018-9-23 TA",
       "tags": ["hobbits", "ring"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "The attack on Weathertop",
       "date": "3018-10-6 TA",
       "tags": ["hobbits", "ring"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "Frodo crosses the Ford of Bruinen",
       "date": "3018-10-20 TA",
       "tags": ["hobbits", "ring"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "The Council of Elrond",
       "date": "3018-10-25 TA",
       "tags": ["ring", "elves"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Council of Elrond",
+          "url": "https://tolkiengateway.net/wiki/Council_of_Elrond"
+        }
+      ]
     },
     {
       "title": "The Fellowship leaves Rivendell",
       "date": "3018-12-25 TA",
       "tags": ["ring"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "The Fellowship enters Moria",
       "date": "3019-1-13 TA",
       "tags": ["ring"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "Gandalf falls in Khazad-dûm",
       "date": "3019-1-15 TA",
       "tags": ["ring", "dwarves"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
-      "title": "The Fellowship reaches Lórien",
+      "title": "The Fellowship meets Galadriel in Lórien",
       "date": "3019-1-17 TA",
       "tags": ["ring", "elves"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "The Fellowship leaves Lórien",
       "date": "3019-2-16 TA",
-      "tags": ["ring", "elves"]
+      "tags": ["ring", "elves"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "The Breaking of the Fellowship",
       "date": "3019-2-26 TA",
       "tags": ["ring"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "The Battle of Helm's Deep",
       "date": "3019-3-3 TA",
       "end": "3019-3-4 TA",
       "tags": ["men", "war", "ring"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Battle of the Hornburg",
+          "url": "https://tolkiengateway.net/wiki/Battle_of_the_Hornburg"
+        }
+      ]
     },
     {
       "title": "Frodo is captured at Cirith Ungol",
       "date": "3019-3-13 TA",
       "tags": ["hobbits", "ring"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "The Battle of the Pelennor Fields",
       "date": "3019-3-15 TA",
       "tags": ["men", "war", "ring"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Battle of the Pelennor Fields",
+          "url": "https://tolkiengateway.net/wiki/Battle_of_the_Pelennor_Fields"
+        }
+      ]
     },
     {
       "title": "The Host of the West marches",
       "date": "3019-3-18 TA",
-      "tags": ["men", "war", "ring"]
+      "tags": ["men", "war", "ring"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Aragorn",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
+        }
+      ]
     },
     {
       "title": "The Ring is destroyed",
@@ -528,37 +912,73 @@
       "title": "Aragorn is crowned",
       "date": "3019-5-1 TA",
       "tags": ["men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Aragorn",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
+        }
+      ]
     },
     {
       "title": "The Battle of Bywater",
       "date": "3019-11-3 TA",
       "tags": ["hobbits", "war"],
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Battle of Bywater",
+          "url": "https://tolkiengateway.net/wiki/Battle_of_Bywater"
+        }
+      ]
     },
     {
       "title": "The Ring-bearers sail from the Grey Havens",
       "date": "3021-9-29 TA",
       "tags": ["hobbits", "elves", "ring"],
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
     },
     {
       "title": "Aragorn dies",
       "date": "120 FO",
       "tags": ["men"],
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Fourth Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Fourth_Age"
+        }
+      ]
     },
     {
       "title": "Dagor Dagorath, the Last Battle",
       "position": "end",
       "importance": 3,
-      "tags": ["valar", "war"]
+      "tags": ["valar", "war"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Dagor Dagorath",
+          "url": "https://tolkiengateway.net/wiki/Dagor_Dagorath"
+        }
+      ]
     },
     {
       "title": "The Second Music",
       "position": "end",
       "importance": 2,
-      "tags": ["valar"]
+      "tags": ["valar"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Music of the Ainur",
+          "url": "https://tolkiengateway.net/wiki/Second_Music_of_the_Ainur"
+        }
+      ]
     }
   ],
   "eras": [

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const range = (page: Page) => page.locator('.cg-range');
@@ -380,4 +381,15 @@ test('shows the app’s own cards', async ({ page }) => {
   await expect(card.locator('.mission')).toHaveClass(/selected/);
   await choose(page, 'Timeline', 'middle-earth');
   await expect(page.locator('.mission')).toHaveCount(0);
+});
+
+test('links every event in the demo timelines to a source', () => {
+  for (const name of ['middle-earth', 'ancient-egypt', 'apollo-11']) {
+    const file = new URL(`../apps/demo/src/data/${name}.json`, import.meta.url);
+    const { events } = JSON.parse(readFileSync(file, 'utf8')) as {
+      events: { title: string; links?: { url: string; label: string }[] }[];
+    };
+    const without = events.filter(({ links }) => !links?.some(({ url }) => /^https:/.test(url)));
+    expect(without.map(({ title }) => title)).toEqual([]);
+  }
 });
