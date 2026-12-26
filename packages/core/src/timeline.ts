@@ -496,7 +496,8 @@ export class Timeline {
   private changeLevel() {
     this.clearCards();
     this.describe();
-    this.render();
+    // The trail takes up room when it appears, or when it wraps onto another line.
+    this.resize();
   }
 
   private readonly onKey = (event: KeyboardEvent) => {
