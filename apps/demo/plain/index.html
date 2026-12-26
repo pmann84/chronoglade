@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Chronoglade without a framework</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      #timeline {
+        height: 100dvh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="timeline"></div>
+    <script type="module">
+      import { createTimeline } from 'chronoglade';
+
+      createTimeline(document.getElementById('timeline'), {
+        data: {
+          title: 'Ancient Egypt',
+          events: [
+            { title: 'Upper and Lower Egypt are united', date: '3100 BC' },
+            { title: 'The Great Pyramid is built', date: '2560 BC' },
+            { title: 'Tutankhamun becomes king', date: '1332 BC' },
+            { title: 'Alexander the Great takes Egypt', date: '332 BC' },
+            { title: 'Cleopatra dies', date: '30 BC' },
+          ],
+        },
+      });
+    </script>
+  </body>
+</html>

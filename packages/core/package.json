@@ -1,0 +1,27 @@
+{
+  "name": "chronoglade",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A customisable timeline component for any time scale, real or fictional.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pmann84/chronoglade.git",
+    "directory": "packages/core"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "chronoglade-demo",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "chronoglade": "0.0.0",
+    "chronoglade-react": "0.0.0"
+  }
+}

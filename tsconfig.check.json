@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "packages/*/src",
+    "packages/*/test",
+    "apps/demo/src",
+    "apps/demo/plain",
+    "e2e",
+    "*.config.ts",
+    "apps/demo/*.config.ts"
+  ]
+}

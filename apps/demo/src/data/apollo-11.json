@@ -1,0 +1,70 @@
+{
+  "title": "The Apollo 11 mission (times in UTC)",
+  "events": [
+    {
+      "title": "Liftoff from Kennedy Space Center",
+      "date": "1969-07-16T13:32",
+      "importance": 3
+    },
+    {
+      "title": "Engine burn sends Apollo 11 towards the Moon",
+      "date": "1969-07-16T16:22",
+      "importance": 1
+    },
+    {
+      "title": "Apollo 11 enters lunar orbit",
+      "date": "1969-07-19T17:21",
+      "importance": 2
+    },
+    {
+      "title": "Eagle separates from Columbia",
+      "date": "1969-07-20T17:44",
+      "importance": 1
+    },
+    {
+      "title": "Powered descent begins",
+      "date": "1969-07-20T20:05",
+      "importance": 1
+    },
+    {
+      "title": "First 1202 program alarm",
+      "date": "1969-07-20T20:10",
+      "importance": 1
+    },
+    {
+      "title": "Eagle lands on the Moon",
+      "date": "1969-07-20T20:17:40",
+      "importance": 4
+    },
+    {
+      "title": "Neil Armstrong steps onto the surface",
+      "date": "1969-07-21T02:56:15",
+      "importance": 4
+    },
+    {
+      "title": "Buzz Aldrin joins Armstrong on the surface",
+      "date": "1969-07-21T03:15",
+      "importance": 2
+    },
+    {
+      "title": "Eagle lifts off from the Moon",
+      "date": "1969-07-21T17:54",
+      "importance": 2
+    },
+    {
+      "title": "Eagle docks with Columbia",
+      "date": "1969-07-21T21:35",
+      "importance": 1
+    },
+    {
+      "title": "Engine burn sends the crew home",
+      "date": "1969-07-22T04:55",
+      "importance": 1
+    },
+    {
+      "title": "Splashdown in the Pacific",
+      "date": "1969-07-24T16:50",
+      "importance": 3
+    }
+  ]
+}
