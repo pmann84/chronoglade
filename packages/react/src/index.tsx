@@ -18,13 +18,13 @@ export interface TimelineProps extends TimelineOptions {
 /**
  * Shows a timeline. It fills its parent, which decides the height.
  *
- * Pass the same `data` object between renders unless the data has changed,
- * because a new object is read from scratch.
+ * Pass the same `data` and `theme` objects between renders unless they have
+ * changed, because a new object is read from scratch.
  */
 export function Timeline({ className, style, ref, ...options }: TimelineProps) {
   const container = useRef<HTMLDivElement>(null);
   const timeline = useRef<CoreTimeline | null>(null);
-  const { data, direction, controls } = options;
+  const { data, theme, direction, controls } = options;
   const { zoom, search, options: choices, tracks, overview, details } = controls ?? {};
 
   // The timeline keeps the first callbacks it is given, and these pass each call to the latest ones.
@@ -50,11 +50,12 @@ export function Timeline({ className, style, ref, ...options }: TimelineProps) {
   useEffect(() => {
     timeline.current?.update({
       data,
+      theme,
       direction,
       controls: { zoom, search, options: choices, tracks, overview, details },
     });
     // Each control on its own, so that writing `controls={{ ... }}` in place doesn't count as a change.
-  }, [data, direction, zoom, search, choices, tracks, overview, details]);
+  }, [data, theme, direction, zoom, search, choices, tracks, overview, details]);
 
   useImperativeHandle(ref, () => timeline.current!, []);
 

@@ -11,8 +11,6 @@ A timeline is a JSON object with a title and a list of events. Each event needs 
 
 If something is wrong, Chronoglade throws a `TimelineDataError` that lists every problem and where it is, such as `events[3].date`. Fields it doesn't know are listed in `warnings` on the parsed data.
 
-Some fields are checked but have no effect yet. They are marked "not used yet" below.
-
 ## Dates
 
 | Written as                         | Means                                 |
@@ -48,18 +46,18 @@ An imprecise date is an object. It is drawn as a bar with soft edges, and `label
 | `links`         | A list of `{ "url", "label" }`, shown in the details panel. Web and email addresses only.                                                                                                      |
 | `tags`          | A list of tag ids, for filtering, tracks and search.                                                                                                                                           |
 | `importance`    | A number. When there isn't room for every card, higher ones keep their own and lower ones merge. Defaults to 0.                                                                                |
-| `color`, `icon` | Suggestions that a theme can override. Not used yet.                                                                                                                                           |
+| `color`, `icon` | How its card, dot and bar look. Without them, it takes those of its first tag that has some. See [Colours and icons](#colours-and-icons).                                                      |
 | `data`          | Anything your own components need. It is passed through untouched.                                                                                                                             |
 
 ## The rest of the timeline
 
-| Field       | What it is                                                                                                                                                  |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `view`      | How the timeline looks when it opens, described below.                                                                                                      |
-| `calendar`  | A custom calendar, described below.                                                                                                                         |
-| `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color" }`.                                                           |
-| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. A tag that isn't listed uses its id as its name. Colours and icons are not used yet. |
-| `tagGroups` | Groups of tags, as `{ "id", "label" }`. The timeline can be split into tracks by any group.                                                                 |
+| Field       | What it is                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `view`      | How the timeline looks when it opens, described below.                                                                  |
+| `calendar`  | A custom calendar, described below.                                                                                     |
+| `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color" }`.                       |
+| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. A tag that isn't listed uses its id as its name. |
+| `tagGroups` | Groups of tags, as `{ "id", "label" }`. The timeline can be split into tracks by any group.                             |
 
 ### Tags and groups
 
@@ -79,6 +77,12 @@ Every field in `view` is optional:
 | `hide`         | What to leave out: any of `"eras"`, `"spans"` and `"overview"`.        |
 
 People can change all of these from the view options, unless the app turns that control off.
+
+## Colours and icons
+
+A colour is any CSS colour, such as `"#3f8f5f"` or `"teal"`. An icon is an emoji, a few letters, or the address of an image. Screen readers skip icons, so don't put anything in one that the title and tags don't say.
+
+These are suggestions. If the app's [theme](themes.md) sets the same thing, the theme wins.
 
 ## Formatting
 

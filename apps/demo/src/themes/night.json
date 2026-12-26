@@ -1,0 +1,14 @@
+{
+  "dark": true,
+  "colors": {
+    "background": "#0f1620",
+    "surface": "#1a2431",
+    "text": "#e8eef5",
+    "muted": "#a9b7c6",
+    "line": "#6f8197",
+    "accent": "#6cb2f0",
+    "match": "#ffb454",
+    "eras": ["#6cb2f0", "#b79cf0"]
+  },
+  "cards": { "corners": 12 }
+}

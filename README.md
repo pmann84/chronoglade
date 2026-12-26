@@ -12,6 +12,7 @@ Chronoglade is at an early stage and isn't on npm yet. So far you can:
 - see the whole timeline in an overview strip, and drag its window to move or its ends to zoom
 - search, filter by tag, and split the timeline into tracks
 - read about an event in a details panel
+- look the way you want, with a theme in its own JSON
 
 ## Using it
 
@@ -59,6 +60,8 @@ timeline.show('eras', false);
 ```
 
 The controls are `zoom`, `search`, `options`, `tracks`, `overview` and `details`. In React, use a `ref` to reach the same commands.
+
+Pass a `theme` to change the colours, fonts, icons and cards. [Themes](docs/themes.md) lists everything it can hold.
 
 The timeline fills its container, so give the container a height. [The data format](docs/data-format.md) explains everything the JSON can hold.
 

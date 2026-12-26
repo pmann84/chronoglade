@@ -149,6 +149,9 @@ export interface TimelineTag {
   label: string;
   /** The id of its group, or null. */
   group: string | null;
+  /** What the timeline suggests. The theme can say otherwise. */
+  color?: string | undefined;
+  icon?: string | undefined;
 }
 
 /** A place between dates where undated events go. */
@@ -438,7 +441,8 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     if (tags.has(tag.id)) problem(`${path}.id`, `repeats "${tag.id}".`);
     const group = tag.group ?? null;
     if (group !== null && !groupLabels.has(group)) groupLabels.set(group, group);
-    tags.set(tag.id, { id: tag.id, label: tag.label ?? tag.id, group });
+    const { id, label = id, color, icon } = tag;
+    tags.set(id, { id, label, group, color, icon });
   });
   // Tags that events use don't have to be described.
   for (const event of [...dated, ...undated.map((entry) => entry.event)]) {

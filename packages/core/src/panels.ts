@@ -1,6 +1,7 @@
 import type { Part, TimelineModel } from './data.js';
 import { add, addButton, icon, setText } from './dom.js';
 import { withoutTag } from './tags.js';
+import { addMark, type Look, type Mark } from './theme.js';
 
 /** The search box, with how many events it found and buttons to step through them. */
 export class SearchBar {
@@ -104,7 +105,7 @@ export class Options {
   }
 
   /** Lists what there is to choose from. Returns false if there is nothing. */
-  build(model: TimelineModel, parts: readonly Part[], tracks: boolean): boolean {
+  build(model: TimelineModel, look: Look, parts: readonly Part[], tracks: boolean): boolean {
     this.content.replaceChildren();
     this.tagBoxes.clear();
     this.partBoxes.clear();
@@ -143,7 +144,9 @@ export class Options {
       };
       addButton(all, `Show all ${label}`, 'All', setAll(false));
       addButton(all, `Hide all ${label}`, 'None', setAll(true));
-      for (const tag of tags) this.tagBoxes.set(tag.id, this.box(set, tag.label));
+      for (const tag of tags) {
+        this.tagBoxes.set(tag.id, this.box(set, tag.label, look.tag(tag.id)));
+      }
       // The same name as the track that these events go in.
       if (some) this.tagBoxes.set(withoutTag(key), this.box(set, 'Other'));
     }
@@ -184,10 +187,11 @@ export class Options {
     return set;
   }
 
-  private box(parent: Element, text: string): HTMLInputElement {
+  private box(parent: Element, text: string, mark?: Mark): HTMLInputElement {
     const label = add(parent, 'label');
     const input = add(label, 'input');
     input.type = 'checkbox';
+    if (mark) addMark(label, mark);
     label.append(text);
     return input;
   }

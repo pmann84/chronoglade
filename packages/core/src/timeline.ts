@@ -12,12 +12,15 @@ import { Options, SearchBar } from './panels.js';
 import { SearchIndex } from './search.js';
 import { addStyles } from './styles.js';
 import { hideAllBut, splitIntoTracks, tagFilter, withoutTag, type Track } from './tags.js';
+import { isImage, Look, paint, setIcon, type Theme } from './theme.js';
 import { Viewport, type Camera, type View } from './viewport.js';
 
 export type Direction = 'horizontal' | 'vertical';
 
 export interface TimelineOptions {
   data: TimelineDefinition;
+  /** How it looks. Without one, it has the default theme. */
+  theme?: Theme;
   /** Left to right ("horizontal", the default) or top to bottom ("vertical"). */
   direction?: Direction;
   /** Called when someone opens an event, by click, tap or the Enter key. */
@@ -107,6 +110,8 @@ interface CardElement {
   button: HTMLButtonElement;
   stem: HTMLSpanElement;
   card: HTMLSpanElement;
+  /** The icon, which goes before the title. */
+  mark: HTMLSpanElement;
   title: HTMLSpanElement;
   date: HTMLSpanElement;
   /** What its text describes. Placing the cards again makes new objects. */
@@ -115,7 +120,6 @@ interface CardElement {
   search: unknown;
 }
 
-const CARD = { width: 176, height: 58, gap: 10 };
 /** Room around the line for the date labels. */
 const BAND = { horizontal: 30, vertical: 70 };
 const LINE = 2;
@@ -133,7 +137,7 @@ const MAX_BAR_ROWS = 3;
 const DOT_GAP = 3;
 const TRACK_LABEL = 24;
 /** The least room for cards in a track. Beyond that, the tracks scroll. */
-const TRACK_CARDS = { horizontal: CARD.height, vertical: 116 };
+const TRACK_CARD_WIDTH = 116;
 /** Below this width, panels open from the bottom instead of the side. */
 const NARROW = 600;
 
@@ -141,6 +145,7 @@ const NARROW = 600;
 export class Timeline {
   private model: TimelineModel;
   private options: TimelineOptions;
+  private look: Look;
   /** The whole timeline, then each merged card that has been opened inside it. */
   private levels: OpenLevel[];
 
@@ -203,6 +208,7 @@ export class Timeline {
   constructor(container: HTMLElement, options: TimelineOptions) {
     // Check the data before touching the page, so that a mistake leaves it as it was.
     this.model = parseTimeline(options.data);
+    this.look = new Look(this.model, options.theme);
     this.options = { ...options };
 
     this.index = new SearchIndex(this.model);
@@ -287,6 +293,7 @@ export class Timeline {
     this.announcer = add(this.root, 'div', 'cg-hidden');
     this.announcer.setAttribute('role', 'status');
     addStyles(this.root);
+    this.look.apply(this.root);
 
     this.syncControls();
     this.root.classList.toggle('cg-narrow', this.narrow);
@@ -337,6 +344,11 @@ export class Timeline {
   update(changes: Partial<TimelineOptions>): void {
     const next = { ...this.options, ...changes };
     const model = next.data === this.options.data ? null : parseTimeline(next.data);
+    if (model || next.theme !== this.options.theme) {
+      this.look = new Look(model ?? this.model, next.theme);
+      this.look.apply(this.root);
+      this.clearCards();
+    }
     this.options = next;
     if (model) {
       this.stop();
@@ -532,7 +544,7 @@ export class Timeline {
 
   /** The room a card needs along the line, with the gap after it. */
   private get cardLength() {
-    return (this.horizontal ? CARD.width : CARD.height) + CARD.gap;
+    return (this.horizontal ? this.look.card.width : this.look.card.height) + this.look.card.gap;
   }
 
   private measure() {
@@ -693,7 +705,7 @@ export class Timeline {
     if (model.eras.length > 0) parts.push('eras');
     if (model.events.some((event) => event.end > event.start)) parts.push('spans');
     if (this.isOn('overview')) parts.push('overview');
-    const choices = this.optionsPanel.build(model, parts, this.isOn('tracks'));
+    const choices = this.optionsPanel.build(model, this.look, parts, this.isOn('tracks'));
     this.syncOptions();
     this.buttons.options.hidden = !choices || !this.isOn('options');
     this.buttons.search.hidden = !this.isOn('search');
@@ -876,7 +888,7 @@ export class Timeline {
     }
     const length = this.length - this.coveredLength();
     const at = card.at - camera.left;
-    const end = at - CARD_OFFSET + this.cardLength - CARD.gap;
+    const end = at - CARD_OFFSET + this.cardLength - this.look.card.gap;
     if (at >= CARD_OFFSET && end <= length) return;
     this.animateTo(viewport.clamp({ scale: camera.scale, left: card.at - length / 2 }));
   }
@@ -944,7 +956,7 @@ export class Timeline {
     this.details.show(event, {
       number: index + 1,
       total: events.length,
-      tags: event.tags.map((id) => labels.get(id) ?? id),
+      tags: event.tags.map((id) => ({ label: labels.get(id) ?? id, ...this.look.tag(id) })),
     });
   }
 
@@ -1163,7 +1175,7 @@ export class Timeline {
     this.range.textContent = label;
     if (!this.overview.element.hidden) {
       const shown = this.off.has('eras') ? [] : this.model.eras;
-      this.overview.render({ eras: shown, matches: this.matches, label });
+      this.overview.render({ look: this.look, eras: shown, matches: this.matches, label });
     }
     this.renderSearch();
     const view = viewport.view(camera);
@@ -1191,12 +1203,12 @@ export class Timeline {
   private placeTracks(axis: Axis, breadth: number, gutter: number, band: number): number {
     const { tracks } = this.current;
     const { horizontal } = this;
-    const depth = horizontal ? CARD.height : CARD.width;
+    const depth = horizontal ? this.look.card.height : this.look.card.width;
     const layersIn = (room: number) =>
-      Math.min(Math.max(Math.floor(room / (depth + CARD.gap)), 1), MAX_LAYERS);
+      Math.min(Math.max(Math.floor(room / (depth + this.look.card.gap)), 1), MAX_LAYERS);
     // A narrow vertical timeline has thinner cards rather than none.
     const depthIn = (room: number, layers: number) =>
-      Math.max(Math.min(depth, room / layers - CARD.gap), 40);
+      Math.max(Math.min(depth, room / layers - this.look.card.gap), 40);
 
     if (this.splitBy === null) {
       this.acrossLimit = 0;
@@ -1204,7 +1216,7 @@ export class Timeline {
       const { bars, room: barRoom } = this.placeSpans(axis, track);
       // The bars sit just before the line, and the date labels just after it.
       const lineAt = Math.round((breadth + gutter + barRoom - band) / 2);
-      const room = lineAt - gutter - barRoom - CARD.gap;
+      const room = lineAt - gutter - barRoom - this.look.card.gap;
       const layers = layersIn(room);
       const cardDepth = depthIn(room, layers);
       const gap = band - LINE / 2;
@@ -1221,7 +1233,8 @@ export class Timeline {
     const room = Math.max(breadth - start, 0);
     const before = horizontal ? TRACK_LABEL : 6;
     const spans = tracks.map((track) => this.placeSpans(axis, track));
-    const least = TRACK_CARDS[horizontal ? 'horizontal' : 'vertical'] + before + CARD.gap * 2;
+    const least =
+      (horizontal ? depth : Math.min(depth, TRACK_CARD_WIDTH)) + before + this.look.card.gap * 2;
     const sizes = spans.map((span) => Math.max(room / tracks.length, least + span.room));
     const total = sizes.reduce((sum, size) => sum + size, 0);
     this.acrossLimit = Math.max(total - room, 0);
@@ -1232,7 +1245,7 @@ export class Timeline {
     this.places = tracks.map((track, i) => {
       const { bars, room: barRoom } = spans[i]!;
       const size = sizes[i]!;
-      const cards = size - before - barRoom - CARD.gap;
+      const cards = size - before - barRoom - this.look.card.gap;
       const layers = layersIn(cards);
       const place: TrackPlace = {
         track,
@@ -1242,7 +1255,7 @@ export class Timeline {
         sides: 1,
         layers,
         cardDepth: depthIn(cards, layers),
-        gap: CARD.gap,
+        gap: this.look.card.gap,
         bars,
         barRoom,
       };
@@ -1262,7 +1275,12 @@ export class Timeline {
       const node = nodes[i]!;
       setBox(node, horizontal, 0, from, this.length, size);
       node.style.setProperty('--cg-line-at', `${lineAt - from - LINE / 2}px`);
-      setText(node.firstElementChild!, track.label);
+      const { color, icon } = this.look.tag(track.id);
+      paint(node, color);
+      setText(
+        node.firstElementChild!,
+        icon && !isImage(icon) ? `${icon} ${track.label}` : track.label,
+      );
     });
   }
 
@@ -1290,7 +1308,12 @@ export class Timeline {
     const rows = placeBars(all, MAX_ERA_ROWS, 0);
     return {
       items: all
-        .map((item, i) => ({ ...item, row: rows[i]!, tint: i % 2 }))
+        .map((item, i) => ({
+          ...item,
+          row: rows[i]!,
+          tint: i % 2,
+          color: this.look.era(item.era, i),
+        }))
         .filter(({ from, to }) => to > camera.left && from < camera.left + this.length),
       rows: Math.max(...rows, -1) + 1,
     };
@@ -1301,15 +1324,14 @@ export class Timeline {
     const { left } = this.current.camera;
     const axis = this.current.viewport.axis(this.current.camera.scale);
     const nodes = this.pool('era', items.length);
-    items.forEach(({ era, from, to, row, tint }, i) => {
+    items.forEach(({ era, from, to, row, tint, color }, i) => {
       const node = nodes[i]!;
       // Browsers can't draw boxes millions of pixels long, so only the visible part is.
       const start = Math.max(from - left, -OFFSCREEN);
       const end = Math.min(to - left, this.length + OFFSCREEN);
       setBox(node, horizontal, start, 0, end - start, breadth);
       node.dataset['tint'] = String(tint);
-      node.style.setProperty('--cg-era', era.definition.color ?? '');
-      if (!era.definition.color) node.style.removeProperty('--cg-era');
+      paint(node, color, '--cg-era');
       const soft = [axis.at(era.startLatest) - left, axis.at(era.endEarliest, true) - left];
       fade(node, horizontal, start, end, soft[0]!, soft[1]!);
       const label = node.firstElementChild as HTMLElement;
@@ -1407,6 +1429,7 @@ export class Timeline {
       setBox(node, horizontal, start, lineAt - (row + 1) * BAR_ROW, end - start, BAR_ROW - 3);
       node.dataset['event'] = event.id;
       node.dataset['track'] = track;
+      paint(node, this.look.event(event).color);
       node.classList.toggle('cg-selected', event.id === selected);
       node.classList.toggle('cg-faded', this.matches?.has(event.id) === false);
       const solidFrom = event.span ? axis.at(event.startLatest) : (from + to) / 2;
@@ -1417,7 +1440,8 @@ export class Timeline {
 
   private renderDots(axis: Axis) {
     const { camera } = this.current;
-    const spots: { at: number; lineAt: number }[] = [];
+    const { events } = this.current.level;
+    const spots: { at: number; lineAt: number; color: string | null }[] = [];
     for (const { track, lineAt } of this.places) {
       const first = this.firstEventAfter(axis, camera.left - OFFSCREEN, track.members);
       let last = -Infinity;
@@ -1426,11 +1450,12 @@ export class Timeline {
         if (at > this.length + OFFSCREEN) break;
         if (at - last < DOT_GAP) continue;
         last = at;
-        spots.push({ at, lineAt });
+        spots.push({ at, lineAt, color: this.look.event(events[track.members[i]!]!).color });
       }
     }
     const nodes = this.pool('dot', spots.length);
-    spots.forEach(({ at, lineAt }, i) => {
+    spots.forEach(({ at, lineAt, color }, i) => {
+      paint(nodes[i]!, color);
       nodes[i]!.style.transform = translate(this.horizontal, at, lineAt + LINE / 2);
     });
   }
@@ -1478,7 +1503,7 @@ export class Timeline {
   private renderCards(axis: Axis) {
     const { level, camera } = this.current;
     const { horizontal, matches } = this;
-    const cardLength = this.cardLength - CARD.gap;
+    const cardLength = this.cardLength - this.look.card.gap;
     this.placeAllCards(axis);
     const counts = this.places.map(() => ({ total: 0, seen: 0 }));
     for (const card of this.placed) counts[card.track]!.total++;
@@ -1497,7 +1522,7 @@ export class Timeline {
       const key = this.keyOf(placed);
       seen.add(key);
       const element = this.cardFor(key);
-      const { button, stem, card, title, date } = element;
+      const { button, stem, card, mark, title, date } = element;
       const events = placed.members.map((index) => level.events[index]!);
       const merged = events.length > 1;
       if (element.shows !== placed || element.search !== matches) {
@@ -1509,6 +1534,10 @@ export class Timeline {
         button.classList.toggle('cg-merged', merged);
         button.classList.toggle('cg-match', found > 0);
         button.classList.toggle('cg-faded', matches !== null && found === 0);
+        const color = this.look.shared(events);
+        paint(button, color);
+        button.classList.toggle('cg-colored', color !== null);
+        setIcon(mark, merged ? null : this.look.event(events[0]!).icon);
         setText(title, merged ? `${events.length} events` : events[0]!.title);
         let line = merged ? this.rangeOf(events) : events[0]!.dateLabel;
         if (merged && found > 0) line = `${found} ${found === 1 ? 'match' : 'matches'}`;
@@ -1525,8 +1554,9 @@ export class Timeline {
       const [left, top] = horizontal ? [at, lineAt] : [lineAt, at];
       button.style.left = `${left.toFixed(2)}px`;
       button.style.top = `${top.toFixed(2)}px`;
-      const near = placed.layer * (cardDepth + CARD.gap);
-      const across = placed.side === -1 ? -barRoom - CARD.gap - near - cardDepth : gap + near;
+      const near = placed.layer * (cardDepth + this.look.card.gap);
+      const across =
+        placed.side === -1 ? -barRoom - this.look.card.gap - near - cardDepth : gap + near;
       setBox(card, horizontal, -CARD_OFFSET, across, cardLength, cardDepth);
       const stemFrom = placed.side === -1 ? across + cardDepth : 0;
       setBox(stem, horizontal, 0, stemFrom, 1, placed.side === -1 ? -stemFrom : across);
@@ -1561,7 +1591,9 @@ export class Timeline {
     item.append(button);
     const stem = span('cg-stem', button);
     const card = span('cg-card', button);
-    const title = span('cg-title', card);
+    const heading = span('cg-title', card);
+    const mark = span('cg-mark', heading);
+    const title = span('', heading);
     const date = span('cg-date', card);
     this.list.append(item);
     const created: CardElement = {
@@ -1569,6 +1601,7 @@ export class Timeline {
       button,
       stem,
       card,
+      mark,
       title,
       date,
       shows: null,
