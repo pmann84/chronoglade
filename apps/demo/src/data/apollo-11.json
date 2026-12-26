@@ -1,10 +1,126 @@
 {
   "title": "The Apollo 11 mission (times in UTC)",
+  "eras": [
+    {
+      "title": "Launch",
+      "start": "1969-07-16T13:31",
+      "end": "1969-07-16T16:22"
+    },
+    {
+      "title": "To the Moon",
+      "start": "1969-07-16T16:22",
+      "end": "1969-07-19T17:21"
+    },
+    {
+      "title": "Lunar orbit",
+      "start": "1969-07-19T17:21",
+      "end": "1969-07-20T20:17"
+    },
+    {
+      "title": "On the Moon",
+      "start": "1969-07-20T20:17",
+      "end": "1969-07-21T17:54"
+    },
+    {
+      "title": "Back in orbit",
+      "start": "1969-07-21T17:54",
+      "end": "1969-07-22T04:55"
+    },
+    {
+      "title": "Heading home",
+      "start": "1969-07-22T04:55",
+      "end": "1969-07-24T16:50"
+    }
+  ],
+  "tagGroups": [
+    {
+      "id": "part",
+      "label": "Parts of the mission"
+    },
+    {
+      "id": "craft",
+      "label": "Spacecraft"
+    }
+  ],
+  "tags": [
+    {
+      "id": "flight",
+      "label": "Flight",
+      "group": "part",
+      "color": "#3d8fd1",
+      "icon": "🚀"
+    },
+    {
+      "id": "landing",
+      "label": "Landing",
+      "group": "part",
+      "color": "#c27a1f",
+      "icon": "🌙"
+    },
+    {
+      "id": "moonwalk",
+      "label": "Moonwalk",
+      "group": "part",
+      "color": "#8f8a2a",
+      "icon": "👣"
+    },
+    {
+      "id": "science",
+      "label": "Science",
+      "group": "part",
+      "color": "#35946a",
+      "icon": "🔬"
+    },
+    {
+      "id": "broadcast",
+      "label": "Broadcasts",
+      "group": "part",
+      "color": "#a074d0",
+      "icon": "📺"
+    },
+    {
+      "id": "recovery",
+      "label": "Recovery",
+      "group": "part",
+      "color": "#d0655a",
+      "icon": "🌊"
+    },
+    {
+      "id": "saturn",
+      "label": "Saturn V",
+      "group": "craft"
+    },
+    {
+      "id": "columbia",
+      "label": "Columbia",
+      "group": "craft"
+    },
+    {
+      "id": "eagle",
+      "label": "Eagle",
+      "group": "craft"
+    }
+  ],
   "events": [
+    {
+      "title": "Engines ignite",
+      "date": "1969-07-16T13:31:53",
+      "tags": ["flight", "saturn"],
+      "summary": "The Saturn V’s first stage lights six seconds before liftoff.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
     {
       "title": "Liftoff from Kennedy Space Center",
       "date": "1969-07-16T13:32",
-      "importance": 3,
+      "importance": 4,
+      "tags": ["flight", "saturn"],
+      "summary": "Neil Armstrong, Buzz Aldrin and Michael Collins leave for the Moon.",
+      "description": "- **Neil Armstrong:** commander\n- **Michael Collins:** pilot of the command module, Columbia\n- **Buzz Aldrin:** pilot of the lunar module, Eagle",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -21,9 +137,159 @@
       ]
     },
     {
-      "title": "Engine burn sends Apollo 11 towards the Moon",
-      "date": "1969-07-16T16:22",
+      "title": "Faster than sound",
+      "date": "1969-07-16T13:33:06",
+      "tags": ["flight", "saturn"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The first stage drops away",
+      "date": "1969-07-16T13:34:42",
       "importance": 1,
+      "tags": ["flight", "saturn"],
+      "summary": "The second stage takes over, less than three minutes after liftoff.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The escape tower is jettisoned",
+      "date": "1969-07-16T13:35:17",
+      "tags": ["flight", "saturn"],
+      "summary": "The small rocket that could have pulled the crew clear is no longer needed.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The third stage takes over",
+      "date": "1969-07-16T13:41:12",
+      "tags": ["flight", "saturn"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Apollo 11 reaches Earth orbit",
+      "date": "1969-07-16T13:43:49",
+      "importance": 2,
+      "tags": ["flight", "saturn"],
+      "summary": "It takes under 12 minutes from the launch pad.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Engine burn sends Apollo 11 towards the Moon",
+      "date": "1969-07-16T16:16:16",
+      "end": "1969-07-16T16:22:03",
+      "importance": 2,
+      "tags": ["flight", "saturn"],
+      "summary": "The third stage fires again for almost six minutes.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Columbia docks with Eagle",
+      "date": "1969-07-16T16:56:03",
+      "importance": 1,
+      "tags": ["flight", "columbia", "eagle"],
+      "summary": "Columbia separates, turns round and connects to the lunar module, which is still on the rocket’s third stage.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Eagle is pulled free of the rocket",
+      "date": "1969-07-16T17:49:03",
+      "tags": ["flight", "columbia", "eagle"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "First broadcast from space",
+      "date": "1969-07-17T00:04",
+      "end": "1969-07-17T00:20",
+      "tags": ["broadcast", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Course correction",
+      "date": "1969-07-17T16:16:58",
+      "tags": ["flight", "columbia"],
+      "summary": "A burn of about three seconds is the only one needed on the way out.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Broadcast on the way to the Moon",
+      "date": "1969-07-17T23:31",
+      "end": "1969-07-18T00:07",
+      "tags": ["broadcast", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Armstrong and Aldrin look round Eagle",
+      "date": "1969-07-18T21:02",
+      "end": "1969-07-18T23:27",
+      "importance": 1,
+      "tags": ["broadcast", "eagle"],
+      "summary": "They go into the lunar module for the first time, during a television broadcast.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The Moon’s pull takes over",
+      "date": "1969-07-19T03:11:55",
+      "importance": 1,
+      "tags": ["flight", "columbia"],
+      "summary": "Apollo 11 passes the point where the gravity of the Earth and the Moon are equal.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -33,8 +299,47 @@
     },
     {
       "title": "Apollo 11 enters lunar orbit",
-      "date": "1969-07-19T17:21",
-      "importance": 2,
+      "date": "1969-07-19T17:21:50",
+      "importance": 3,
+      "tags": ["flight", "columbia"],
+      "summary": "Columbia’s engine slows it down for about six minutes.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Broadcast from lunar orbit",
+      "date": "1969-07-19T19:52",
+      "end": "1969-07-19T20:32",
+      "tags": ["broadcast", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The orbit is made circular",
+      "date": "1969-07-19T21:43:36",
+      "tags": ["flight", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Final checks in Eagle",
+      "date": "1969-07-20T12:52",
+      "end": "1969-07-20T17:32",
+      "importance": 1,
+      "tags": ["landing", "eagle"],
+      "summary": "Armstrong and Aldrin get the lunar module ready to land.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -45,7 +350,21 @@
     {
       "title": "Eagle undocks from Columbia",
       "date": "1969-07-20T17:44",
-      "importance": 1,
+      "importance": 2,
+      "tags": ["landing", "eagle", "columbia"],
+      "summary": "Collins stays in orbit in Columbia.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Eagle starts to go down",
+      "date": "1969-07-20T19:08:14",
+      "tags": ["landing", "eagle"],
+      "summary": "A 30-second burn lowers its orbit.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -55,8 +374,10 @@
     },
     {
       "title": "Powered descent begins",
-      "date": "1969-07-20T20:05",
-      "importance": 1,
+      "date": "1969-07-20T20:05:05",
+      "importance": 2,
+      "tags": ["landing", "eagle"],
+      "summary": "Eagle is at about 50,000 feet.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -66,8 +387,62 @@
     },
     {
       "title": "First 1202 program alarm",
-      "date": "1969-07-20T20:10",
+      "date": "1969-07-20T20:10:22",
+      "importance": 2,
+      "tags": ["landing", "eagle"],
+      "summary": "The first of several computer alarms on the way down.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "A 1201 alarm",
+      "date": "1969-07-20T20:14:18",
+      "tags": ["landing", "eagle"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Armstrong changes the landing point",
+      "date": "1969-07-20T20:15:09",
       "importance": 1,
+      "tags": ["landing", "eagle"],
+      "summary": "He flies part of the way by hand, to avoid a crater.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        },
+        {
+          "label": "NASA: Apollo 11 mission overview",
+          "url": "https://www.nasa.gov/humans-in-space/apollo-11-mission-overview/"
+        }
+      ]
+    },
+    {
+      "title": "Low fuel warning",
+      "date": "1969-07-20T20:16:28",
+      "importance": 1,
+      "tags": ["landing", "eagle"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Dust starts to blow",
+      "date": "1969-07-20T20:16:35",
+      "tags": ["landing", "eagle"],
+      "summary": "The engine disturbs the surface for the first time.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -78,7 +453,10 @@
     {
       "title": "Eagle lands on the Moon",
       "date": "1969-07-20T20:17:39",
-      "importance": 4,
+      "importance": 5,
+      "tags": ["landing", "eagle"],
+      "summary": "It comes down in the Sea of Tranquility, about four miles from the planned spot.",
+      "description": "Armstrong and Aldrin spend 21 hours and 36 minutes on the surface.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -91,13 +469,41 @@
         {
           "label": "National Air and Space Museum: Apollo 11 timeline",
           "url": "https://airandspace.si.edu/apollo-11-timeline"
+        }
+      ]
+    },
+    {
+      "title": "The crew decide to skip their rest",
+      "date": "1969-07-20T22:12",
+      "importance": 1,
+      "tags": ["moonwalk", "eagle"],
+      "summary": "They choose to go outside first and sleep afterwards.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The hatch opens",
+      "date": "1969-07-21T02:39:33",
+      "importance": 1,
+      "tags": ["moonwalk", "eagle"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
         }
       ]
     },
     {
       "title": "Neil Armstrong steps onto the surface",
       "date": "1969-07-21T02:56:15",
-      "importance": 4,
+      "importance": 5,
+      "tags": ["moonwalk", "broadcast", "eagle"],
+      "summary": "“That’s one small step for a man, one giant leap for mankind.”",
+      "description": "An estimated 650 million people watch on television.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -114,9 +520,114 @@
       ]
     },
     {
+      "title": "First sample collected",
+      "date": "1969-07-21T03:05:58",
+      "end": "1969-07-21T03:09:08",
+      "importance": 1,
+      "tags": ["science", "eagle"],
+      "summary": "Armstrong picks it up early, in case they have to leave in a hurry.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
       "title": "Buzz Aldrin joins Armstrong on the surface",
-      "date": "1969-07-21T03:15",
+      "date": "1969-07-21T03:15:16",
+      "importance": 3,
+      "tags": ["moonwalk", "eagle"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The plaque is unveiled",
+      "date": "1969-07-21T03:24:19",
+      "importance": 1,
+      "tags": ["moonwalk", "eagle"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Solar wind experiment",
+      "date": "1969-07-21T03:35:20",
+      "end": "1969-07-21T04:52",
+      "tags": ["science", "eagle"],
+      "summary": "Aldrin puts it out, and packs it up again before they leave.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The flag is planted",
+      "date": "1969-07-21T03:41:43",
       "importance": 2,
+      "tags": ["moonwalk", "eagle"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "A call from the White House",
+      "date": "1969-07-21T03:48:30",
+      "end": "1969-07-21T03:50:21",
+      "importance": 1,
+      "tags": ["moonwalk", "broadcast", "eagle"],
+      "summary": "The president speaks to the astronauts for about two minutes.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Seismometer set up",
+      "date": "1969-07-21T04:27:42",
+      "importance": 1,
+      "tags": ["science", "eagle"],
+      "summary": "It sends its first data to Earth 13 minutes later.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Laser reflector set up",
+      "date": "1969-07-21T04:35:57",
+      "importance": 1,
+      "tags": ["science", "eagle"],
+      "summary": "It lets scientists on Earth measure the distance to the Moon.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The hatch closes",
+      "date": "1969-07-21T05:11:13",
+      "importance": 1,
+      "tags": ["moonwalk", "eagle"],
+      "summary": "The moonwalk has lasted just over two and a half hours.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -127,7 +638,8 @@
     {
       "title": "Eagle lifts off from the Moon",
       "date": "1969-07-21T17:54",
-      "importance": 2,
+      "importance": 3,
+      "tags": ["flight", "eagle"],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -138,7 +650,21 @@
     {
       "title": "Eagle docks with Columbia",
       "date": "1969-07-21T21:35",
+      "importance": 2,
+      "tags": ["flight", "eagle", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Eagle is left behind",
+      "date": "1969-07-21T23:41:31",
       "importance": 1,
+      "tags": ["flight", "eagle", "columbia"],
+      "summary": "The crew are back together in Columbia.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -148,8 +674,82 @@
     },
     {
       "title": "Engine burn sends the crew home",
-      "date": "1969-07-22T04:55",
+      "date": "1969-07-22T04:55:42",
+      "importance": 2,
+      "tags": ["flight", "columbia"],
+      "summary": "It lasts two and a half minutes.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Last course correction",
+      "date": "1969-07-22T20:01:57",
+      "tags": ["flight", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Broadcast on the way home",
+      "date": "1969-07-23T01:08",
+      "end": "1969-07-23T01:26",
+      "tags": ["broadcast", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Last broadcast",
+      "date": "1969-07-23T23:04",
+      "end": "1969-07-23T23:16",
       "importance": 1,
+      "tags": ["broadcast", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The command module separates",
+      "date": "1969-07-24T16:21:12",
+      "importance": 1,
+      "tags": ["flight", "columbia"],
+      "summary": "Only the cone that holds the crew comes back to Earth.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "Columbia enters the atmosphere",
+      "date": "1969-07-24T16:35:05",
+      "importance": 1,
+      "tags": ["flight", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The first parachutes open",
+      "date": "1969-07-24T16:44:06",
+      "tags": ["recovery", "columbia"],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -159,12 +759,44 @@
     },
     {
       "title": "Splashdown in the Pacific",
-      "date": "1969-07-24T16:50",
-      "importance": 3,
+      "date": "1969-07-24T16:50:35",
+      "importance": 4,
+      "tags": ["recovery", "columbia"],
+      "summary": "The mission has lasted eight days, three hours and 18 minutes.",
+      "description": "Columbia lands upside down, and rights itself about eight minutes later.",
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
           "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The crew leave Columbia",
+      "date": "1969-07-24T17:29",
+      "tags": ["recovery", "columbia"],
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
+    },
+    {
+      "title": "The crew go into quarantine",
+      "date": "1969-07-24T17:58",
+      "importance": 2,
+      "tags": ["recovery"],
+      "summary": "They reach the recovery ship, USS Hornet, and go straight into a sealed cabin.",
+      "description": "They are released on 10 August.",
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        },
+        {
+          "label": "NASA: Apollo 11 mission overview",
+          "url": "https://www.nasa.gov/humans-in-space/apollo-11-mission-overview/"
         }
       ]
     }
