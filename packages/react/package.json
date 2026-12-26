@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "description": "React wrapper for the Chronoglade timeline component.",
+  "keywords": [
+    "timeline",
+    "history",
+    "chronology",
+    "react"
+  ],
+  "homepage": "https://pmann84.github.io/chronoglade/",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
