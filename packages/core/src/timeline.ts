@@ -167,6 +167,10 @@ const TRACK_LABEL = 24;
 const TRACK_CARD_WIDTH = 116;
 /** Below this width, panels open from the bottom instead of the side. */
 const NARROW = 600;
+/** With less height than this, such as on a phone on its side, the buttons go beside the timeline. */
+const SHORT = 340;
+/** The least width that leaves room for the buttons there. */
+const SHORT_WIDTH = 480;
 
 /** A timeline inside an element of the page. The element decides its size. */
 export class Timeline {
@@ -348,7 +352,7 @@ export class Timeline {
     this.look.apply(this.root);
 
     this.syncControls();
-    this.root.classList.toggle('cg-narrow', this.narrow);
+    this.arrange();
     this.syncDirection();
     this.size = this.measure();
     this.levels = [this.startingLevel()];
@@ -652,8 +656,12 @@ export class Timeline {
     return { width: this.stage.clientWidth, height: this.stage.clientHeight };
   }
 
-  private get narrow() {
-    return this.root.clientWidth < NARROW;
+  /** Fits the arrangement of the panels and buttons to the room there is. */
+  private arrange() {
+    const { clientWidth: width, clientHeight: height } = this.root;
+    const short = height > 0 && height < SHORT && width >= SHORT_WIDTH;
+    this.root.classList.toggle('cg-short', short);
+    this.root.classList.toggle('cg-narrow', width < NARROW && !short);
   }
 
   private viewportFor(level: Level): Viewport {
@@ -706,7 +714,7 @@ export class Timeline {
       current.camera = target;
       current.fitted = fitted;
     }
-    this.root.classList.toggle('cg-narrow', this.narrow);
+    this.arrange();
     this.syncDirection();
     this.size = this.measure();
     for (const open of this.levels) this.refit(open, this.viewportFor(open.level));
@@ -1057,7 +1065,8 @@ export class Timeline {
   }
 
   private coveredLength(): number {
-    if (!this.details.isOpen || this.horizontal === this.narrow) return 0;
+    if (!this.details.isOpen || this.horizontal === this.root.classList.contains('cg-narrow'))
+      return 0;
     const { offsetWidth, offsetHeight } = this.details.element;
     return this.horizontal ? offsetWidth : offsetHeight;
   }

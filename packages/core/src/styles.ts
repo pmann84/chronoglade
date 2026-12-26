@@ -15,7 +15,7 @@ const CSS = `
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  min-height: 240px;
+  min-height: 180px;
   overflow: clip;
   /* Keeps the cards from covering menus that the page opens over the timeline. */
   isolation: isolate;
@@ -134,6 +134,8 @@ const CSS = `
   border: 1px solid var(--cg-line);
   border-radius: var(--cg-corners);
   background: var(--cg-surface);
+  /* Lets what is inside fit itself to the height of the card. */
+  container: cg-card / size;
 }
 .cg-title {
   display: -webkit-box;
@@ -144,6 +146,8 @@ const CSS = `
   font-weight: 600;
   line-height: 1.2;
 }
+/* Too low for two lines and the date. */
+@container cg-card (max-height: 3.3em) { .cg-title { -webkit-line-clamp: 1; } }
 .cg-colored .cg-card { padding-left: 14px; }
 .cg-colored .cg-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--cg-color); }
 .cg-mark { margin-right: 5px; font-style: normal; font-weight: 400; }
@@ -311,6 +315,25 @@ const CSS = `
 .chronoglade button:not(.cg-event):focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
 /* Room to tap one link without the next. */
 .cg-details-links li { padding: 3px 0; }
+/* Little height, so the buttons go beside the timeline. */
+.cg-short:not(.cg-reading) { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr) auto; }
+.cg-short:not(.cg-reading) > :is(.cg-trail, .cg-body, .cg-search) { grid-column: 1; }
+.cg-short > .cg-trail { grid-row: 1; }
+.cg-short > .cg-body { grid-row: 2; }
+.cg-short > .cg-search { grid-row: 3; padding-bottom: 6px; }
+.cg-short:not(.cg-reading) > .cg-bar {
+  display: grid;
+  grid-row: 1 / 4;
+  grid-column: 2;
+  grid-template-columns: 44px 44px;
+  align-content: end;
+  width: 111px;
+  border-top: 0;
+  border-left: 1px solid var(--cg-line);
+}
+/* The cards need the room more while someone types. */
+.cg-short:has(> .cg-search:not([hidden])) .cg-overview { display: none; }
+.cg-short .cg-range { grid-column: 1 / 3; padding: 0; font-size: 12px; }
 /* Out of sight until the keyboard reaches it. The view options have a button that anyone can see. */
 .chronoglade .cg-switch { position: absolute; z-index: 6; top: 8px; left: 8px; }
 .chronoglade:not(.cg-reading) .cg-switch:not(:focus-visible) { clip-path: inset(50%); }
