@@ -18,6 +18,8 @@ export interface Frame {
   length: number;
   /** The room a card needs along the line. */
   cardLength: number;
+  /** True when cards can't sit side by side, so that undated events need more room. */
+  single?: boolean;
 }
 
 const SHORTEST_VIEW = 10;
@@ -36,16 +38,16 @@ export class Viewport {
     readonly level: Level,
     readonly frame: Frame,
   ) {
-    const { length, cardLength } = frame;
+    const { length, cardLength, single = false } = frame;
     const before = Math.max(16, length * 0.05);
     // Cards run on past their event, so the end needs more room than the start.
     const after = Math.max(before, Math.min(cardLength, length * 0.25));
     const room = Math.max(length - before - after, 1);
     const count = level.stretches.reduce((sum, stretch) => sum + stretch.count, 0);
     // Undated events never take more than half the screen unless there is nothing else.
-    this.step = count
-      ? Math.min(cardLength / 2, (level.ordered ? room : length / 2) / count)
-      : cardLength / 2;
+    // Among dated events they can merge, because opening the merged card spreads them out.
+    const most = single && level.ordered ? cardLength : cardLength / 2;
+    this.step = count ? Math.min(most, (level.ordered ? room : length / 2) / count) : most;
 
     if (level.ordered) {
       this.minScale = this.maxScale = 1;

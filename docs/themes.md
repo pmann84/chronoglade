@@ -19,26 +19,26 @@ In React, pass it as the `theme` prop. Everything is optional, and whatever is l
 }
 ```
 
-| Field               | What it is                                                                                |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `colors.background` | Behind the timeline.                                                                      |
-| `colors.surface`    | Behind cards, panels and buttons.                                                         |
-| `colors.text`       | Most text.                                                                                |
-| `colors.muted`      | Dates and other quieter text.                                                             |
-| `colors.line`       | Lines and borders.                                                                        |
-| `colors.accent`     | Dots, bars, and whatever is selected or in focus.                                         |
-| `colors.match`      | Whatever a search has found.                                                              |
-| `colors.eras`       | A list of colours, taken in turn by eras that don't have their own.                       |
-| `dark`              | Set it to `true` for a dark theme, so that the browser's own lists and scroll bars match. |
-| `fonts.body`        | A CSS font family. Your page has to load any web fonts.                                   |
-| `fonts.title`       | The font for titles. The same as `body` if it is left out.                                |
-| `cards.width`       | From 80 to 400 pixels. Cards can be narrower than this when time runs down the page.      |
-| `cards.height`      | From 44 to 200 pixels.                                                                    |
-| `cards.gap`         | The least space between cards, from 2 to 60 pixels.                                       |
-| `cards.corners`     | How round cards and buttons are, from 0 to 40 pixels.                                     |
-| `tags`              | A `color` and an `icon` for each tag, by tag id.                                          |
-| `events`            | A `color` and an `icon` for each event, by event id.                                      |
-| `eras`              | A `color` for each era, by era id.                                                        |
+| Field               | What it is                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `colors.background` | Behind the timeline.                                                                                         |
+| `colors.surface`    | Behind cards, panels and buttons.                                                                            |
+| `colors.text`       | Most text.                                                                                                   |
+| `colors.muted`      | Dates and other quieter text.                                                                                |
+| `colors.line`       | Lines and borders.                                                                                           |
+| `colors.accent`     | Dots, bars, and whatever is selected or in focus.                                                            |
+| `colors.match`      | Whatever a search has found.                                                                                 |
+| `colors.eras`       | A list of colours, taken in turn by eras that don't have their own.                                          |
+| `dark`              | Set it to `true` for a dark theme, so that the browser's own lists and scroll bars match.                    |
+| `fonts.body`        | A CSS font family. Your page has to load any web fonts.                                                      |
+| `fonts.title`       | The font for titles. The same as `body` if it is left out.                                                   |
+| `cards.width`       | From 80 to 400 pixels. The default is 200. On a phone with time running down the page, cards fill the width. |
+| `cards.height`      | From 44 to 200 pixels. The default is 66.                                                                    |
+| `cards.gap`         | The least space between cards, from 2 to 60 pixels.                                                          |
+| `cards.corners`     | How round cards and buttons are, from 0 to 40 pixels.                                                        |
+| `tags`              | A `color` and an `icon` for each tag, by tag id.                                                             |
+| `events`            | A `color` and an `icon` for each event, by event id.                                                         |
+| `eras`              | A `color` for each era, by era id.                                                                           |
 
 Colours and icons work as they do in [the data](data-format.md#colours-and-icons), and the theme wins where both set the same thing. An event's own colour still comes before its tags' colours. A colour that the browser doesn't understand is ignored.
 
