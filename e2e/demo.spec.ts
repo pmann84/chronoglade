@@ -77,6 +77,16 @@ test('shortens empty time to a break in the line', async ({ page }) => {
   await expect(breaks).toHaveCount(0);
 });
 
+test('keeps events after a break off the card before it', async ({ page }) => {
+  // The first break is between the years 1 and 1050 of the Trees.
+  const names = await page
+    .locator('.cg-event')
+    .evaluateAll((cards) => cards.map((card) => card.getAttribute('aria-label')!));
+  expect(names.filter((name) => /, 1 YT(,| – 1 YT)/.test(name))).not.toEqual([]);
+  expect(names.filter((name) => /, 1 YT – /.test(name))).toEqual([]);
+  expect(names.filter((name) => /, 1050 YT/.test(name))).toHaveLength(1);
+});
+
 test('finishes a move when something interrupts it', async ({ page }) => {
   const everything = await places(page);
   const zoomIn = page.getByRole('button', { name: 'Zoom in' });

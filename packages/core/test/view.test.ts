@@ -130,8 +130,8 @@ describe('placeCards', () => {
     const last = new Map<string, number>();
     for (const card of cards) {
       const lane = `${card.side}/${card.layer}`;
-      expect(card.at - (last.get(lane) ?? -Infinity)).toBeGreaterThanOrEqual(100);
-      last.set(lane, card.at);
+      expect(card.shown - (last.get(lane) ?? -Infinity)).toBeGreaterThanOrEqual(100);
+      last.set(lane, card.shown);
     }
   });
 
@@ -146,6 +146,55 @@ describe('placeCards', () => {
       expect(cards.find((card) => card.members.includes(i))!.members).toEqual([i]);
     }
     expect(cards.some((card) => card.members.length > 1)).toBe(true);
+  });
+
+  const alone = (positions: number[], sections?: number[]) =>
+    placeCards(
+      positions,
+      positions.map(() => 0),
+      100,
+      1,
+      1,
+      sections,
+    ).map(({ members, shown }) => [members, shown]);
+
+  it('moves a card along when there is empty space after it, instead of merging', () => {
+    expect(alone([0, 60, 300])).toEqual([
+      [[0], 0],
+      [[1], 100],
+      [[2], 300],
+    ]);
+    // It would be too far from its event, or in the way of the next one.
+    expect(alone([0, 5, 300])[0]).toEqual([[0, 1], 0]);
+    expect(alone([0, 60, 150])[0]).toEqual([[0, 1], 0]);
+  });
+
+  it('keeps events on either side of a break apart when it can', () => {
+    expect(alone([0, 10, 60, 130, 210], [0, 0, 1, 1, 1])).toEqual([
+      [[0, 1], 0],
+      [[2, 3], 100],
+      [[4], 210],
+    ]);
+  });
+
+  it('never overlaps cards that have moved, however crowded it is', () => {
+    const sections = at.map((_, i) => Math.floor(i / 11));
+    for (const [layers, sides] of [
+      [1, 1],
+      [2, 2],
+      [3, 2],
+    ] as const) {
+      const crowded = placeCards(at, importance, 100, layers, sides, sections);
+      const last = new Map<string, number>();
+      for (const card of [...crowded].sort((a, b) => a.shown - b.shown)) {
+        const lane = `${card.side}/${card.layer}`;
+        expect(card.shown - (last.get(lane) ?? -Infinity)).toBeGreaterThanOrEqual(100);
+        expect(card.shown - card.at).toBeGreaterThanOrEqual(0);
+        expect(card.shown - card.at).toBeLessThanOrEqual(90);
+        last.set(lane, card.shown);
+      }
+      expect(crowded.flatMap((card) => card.members)).toHaveLength(count);
+    }
   });
 
   it('alternates sides when there is plenty of room', () => {

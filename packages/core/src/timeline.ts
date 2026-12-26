@@ -1120,7 +1120,7 @@ export class Timeline {
     }
     const length = this.length - this.coveredLength();
     const at = card.at - camera.left;
-    const end = at - CARD_OFFSET + this.cardLength - this.look.card.gap;
+    const end = card.shown - camera.left - CARD_OFFSET + this.cardLength - this.look.card.gap;
     if (at >= CARD_OFFSET && end <= length) return;
     this.animateTo(viewport.clamp({ scale: camera.scale, left: card.at - length / 2 }));
   }
@@ -1833,6 +1833,7 @@ export class Timeline {
         this.cardLength,
         layers,
         sides,
+        axis.breaks.length > 0 ? members.map((i) => axis.sectionOf(i)) : undefined,
       );
       return cards.map((card) => ({
         ...card,
@@ -1860,7 +1861,7 @@ export class Timeline {
       count.seen++;
       const place = this.places[placed.track]!;
       // The selected card keeps its element when it is off screen, so it doesn't lose focus.
-      if ((placed.at < from || placed.at > to) && placed !== selected) return;
+      if ((placed.shown < from || placed.at > to) && placed !== selected) return;
       const key = this.keyOf(placed);
       seen.add(key);
       const element = this.cardFor(key);
@@ -1914,9 +1915,13 @@ export class Timeline {
       const near = placed.layer * (cardDepth + this.look.card.gap);
       const across =
         placed.side === -1 ? -barRoom - this.look.card.gap - near - cardDepth : gap + near;
-      setBox(card, horizontal, -CARD_OFFSET, across, cardLength, cardDepth);
-      const stemFrom = placed.side === -1 ? across + cardDepth : 0;
-      setBox(stem, horizontal, 0, stemFrom, 1, placed.side === -1 ? -stemFrom : across);
+      const shift = placed.shown - placed.at;
+      setBox(card, horizontal, shift - CARD_OFFSET, across, cardLength, cardDepth);
+      const reach = placed.side === -1 ? across + cardDepth : across;
+      setBox(stem, horizontal, 0, 0, 1, Math.hypot(reach, shift));
+      // It starts at the event and leans towards a card that has moved along.
+      const lean = horizontal ? Math.atan2(-shift, reach) : Math.atan2(shift, reach);
+      stem.style.transform = lean === 0 ? '' : `rotate(${lean}rad)`;
     });
     for (const [key, { item, custom }] of this.cards) {
       if (seen.has(key)) continue;

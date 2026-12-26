@@ -68,6 +68,8 @@ Time is drawn to scale, so a long time with no events can squash everything else
 { "gaps": [{ "start": "2 TA", "end": "861 TA" }] }
 ```
 
+Events on either side of a break get separate cards when there is room to move one along a little.
+
 The two dates stay outside the gap, so it can go from one event to the next. No event can be inside it, but eras and spans can cross it. Gaps can't overlap. Zooming in doesn't make a gap longer.
 
 ### Tags and groups
