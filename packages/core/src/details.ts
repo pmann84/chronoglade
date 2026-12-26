@@ -1,13 +1,13 @@
 import type { TimelineEvent } from './data.js';
 import { add, addButton, icon, setText } from './dom.js';
+import { addMark, type Mark } from './theme.js';
 import { addFormatted, addLink, safeUrl } from './text.js';
 
 export interface DetailsPlace {
   /** The event's number in the order, from 1. */
   number: number;
   total: number;
-  /** The names of its tags. */
-  tags: string[];
+  tags: (Mark & { label: string })[];
 }
 
 /** The panel that shows everything about one event. */
@@ -75,7 +75,11 @@ export class Details {
     if (tags.length > 0) {
       const list = add(this.body, 'ul', 'cg-details-tags');
       list.setAttribute('aria-label', 'Tags');
-      for (const tag of tags) add(list, 'li', '', tag);
+      for (const tag of tags) {
+        const item = add(list, 'li');
+        addMark(item, tag);
+        item.append(tag.label);
+      }
     }
     this.body.parentElement!.scrollTop = 0;
   }

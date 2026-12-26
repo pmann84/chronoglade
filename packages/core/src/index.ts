@@ -30,4 +30,5 @@ export type {
   Precision,
   Tick,
 } from './calendar.js';
+export type { Style, Theme } from './theme.js';
 export type { View } from './viewport.js';

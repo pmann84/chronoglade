@@ -1,5 +1,6 @@
 import type { TimelineEra } from './data.js';
 import { add, addSvg } from './dom.js';
+import { paint, type Look } from './theme.js';
 import type { Camera, Viewport } from './viewport.js';
 
 /** What the overview strip needs from the timeline it belongs to. */
@@ -14,6 +15,7 @@ export interface OverviewHost {
 }
 
 export interface OverviewContent {
+  look: Look;
   eras: readonly TimelineEra[];
   /** The ids of events to pick out, or null when nobody is searching. */
   matches: ReadonlySet<string> | null;
@@ -76,7 +78,7 @@ export class Overview {
   render(content: OverviewContent): void {
     const viewport = this.host.viewport();
     const horizontal = this.host.isHorizontal();
-    const key = [viewport, horizontal, content.matches, ...content.eras];
+    const key = [viewport, horizontal, content.look, content.matches, ...content.eras];
     if (key.length !== this.drawn.length || key.some((part, i) => part !== this.drawn[i])) {
       this.drawn = key;
       this.draw(content, horizontal);
@@ -121,7 +123,7 @@ export class Overview {
   }
 
   /** Draws the eras, and a bar for each group of events that shows how many there are. */
-  private draw({ eras, matches }: OverviewContent, horizontal: boolean) {
+  private draw({ eras, matches, look }: OverviewContent, horizontal: boolean) {
     const { fitAxis, level, frame } = this.host.viewport();
     const { ratio } = this;
     const size = horizontal ? [frame.length, DEPTH] : [DEPTH, frame.length];
@@ -140,7 +142,7 @@ export class Overview {
           : { x: 0, y: from, width: DEPTH, height: to - from };
         const node = addSvg(this.picture, 'rect', { ...box, class: 'cg-overview-era' });
         node.dataset['tint'] = String(i % 2);
-        if (era.definition.color) node.style.setProperty('--cg-era', era.definition.color);
+        paint(node, look.era(era, i), '--cg-era');
       });
     }
 

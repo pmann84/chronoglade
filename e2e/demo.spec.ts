@@ -8,7 +8,7 @@ const stage = (page: Page) => page.getByRole('application');
 const details = (page: Page) => page.getByRole('region', { name: 'Event details' });
 
 /** On a phone, the choices are behind a button that shows the current timeline. */
-async function choose(page: Page, label: 'Timeline' | 'Direction', value: string) {
+async function choose(page: Page, label: 'Timeline' | 'Direction' | 'Theme', value: string) {
   const list = page.getByRole('combobox', { name: label });
   if (!(await list.isVisible())) await page.locator('header button').click();
   await list.selectOption(value);
@@ -111,7 +111,7 @@ test('pinches to zoom', async ({ page, isMobile }) => {
 
 test('opens an event with a click or tap', async ({ page }) => {
   const card = page.locator('.cg-event:not(.cg-merged) .cg-card').first();
-  const title = await card.locator('.cg-title').textContent();
+  const title = await card.locator('.cg-title > span:not(.cg-mark)').textContent();
   await card.click();
   await expect(details(page).getByRole('heading')).toHaveText(title!);
 });
@@ -337,4 +337,21 @@ test('moves and zooms with the overview strip', async ({ page }) => {
   const before = await place();
   await page.keyboard.press('ArrowLeft');
   await expect.poll(async () => (await place()).from).toBeLessThan(before.from);
+});
+
+test('changes the theme without moving the timeline', async ({ page }) => {
+  const root = page.locator('.chronoglade');
+  const background = () => root.evaluate((node) => getComputedStyle(node).backgroundColor);
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.waitForTimeout(400);
+  const at = await page
+    .locator('.cg-dot')
+    .evaluateAll((dots) => dots.map((d) => d.style.transform));
+  const before = await background();
+  await choose(page, 'Theme', 'night');
+  await expect.poll(background).not.toBe(before);
+  const now = await page
+    .locator('.cg-dot')
+    .evaluateAll((dots) => dots.map((d) => d.style.transform));
+  expect(now).toEqual(at);
 });

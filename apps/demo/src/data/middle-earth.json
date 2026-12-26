@@ -604,41 +604,57 @@
   "tags": [
     {
       "id": "valar",
+      "color": "#8573cf",
+      "icon": "✨",
       "label": "Valar and Maiar",
       "group": "peoples"
     },
     {
       "id": "elves",
+      "color": "#3f8f5f",
+      "icon": "🌿",
       "label": "Elves",
       "group": "peoples"
     },
     {
       "id": "men",
+      "color": "#3f7fc0",
+      "icon": "🛡️",
       "label": "Men",
       "group": "peoples"
     },
     {
       "id": "dwarves",
+      "color": "#b5692e",
+      "icon": "⛏️",
       "label": "Dwarves",
       "group": "peoples"
     },
     {
       "id": "hobbits",
+      "color": "#967d1c",
+      "icon": "🌻",
       "label": "Hobbits",
       "group": "peoples"
     },
     {
       "id": "sauron",
+      "color": "#d0453a",
+      "icon": "🔥",
       "label": "Sauron",
       "group": "peoples"
     },
     {
       "id": "ring",
+      "color": "#b57b00",
+      "icon": "💍",
       "label": "The One Ring",
       "group": "stories"
     },
     {
       "id": "war",
+      "color": "#76818e",
+      "icon": "⚔️",
       "label": "Wars and battles",
       "group": "stories"
     }
