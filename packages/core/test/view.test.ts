@@ -72,6 +72,49 @@ describe('axis and viewport', () => {
   });
 });
 
+describe('shortened gaps', () => {
+  const definition = {
+    title: 'T',
+    events: ['1', '1000', '1010', '1020'].map((date) => ({ title: date, date })),
+    gaps: [{ start: '1', end: '1000' }],
+  };
+  const short = parseTimeline(definition);
+  const viewport = new Viewport(topLevel(short), frame);
+  const { fit, fitAxis } = viewport;
+
+  it('gives the room that a gap would take to everything else', () => {
+    const places = short.events.map((_, i) => fitAxis.eventAt(i));
+    expect(places[1]! - places[0]!).toBeLessThan(100);
+    expect(places[2]! - places[1]!).toBeGreaterThan(300);
+    // The first and last events are where they are without a gap.
+    const plain = new Viewport(topLevel(parseTimeline({ ...definition, gaps: [] })), frame);
+    expect(fitAxis.length).toBeCloseTo(plain.fitAxis.length, 3);
+  });
+
+  it('keeps a gap the same size at any zoom, and leaves it to scale when that is smaller', () => {
+    const size = (scale: number) => {
+      const axis = viewport.axis(scale);
+      return axis.at(short.gaps[0]!.end) - axis.at(short.gaps[0]!.start);
+    };
+    expect(size(fit.scale)).toBeCloseTo(32, 3);
+    expect(size(fit.scale * 5000)).toBeCloseTo(32, 1);
+    expect(size(fit.scale / 5000)).toBeLessThan(32);
+  });
+
+  it('turns positions into times and back, in a gap and on both sides', () => {
+    for (let position = -40; position < fitAxis.length + 40; position += 7) {
+      expect(fitAxis.positionOf(fitAxis.pointAt(position))).toBeCloseTo(position, 3);
+    }
+  });
+
+  it('shows the dates that are asked for when there is a gap between them', () => {
+    const range = { start: short.start, end: short.events[2]!.at };
+    const { start, end } = viewport.view(viewport.show(range));
+    expect(start / 86_400).toBeCloseTo(range.start / 86_400, 0);
+    expect(end / 86_400).toBeCloseTo(range.end / 86_400, 0);
+  });
+});
+
 describe('placeCards', () => {
   const count = 3000;
   const at = Array.from({ length: count }, (_, i) => i * 7 + (i % 5));

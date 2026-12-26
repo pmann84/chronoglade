@@ -1,4 +1,4 @@
-import { Axis, type Level } from './axis.js';
+import { Axis, scaleToFit, type Level } from './axis.js';
 
 /** The stretch of time on screen, in seconds. */
 export interface View {
@@ -51,7 +51,7 @@ export class Viewport {
       this.minScale = this.maxScale = 1;
     } else {
       const span = level.end - level.start;
-      this.minScale = Math.max(room - count * this.step, 1) / span;
+      this.minScale = scaleToFit(level, Math.max(room - count * this.step, 1));
       this.maxScale = Math.max(length / Math.min(SHORTEST_VIEW, span), this.minScale);
     }
     this.fitAxis = new Axis(level, this.minScale, this.step);
@@ -87,9 +87,13 @@ export class Viewport {
 
   /** The camera that shows the time between two moments. */
   show({ start, end }: View): Camera {
-    const scale = this.frame.length / Math.max(end - start, 1);
-    const near = this.clamp({ scale, left: 0 });
-    const spare = (this.frame.length - (end - start) * near.scale) / 2;
+    const dated = { ...this.level, stretches: [] };
+    const lengthAt = (scale: number) => {
+      const axis = new Axis(dated, scale, this.step);
+      return axis.at(end) - axis.at(start);
+    };
+    const near = this.clamp({ scale: this.solve(lengthAt), left: 0 });
+    const spare = (this.frame.length - lengthAt(near.scale)) / 2;
     return this.clamp({ scale: near.scale, left: this.axis(near.scale).at(start) - spare });
   }
 
@@ -115,10 +119,16 @@ export class Viewport {
       const axis = new Axis(this.level, scale, this.step);
       return axis.positionOf(end) - axis.positionOf(start);
     };
+    // Undated stretches don't grow, so zooming can't make one fill the screen.
+    if (lengthAt(this.maxScale) < this.frame.length) return this.moveAlong(camera, from);
+    const scale = this.solve(lengthAt);
+    return this.clamp({ scale, left: this.axis(scale).positionOf(start) });
+  }
+
+  /** Finds the zoom that makes something fill the screen, given its length at each zoom. */
+  private solve(lengthAt: (scale: number) => number): number {
     let low = this.minScale * 0.7;
     let high = this.maxScale;
-    // Undated stretches don't grow, so zooming can't make one fill the screen.
-    if (lengthAt(high) < this.frame.length) return this.moveAlong(camera, from);
     // Halves the gap between two zooms until they meet. It is in steps because the
     // stretches keep their size while everything around them grows.
     for (let i = 0; i < 50; i++) {
@@ -126,7 +136,7 @@ export class Viewport {
       if (lengthAt(middle) < this.frame.length) low = middle;
       else high = middle;
     }
-    return this.clamp({ scale: high, left: this.axis(high).positionOf(start) });
+    return high;
   }
 
   /** The camera with the same zoom as before, and a time in the middle. */

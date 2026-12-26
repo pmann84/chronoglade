@@ -1570,6 +1570,19 @@
       }
     }
   ],
+  "gaps": [
+    { "start": "1 YT", "end": "1050 YT" },
+    { "start": "1169 YT", "end": "1400 YT" },
+    { "start": "116 FA", "end": "310 FA" },
+    { "start": "32 SA", "end": "442 SA" },
+    { "start": "1000 SA", "end": "1500 SA" },
+    { "start": "1700 SA", "end": "2251 SA" },
+    { "start": "2251 SA", "end": "3262 SA" },
+    { "start": "2 TA", "end": "861 TA" },
+    { "start": "1000 TA", "end": "1300 TA" },
+    { "start": "1300 TA", "end": "1601 TA" },
+    { "start": "2050 TA", "end": "2463 TA" }
+  ],
   "tagGroups": [
     {
       "id": "peoples",

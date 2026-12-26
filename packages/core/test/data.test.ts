@@ -45,6 +45,22 @@ describe('parseTimeline', () => {
     expect(events[1]).toMatchObject({ dateLabel: '1332 BC – 1323 BC', span: true });
   });
 
+  it('only shortens time that is empty', () => {
+    const events = [
+      { title: 'A', date: '1' },
+      { title: 'B', date: '500' },
+      { title: 'C', date: '1000', end: '1500' },
+    ];
+    const gaps = (...pairs: [string, string][]) =>
+      problemsIn({ title: 'T', events, gaps: pairs.map(([start, end]) => ({ start, end })) });
+    // The dates at each end are outside the gap, and a span can cross one.
+    expect(gaps(['1', '500'], ['500', '1000'], ['1100', '1400'])).toEqual([]);
+    expect(gaps(['1', '1000'])).toEqual(['gaps[0]']);
+    expect(gaps(['500', '1'], ['1', '2'])).toEqual(['gaps[0]', 'gaps[1]']);
+    expect(gaps(['1100', '1300'], ['1200', '1400'])).toEqual(['gaps[1]']);
+    expect(gaps(['1', 'x'])).toEqual(['gaps[0].end']);
+  });
+
   it('puts undated events in their places, even through other undated events', () => {
     const { events, stretches } = parseTimeline({
       title: 'T',

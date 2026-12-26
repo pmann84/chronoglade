@@ -9,6 +9,7 @@ Chronoglade is at an early stage and isn't on npm yet. So far you can:
 - pan and zoom, left to right or top to bottom, with a mouse, a keyboard or touch
 - open merged cards, which stand in for events that would overlap
 - show spans, eras, imprecise dates and events with no date
+- shorten long times when nothing happens, with a break in the line
 - see the whole timeline in an overview strip, and drag its window to move or its ends to zoom
 - search, filter by tag, and split the timeline into tracks
 - read about an event in a details panel
