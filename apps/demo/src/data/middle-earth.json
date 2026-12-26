@@ -127,7 +127,7 @@
       "title": "The Music of the Ainur",
       "position": "start",
       "importance": 4,
-      "tags": ["valar"],
+      "tags": ["valar", "silmarillion"],
       "summary": "The Ainur sing the history of the world before it is made.",
       "links": [
         {
@@ -140,31 +140,33 @@
       "title": "The Valar enter the world",
       "position": "start",
       "importance": 2,
-      "tags": ["valar"],
+      "tags": ["valar", "silmarillion"],
       "links": [
         {
           "label": "Tolkien Gateway: Days before days",
           "url": "https://tolkiengateway.net/wiki/Timeline/Days_before_days"
         }
-      ]
+      ],
+      "summary": "Some of the Ainur choose to live in the world that they sang about."
     },
     {
       "title": "The Two Lamps are destroyed",
       "position": "start",
       "importance": 2,
-      "tags": ["valar"],
+      "tags": ["valar", "silmarillion"],
       "links": [
         {
           "label": "Tolkien Gateway: Two Lamps",
           "url": "https://tolkiengateway.net/wiki/Two_Lamps"
         }
-      ]
+      ],
+      "summary": "Melkor brings down the lamps that light the world, and the land and the seas change shape."
     },
     {
       "title": "The Two Trees of Valinor wake",
       "date": "1 YT",
       "summary": "Yavanna sings Telperion and Laurelin into being, and the count of time begins.",
-      "tags": ["valar"],
+      "tags": ["valar", "silmarillion"],
       "importance": 3,
       "links": [
         {
@@ -176,44 +178,47 @@
     {
       "title": "The Elves awake at Cuiviénen",
       "date": "1050 YT",
-      "tags": ["elves"],
+      "tags": ["elves", "silmarillion"],
       "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: Years of the Trees",
           "url": "https://tolkiengateway.net/wiki/Timeline/Years_of_the_Trees"
         }
-      ]
+      ],
+      "summary": "They open their eyes under the stars, before there is a Sun or Moon."
     },
     {
       "title": "Fëanor is born",
       "date": "1169 YT",
-      "tags": ["elves"],
+      "tags": ["elves", "silmarillion"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Fëanor",
           "url": "https://tolkiengateway.net/wiki/F%C3%ABanor"
         }
-      ]
+      ],
+      "summary": "He is the son of Finwë, king of the Noldor. His mother, Míriel, dies the next year."
     },
     {
       "title": "The Silmarils are finished",
       "date": "1450 YT",
-      "tags": ["elves"],
+      "tags": ["elves", "silmarillion"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Silmarils",
           "url": "https://tolkiengateway.net/wiki/Silmarils"
         }
-      ]
+      ],
+      "summary": "Fëanor makes three jewels that hold the light of the Two Trees."
     },
     {
       "title": "The Two Trees are destroyed",
       "date": "1495 YT",
       "summary": "Melkor and Ungoliant poison the Trees. The Silmarils are stolen and Finwë is killed.",
-      "tags": ["valar", "elves"],
+      "tags": ["valar", "elves", "silmarillion"],
       "importance": 3,
       "links": [
         {
@@ -225,200 +230,216 @@
     {
       "title": "The first sunrise",
       "date": "1 FA",
-      "tags": ["valar"],
+      "tags": ["valar", "silmarillion"],
       "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: First Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
         }
-      ]
+      ],
+      "summary": "The Moon rises first, and then the Sun. Far in the east, the first Men awake."
     },
     {
       "title": "Dagor Aglareb, the Glorious Battle",
       "date": "60 FA",
-      "tags": ["elves", "war"],
+      "tags": ["elves", "war", "silmarillion"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Dagor Aglareb",
           "url": "https://tolkiengateway.net/wiki/Dagor_Aglareb"
         }
-      ]
+      ],
+      "summary": "The Elves win, and begin a siege of Morgoth’s fortress that lasts almost 400 years."
     },
     {
       "title": "Gondolin is completed",
       "date": "116 FA",
-      "tags": ["elves"],
+      "tags": ["elves", "silmarillion"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Gondolin",
           "url": "https://tolkiengateway.net/wiki/Gondolin"
         }
-      ]
+      ],
+      "summary": "Turgon’s city is hidden from Morgoth, and from almost everyone else."
     },
     {
       "title": "Finrod meets the first Men in Beleriand",
       "date": "310 FA",
-      "tags": ["elves", "men"],
+      "tags": ["elves", "men", "silmarillion"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: First Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
         }
-      ]
+      ],
+      "summary": "They are the people of Bëor."
     },
     {
       "title": "Dagor Bragollach, the Battle of Sudden Flame",
       "date": "455 FA",
-      "tags": ["elves", "men", "war"],
+      "tags": ["elves", "men", "war", "silmarillion"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Dagor Bragollach",
           "url": "https://tolkiengateway.net/wiki/Dagor_Bragollach"
         }
-      ]
+      ],
+      "summary": "Rivers of fire pour out of Angband, and the long siege is broken."
     },
     {
       "title": "Beren and Lúthien take a Silmaril",
       "date": "466 FA",
-      "tags": ["elves", "men"],
+      "tags": ["elves", "men", "silmarillion"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: First Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
         }
-      ]
+      ],
+      "summary": "They cut it from Morgoth’s crown. The wolf Carcharoth bites off the hand that holds it."
     },
     {
       "title": "Nirnaeth Arnoediad, the Battle of Unnumbered Tears",
       "date": "472 FA",
-      "tags": ["elves", "men", "dwarves", "war"],
+      "tags": ["elves", "men", "dwarves", "war", "silmarillion", "children-of-hurin"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Nirnaeth Arnoediad",
           "url": "https://tolkiengateway.net/wiki/Nirnaeth_Arnoediad"
         }
-      ]
+      ],
+      "summary": "Morgoth crushes the alliance against him. Fingon is killed and Húrin is captured."
     },
     {
       "title": "The Fall of Gondolin",
       "date": "510 FA",
-      "tags": ["elves", "war"],
+      "tags": ["elves", "war", "silmarillion", "history"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Fall of Gondolin",
           "url": "https://tolkiengateway.net/wiki/Fall_of_Gondolin"
         }
-      ]
+      ],
+      "summary": "Maeglin betrays the city. A few people escape by a secret way that Idril has made."
     },
     {
       "title": "Eärendil reaches Valinor",
       "date": "542 FA",
-      "tags": ["elves", "men"],
+      "tags": ["elves", "men", "silmarillion"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: First Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
         }
-      ]
+      ],
+      "summary": "He and Elwing ask the Valar to help Elves and Men."
     },
     {
       "title": "The War of Wrath",
       "date": "545 FA",
       "end": "587 FA",
-      "tags": ["valar", "elves", "war"],
+      "tags": ["valar", "elves", "war", "silmarillion"],
       "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: War of Wrath",
           "url": "https://tolkiengateway.net/wiki/War_of_Wrath"
         }
-      ]
+      ],
+      "summary": "The host of the Valar defeats Morgoth. Most of Beleriand is destroyed."
     },
     {
       "title": "The Grey Havens are founded",
       "date": "1 SA",
-      "tags": ["elves"],
+      "tags": ["elves", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Grey Havens",
           "url": "https://tolkiengateway.net/wiki/Grey_Havens"
         }
-      ]
+      ],
+      "summary": "Ships leave from here for the West until the end of the Third Age and beyond."
     },
     {
       "title": "The Edain settle in Númenor",
       "date": "32 SA",
-      "tags": ["men"],
+      "tags": ["men", "silmarillion", "appendices", "unfinished-tales"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "Elros, the brother of Elrond, becomes the first king of the island."
     },
     {
       "title": "Elros, first king of Númenor, dies",
       "date": "442 SA",
-      "tags": ["men"],
+      "tags": ["men", "silmarillion", "appendices", "unfinished-tales"],
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "He is about 500 years old, and has ruled for 410 of them."
     },
     {
       "title": "Sauron begins to build Barad-dûr",
       "date": "1000 SA",
-      "tags": ["sauron"],
+      "tags": ["sauron", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "The Dark Tower takes him about 600 years."
     },
     {
       "title": "The Elven-smiths begin the Rings of Power",
       "date": "1500 SA",
-      "tags": ["elves", "sauron"],
+      "tags": ["elves", "sauron", "silmarillion", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "Sauron, in disguise, has taught them how."
     },
     {
       "title": "The Three Rings are completed",
       "date": "1590 SA",
-      "tags": ["elves"],
+      "tags": ["elves", "silmarillion", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Rings of Power",
           "url": "https://tolkiengateway.net/wiki/Rings_of_Power"
         }
-      ]
+      ],
+      "summary": "Sauron never touches these three."
     },
     {
       "title": "Sauron forges the One Ring",
       "date": "1600 SA",
       "summary": "He makes it in secret in Mount Doom, to rule the other Rings.",
-      "tags": ["sauron", "ring"],
+      "tags": ["sauron", "ring", "silmarillion", "appendices"],
       "importance": 4,
       "links": [
         {
@@ -430,270 +451,292 @@
     {
       "title": "War of the Elves and Sauron begins",
       "date": "1693 SA",
-      "tags": ["elves", "sauron", "war"],
+      "tags": ["elves", "sauron", "war", "unfinished-tales", "silmarillion", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: War of the Elves and Sauron",
           "url": "https://tolkiengateway.net/wiki/War_of_the_Elves_and_Sauron"
         }
-      ]
+      ],
+      "summary": "Sauron wants the Rings of Power. The Elves hide the Three."
     },
     {
       "title": "Rivendell is founded",
       "date": "1697 SA",
-      "tags": ["elves"],
+      "tags": ["elves", "appendices", "unfinished-tales"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Rivendell",
           "url": "https://tolkiengateway.net/wiki/Rivendell"
         }
-      ]
+      ],
+      "summary": "Elrond makes it a refuge after Sauron destroys Eregion."
     },
     {
       "title": "The Nazgûl first appear",
       "date": "2251 SA",
-      "tags": ["sauron"],
+      "tags": ["sauron", "silmarillion", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "They are nine Men who were given Rings of Power, and are now Sauron’s slaves."
     },
     {
       "title": "Sauron is taken to Númenor as a prisoner",
       "date": "3262 SA",
-      "tags": ["men", "sauron"],
+      "tags": ["men", "sauron", "silmarillion", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "He gives in to King Ar-Pharazôn without a fight, and soon becomes his adviser."
     },
     {
       "title": "The Downfall of Númenor",
       "date": "3319 SA",
-      "tags": ["men", "sauron"],
+      "tags": ["men", "sauron", "silmarillion", "appendices"],
       "importance": 4,
       "links": [
         {
           "label": "Tolkien Gateway: Downfall of Númenor",
           "url": "https://tolkiengateway.net/wiki/Downfall_of_N%C3%BAmenor"
         }
-      ]
+      ],
+      "summary": "Ar-Pharazôn attacks Valinor. The sea swallows the island, and the shape of the world changes."
     },
     {
       "title": "Arnor and Gondor are founded",
       "date": "3320 SA",
-      "tags": ["men"],
+      "tags": ["men", "silmarillion", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "Elendil and his sons have escaped from Númenor with nine ships."
     },
     {
       "title": "The Last Alliance is formed",
       "date": "3430 SA",
-      "tags": ["men", "elves", "war"],
+      "tags": ["men", "elves", "war", "silmarillion", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "Elendil and Gil-galad join forces against Sauron."
     },
     {
       "title": "The Battle of Dagorlad",
       "date": "3434 SA",
-      "tags": ["men", "elves", "war"],
+      "tags": ["men", "elves", "war", "silmarillion", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Battle of Dagorlad",
           "url": "https://tolkiengateway.net/wiki/Battle_of_Dagorlad"
         }
-      ]
+      ],
+      "summary": "The Last Alliance wins, and goes on to besiege the Dark Tower."
     },
     {
       "title": "Sauron is defeated and Isildur takes the Ring",
       "date": "3441 SA",
-      "tags": ["men", "elves", "sauron", "war"],
+      "tags": ["men", "elves", "sauron", "war", "ring", "silmarillion", "appendices"],
       "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: Second Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
         }
-      ]
+      ],
+      "summary": "Elendil and Gil-galad are killed. Isildur cuts the Ring from Sauron’s hand and keeps it."
     },
     {
       "title": "Isildur is killed at the Gladden Fields",
       "date": "2 TA",
-      "tags": ["men"],
+      "tags": ["men", "ring", "unfinished-tales", "silmarillion", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Disaster of the Gladden Fields",
           "url": "https://tolkiengateway.net/wiki/Disaster_of_the_Gladden_Fields"
         }
-      ]
+      ],
+      "summary": "Orcs attack him on the way home. The Ring slips off in the river and is lost."
     },
     {
       "title": "Hobbits settle the Shire",
       "date": "1601 TA",
-      "tags": ["hobbits"],
+      "tags": ["hobbits", "fellowship", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Third Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
         }
-      ]
+      ],
+      "summary": "It becomes year 1 of their own calendar."
     },
     {
       "title": "The Great Plague reaches Gondor",
       "date": "1636 TA",
-      "tags": ["men"],
+      "tags": ["men", "appendices"],
       "links": [
         {
           "label": "Tolkien Gateway: Great Plague",
           "url": "https://tolkiengateway.net/wiki/Great_Plague"
         }
-      ]
+      ],
+      "summary": "It kills the king and his children, and the White Tree dies."
     },
     {
       "title": "The North-kingdom ends",
       "date": "1974 TA",
-      "tags": ["men", "war"],
+      "tags": ["men", "war", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Third Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
         }
-      ]
+      ],
+      "summary": "The Witch-king takes Fornost. The last king, Arvedui, flees and later drowns."
     },
     {
       "title": "A Balrog wakes in Moria",
       "date": "1980 TA",
-      "tags": ["dwarves"],
+      "tags": ["dwarves", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Third Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
         }
-      ]
+      ],
+      "summary": "It kills the Dwarf king, Durin VI. The Dwarves leave the next year."
     },
     {
       "title": "Minas Ithil falls to the Nazgûl",
       "date": "2002 TA",
-      "tags": ["men", "sauron", "war"],
+      "tags": ["men", "sauron", "war", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Third Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
         }
-      ]
+      ],
+      "summary": "It becomes known as Minas Morgul."
     },
     {
       "title": "Déagol finds the Ring and Sméagol kills him",
       "date": "2463 TA",
-      "tags": ["hobbits"],
+      "tags": ["hobbits", "ring", "fellowship", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Third Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
         }
-      ]
+      ],
+      "summary": "Sméagol wants the Ring as his birthday present. He becomes Gollum."
     },
     {
       "title": "Eorl founds Rohan",
       "date": "2510 TA",
-      "tags": ["men"],
+      "tags": ["men", "appendices", "unfinished-tales"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Third Age",
           "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
         }
-      ]
+      ],
+      "summary": "He brings his riders to save Gondor in a battle, and is given the land in return."
     },
     {
       "title": "The Battle of Greenfields",
       "date": "2747 TA",
-      "tags": ["hobbits", "war"],
+      "tags": ["hobbits", "war", "hobbit", "appendices"],
       "links": [
         {
           "label": "Tolkien Gateway: Battle of Greenfields",
           "url": "https://tolkiengateway.net/wiki/Battle_of_Greenfields"
         }
-      ]
+      ],
+      "summary": "Bandobras “Bullroarer” Took kills the leader of the Orcs that have come into the Shire."
     },
     {
       "title": "Smaug takes Erebor",
       "date": "2770 TA",
-      "tags": ["dwarves"],
+      "tags": ["dwarves", "hobbit", "appendices"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Sack of Erebor",
           "url": "https://tolkiengateway.net/wiki/Sack_of_Erebor"
         }
-      ]
+      ],
+      "summary": "The dragon drives the Dwarves out of the Lonely Mountain and destroys Dale."
     },
     {
       "title": "The Battle of Azanulbizar",
       "date": "2799 TA",
-      "tags": ["dwarves", "war"],
+      "tags": ["dwarves", "war", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Battle of Azanulbizar",
           "url": "https://tolkiengateway.net/wiki/Battle_of_Azanulbizar"
         }
-      ]
+      ],
+      "summary": "The Dwarves beat the Orcs outside Moria, but about half of them are killed or badly hurt."
     },
     {
       "title": "Bilbo is born",
       "date": "2890 TA",
-      "tags": ["hobbits"],
+      "tags": ["hobbits", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Bilbo Baggins",
           "url": "https://tolkiengateway.net/wiki/Bilbo_Baggins"
         }
-      ]
+      ],
+      "summary": "He is a hobbit of Bag End in Hobbiton."
     },
     {
       "title": "Aragorn is born",
       "date": "2931 TA",
-      "tags": ["men"],
+      "tags": ["men", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Aragorn",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
         }
-      ]
+      ],
+      "summary": "He is the heir of Isildur. After his father dies, he grows up in Rivendell."
     },
     {
       "title": "The Quest of Erebor",
       "date": "2941 TA",
       "summary": "Bilbo finds the Ring, Smaug is killed, and the Battle of Five Armies is fought.",
-      "tags": ["hobbits", "dwarves"],
+      "tags": ["hobbits", "dwarves", "ring", "hobbit", "unfinished-tales", "appendices"],
       "importance": 3,
       "description": "Thorin and twelve other Dwarves set out with Gandalf and Bilbo to win back the Lonely Mountain from Smaug. On the way, Bilbo finds a ring in the dark under the Misty Mountains.",
       "links": [
@@ -706,199 +749,215 @@
     {
       "title": "Frodo is born",
       "date": "2968 TA",
-      "tags": ["hobbits"],
+      "tags": ["hobbits", "appendices"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "He shares a birthday with Bilbo, who later adopts him."
     },
     {
       "title": "Bilbo's farewell party",
       "date": "3001-9-22 TA",
-      "tags": ["hobbits"],
+      "tags": ["hobbits", "ring", "fellowship"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Bilbo Baggins",
           "url": "https://tolkiengateway.net/wiki/Bilbo_Baggins"
         }
-      ]
+      ],
+      "summary": "He turns 111, disappears in front of his guests, and leaves the Ring to Frodo."
     },
     {
       "title": "Frodo leaves Bag End",
       "date": "3018-9-23 TA",
-      "tags": ["hobbits", "ring"],
+      "tags": ["hobbits", "ring", "fellowship"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "He sets out the day after his 50th birthday, with the Nazgûl close behind."
     },
     {
       "title": "The attack on Weathertop",
       "date": "3018-10-6 TA",
-      "tags": ["hobbits", "ring"],
+      "tags": ["hobbits", "ring", "fellowship"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "The Witch-king wounds Frodo with a Morgul-blade."
     },
     {
       "title": "Frodo crosses the Ford of Bruinen",
       "date": "3018-10-20 TA",
-      "tags": ["hobbits", "ring"],
+      "tags": ["hobbits", "ring", "fellowship"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "The Nazgûl chase him to the edge of Rivendell, and the river sweeps them away."
     },
     {
       "title": "The Council of Elrond",
       "date": "3018-10-25 TA",
-      "tags": ["ring", "elves"],
+      "tags": ["ring", "elves", "fellowship"],
       "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: Council of Elrond",
           "url": "https://tolkiengateway.net/wiki/Council_of_Elrond"
         }
-      ]
+      ],
+      "summary": "Frodo offers to take the Ring to Mordor, to destroy it."
     },
     {
       "title": "The Fellowship leaves Rivendell",
       "date": "3018-12-25 TA",
-      "tags": ["ring"],
+      "tags": ["ring", "fellowship"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "Nine companions set out: four hobbits, two Men, an Elf, a Dwarf and Gandalf."
     },
     {
       "title": "The Fellowship enters Moria",
       "date": "3019-1-13 TA",
-      "tags": ["ring"],
+      "tags": ["ring", "fellowship"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "Snow has stopped them crossing the mountains, so they go underneath."
     },
     {
       "title": "Gandalf falls in Khazad-dûm",
       "date": "3019-1-15 TA",
-      "tags": ["ring", "dwarves"],
+      "tags": ["ring", "dwarves", "fellowship"],
       "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "He holds the bridge against the Balrog, and it drags him down with it."
     },
     {
       "title": "The Fellowship meets Galadriel in Lórien",
       "date": "3019-1-17 TA",
-      "tags": ["ring", "elves"],
+      "tags": ["ring", "elves", "fellowship"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "They rest here for a month."
     },
     {
       "title": "The Fellowship leaves Lórien",
       "date": "3019-2-16 TA",
-      "tags": ["ring", "elves"],
+      "tags": ["ring", "elves", "fellowship"],
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "They travel down the Anduin by boat."
     },
     {
       "title": "The Breaking of the Fellowship",
       "date": "3019-2-26 TA",
-      "tags": ["ring"],
+      "tags": ["ring", "fellowship"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "Boromir tries to take the Ring. Frodo goes on to Mordor alone, but Sam catches up with him."
     },
     {
       "title": "The Battle of Helm's Deep",
       "date": "3019-3-3 TA",
       "end": "3019-3-4 TA",
-      "tags": ["men", "war", "ring"],
+      "tags": ["men", "war", "ring", "two-towers"],
       "importance": 2,
       "links": [
         {
           "label": "Tolkien Gateway: Battle of the Hornburg",
           "url": "https://tolkiengateway.net/wiki/Battle_of_the_Hornburg"
         }
-      ]
+      ],
+      "summary": "Rohan holds out against Saruman’s army until Gandalf and the Huorns arrive."
     },
     {
       "title": "Frodo is captured at Cirith Ungol",
       "date": "3019-3-13 TA",
-      "tags": ["hobbits", "ring"],
+      "tags": ["hobbits", "ring", "two-towers"],
       "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
         }
-      ]
+      ],
+      "summary": "Shelob stings him, and Orcs carry him into the tower."
     },
     {
       "title": "The Battle of the Pelennor Fields",
       "date": "3019-3-15 TA",
-      "tags": ["men", "war", "ring"],
+      "tags": ["men", "war", "ring", "return-of-the-king"],
       "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: Battle of the Pelennor Fields",
           "url": "https://tolkiengateway.net/wiki/Battle_of_the_Pelennor_Fields"
         }
-      ]
+      ],
+      "summary": "Théoden is killed. Éowyn and Merry kill the Witch-king, and Aragorn arrives in the Corsairs’ ships."
     },
     {
       "title": "The Host of the West marches",
       "date": "3019-3-18 TA",
-      "tags": ["men", "war", "ring"],
+      "tags": ["men", "war", "ring", "return-of-the-king"],
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Aragorn",
           "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
         }
-      ]
+      ],
+      "summary": "Aragorn leads a small army to the Black Gate, to keep Sauron’s eye off Frodo."
     },
     {
       "title": "The Ring is destroyed",
       "date": "3019-3-25 TA",
       "summary": "Barad-dûr falls and Sauron is gone.",
-      "tags": ["ring", "hobbits", "sauron"],
+      "tags": ["ring", "hobbits", "sauron", "return-of-the-king"],
       "importance": 4,
       "description": "Frodo reaches the Cracks of Doom but claims the Ring for himself. Gollum bites it from his hand and falls into the fire with it.\n\nEverything Sauron built with its power fails at once:\n\n- the **Dark Tower** falls\n- the *Nazgûl* are destroyed\n- his armies break before the Black Gate",
       "links": [
@@ -911,7 +970,463 @@
     {
       "title": "Aragorn is crowned",
       "date": "3019-5-1 TA",
-      "tags": ["men"],
+      "tags": ["men", "return-of-the-king"],
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Aragorn",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
+        }
+      ],
+      "summary": "Frodo carries the crown, and Gandalf puts it on his head."
+    },
+    {
+      "title": "The Battle of Bywater",
+      "date": "3019-11-3 TA",
+      "tags": ["hobbits", "war", "return-of-the-king"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Battle of Bywater",
+          "url": "https://tolkiengateway.net/wiki/Battle_of_Bywater"
+        }
+      ],
+      "summary": "The hobbits free the Shire. Saruman is killed by his servant Gríma."
+    },
+    {
+      "title": "The Ring-bearers sail from the Grey Havens",
+      "date": "3021-9-29 TA",
+      "tags": ["hobbits", "elves", "ring", "return-of-the-king"],
+      "importance": 3,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ],
+      "summary": "Frodo and Bilbo go into the West with Gandalf, Elrond and Galadriel."
+    },
+    {
+      "title": "Aragorn dies",
+      "date": "120 FO",
+      "tags": ["men", "appendices"],
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Fourth Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Fourth_Age"
+        }
+      ],
+      "summary": "He has been king for 120 years. His son Eldarion follows him."
+    },
+    {
+      "title": "Dagor Dagorath, the Last Battle",
+      "position": "end",
+      "importance": 3,
+      "tags": ["valar", "war", "unfinished-tales", "history"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Dagor Dagorath",
+          "url": "https://tolkiengateway.net/wiki/Dagor_Dagorath"
+        }
+      ],
+      "summary": "Morgoth comes back. In one version, Túrin returns from the dead to kill him."
+    },
+    {
+      "title": "The Second Music",
+      "position": "end",
+      "importance": 2,
+      "tags": ["valar", "silmarillion"],
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Music of the Ainur",
+          "url": "https://tolkiengateway.net/wiki/Second_Music_of_the_Ainur"
+        }
+      ],
+      "summary": "The Ainur sing again after the end of days, this time with the Children of Ilúvatar."
+    },
+    {
+      "title": "The Valar capture Melkor",
+      "date": "1099 YT",
+      "summary": "Tulkas takes him prisoner, and he is locked up in the Halls of Mandos. Sauron escapes.",
+      "tags": ["valar", "silmarillion"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Years of the Trees",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Years_of_the_Trees"
+        }
+      ]
+    },
+    {
+      "title": "The first Elves arrive in Aman",
+      "date": "1133 YT",
+      "summary": "The Vanyar and the Noldor cross the sea on an island that Ulmo moves for them.",
+      "tags": ["elves", "valar", "silmarillion"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Years of the Trees",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Years_of_the_Trees"
+        }
+      ]
+    },
+    {
+      "title": "Melkor is set free",
+      "date": "1400 YT",
+      "summary": "The Valar believe that he has changed.",
+      "tags": ["valar", "silmarillion"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Years of the Trees",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Years_of_the_Trees"
+        }
+      ]
+    },
+    {
+      "title": "Fëanor swears his oath",
+      "date": "1495 YT",
+      "summary": "He and his sons swear to win back the Silmarils. They kill the Teleri at Alqualondë for their ships.",
+      "tags": ["elves", "silmarillion"],
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Years of the Trees",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Years_of_the_Trees"
+        }
+      ]
+    },
+    {
+      "title": "Fëanor is killed",
+      "date": "1497 YT",
+      "summary": "He burns the ships at Losgar, and dies fighting Morgoth’s army soon after he lands.",
+      "tags": ["elves", "war", "silmarillion"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Years of the Trees",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Years_of_the_Trees"
+        }
+      ]
+    },
+    {
+      "title": "Nargothrond is completed",
+      "date": "102 FA",
+      "summary": "Dwarves help Finrod to build it.",
+      "tags": ["elves", "dwarves", "silmarillion"],
+      "importance": 0,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
+    },
+    {
+      "title": "Fingolfin challenges Morgoth",
+      "date": "456 FA",
+      "summary": "The High King of the Noldor fights him alone, and is killed.",
+      "tags": ["elves", "silmarillion"],
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
+    },
+    {
+      "title": "Glaurung destroys Nargothrond",
+      "date": "495 FA",
+      "summary": "Túrin, who led its armies, can’t save it from the dragon.",
+      "tags": ["elves", "men", "war", "silmarillion", "children-of-hurin"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
+    },
+    {
+      "title": "Túrin kills Glaurung",
+      "date": "499 FA",
+      "summary": "He learns that Níniel, his wife, is his sister. Both of them die the same day.",
+      "tags": ["men", "silmarillion", "children-of-hurin"],
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
+    },
+    {
+      "title": "The Ruin of Doriath",
+      "date": "506 FA",
+      "summary": "The sons of Fëanor attack for the Silmaril. Three of them are killed, and so is King Dior.",
+      "tags": ["elves", "war", "silmarillion"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
+    },
+    {
+      "title": "The Third Kinslaying",
+      "date": "538 FA",
+      "summary": "The last sons of Fëanor attack the Havens of Sirion. Elwing escapes with the Silmaril.",
+      "tags": ["elves", "war", "silmarillion"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: First Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/First_Age"
+        }
+      ]
+    },
+    {
+      "title": "Númenor’s first voyage back to Middle-earth",
+      "date": "600 SA",
+      "summary": "Vëantur’s ship meets the Men of Eriador.",
+      "tags": ["men", "unfinished-tales", "appendices"],
+      "importance": 0,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
+    },
+    {
+      "title": "The Elves found Eregion",
+      "date": "750 SA",
+      "summary": "Its smiths later make the Rings of Power.",
+      "tags": ["elves", "silmarillion", "appendices", "unfinished-tales"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
+    },
+    {
+      "title": "Númenor drives Sauron back",
+      "date": "1700 SA",
+      "summary": "A fleet from Númenor lands and defeats him. He has lost Eriador by the next year.",
+      "tags": ["men", "elves", "sauron", "war", "unfinished-tales", "silmarillion", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Second Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Second_Age"
+        }
+      ]
+    },
+    {
+      "title": "Arnor splits into three",
+      "date": "861 TA",
+      "summary": "The kingdoms are Arthedain, Rhudaur and Cardolan.",
+      "tags": ["men", "appendices"],
+      "importance": 0,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
+    },
+    {
+      "title": "The Wizards arrive",
+      "date": "1000 TA",
+      "summary": "They land at the Grey Havens in about this year. Gandalf and Saruman are among them.",
+      "tags": ["valar", "unfinished-tales", "silmarillion", "appendices"],
+      "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Saruman",
+          "url": "https://tolkiengateway.net/wiki/Saruman"
+        }
+      ]
+    },
+    {
+      "title": "The Witch-king founds Angmar",
+      "date": "1300 TA",
+      "summary": "In about this year, the lord of the Nazgûl sets up a kingdom in the north, to destroy Arnor.",
+      "tags": ["sauron", "men", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Angmar",
+          "url": "https://tolkiengateway.net/wiki/Angmar"
+        }
+      ]
+    },
+    {
+      "title": "Angmar is destroyed",
+      "date": "1975 TA",
+      "summary": "Elves and Men defeat the Witch-king, but he escapes.",
+      "tags": ["men", "elves", "war", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Angmar",
+          "url": "https://tolkiengateway.net/wiki/Angmar"
+        }
+      ]
+    },
+    {
+      "title": "Dwarves found Erebor",
+      "date": "1999 TA",
+      "summary": "They find the Arkenstone under the Lonely Mountain.",
+      "tags": ["dwarves", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
+    },
+    {
+      "title": "Gondor loses its last king",
+      "date": "2050 TA",
+      "summary": "Eärnur accepts a challenge from the Witch-king and never comes back. Stewards rule from now on.",
+      "tags": ["men", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Third Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Third_Age"
+        }
+      ]
+    },
+    {
+      "title": "Saruman moves to Isengard",
+      "date": "2759 TA",
+      "summary": "The Steward of Gondor gives him the keys of Orthanc.",
+      "tags": ["valar", "men", "silmarillion", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Saruman",
+          "url": "https://tolkiengateway.net/wiki/Saruman"
+        }
+      ]
+    },
+    {
+      "title": "Aragorn and Arwen are betrothed",
+      "date": "2980 TA",
+      "summary": "They meet again in Lórien, and promise to marry.",
+      "tags": ["men", "elves", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Aragorn",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
+        }
+      ]
+    },
+    {
+      "title": "Balin goes back to Moria",
+      "date": "2989 TA",
+      "summary": "His colony lasts about five years before Orcs wipe it out.",
+      "tags": ["dwarves", "fellowship", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Balin",
+          "url": "https://tolkiengateway.net/wiki/Balin"
+        }
+      ]
+    },
+    {
+      "title": "Aragorn catches Gollum",
+      "date": "3017-2-1 TA",
+      "summary": "He finds him in the Dead Marshes, after years of searching.",
+      "tags": ["men", "ring", "fellowship", "appendices"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Aragorn",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
+        }
+      ]
+    },
+    {
+      "title": "The Barrow-downs",
+      "date": "3018-9-28 TA",
+      "summary": "A Barrow-wight traps the hobbits.",
+      "tags": ["hobbits", "ring", "fellowship"],
+      "importance": 0,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
+    },
+    {
+      "title": "Frodo meets Strider in Bree",
+      "date": "3018-9-29 TA",
+      "summary": "Strider is Aragorn, who becomes their guide.",
+      "tags": ["hobbits", "men", "ring", "fellowship"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
+    },
+    {
+      "title": "Frodo looks into Galadriel’s mirror",
+      "date": "3019-2-14 TA",
+      "summary": "He offers her the Ring, and she turns it down.",
+      "tags": ["hobbits", "elves", "ring", "fellowship"],
+      "importance": 0,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
+    },
+    {
+      "title": "Boromir is killed",
+      "date": "3019-2-26 TA",
+      "summary": "He dies defending Merry and Pippin from the Uruk-hai.",
+      "tags": ["men", "ring", "two-towers"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Boromir",
+          "url": "https://tolkiengateway.net/wiki/Boromir"
+        }
+      ]
+    },
+    {
+      "title": "Frodo and Sam catch Gollum",
+      "date": "3019-2-29 TA",
+      "summary": "Frodo spares his life, and Gollum becomes their guide.",
+      "tags": ["hobbits", "ring", "two-towers"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
+    },
+    {
+      "title": "Gandalf returns",
+      "date": "3019-3-1 TA",
+      "summary": "Aragorn, Legolas and Gimli meet him, and they all go to see King Théoden.",
+      "tags": ["valar", "men", "two-towers"],
       "importance": 2,
       "links": [
         {
@@ -921,22 +1436,11 @@
       ]
     },
     {
-      "title": "The Battle of Bywater",
-      "date": "3019-11-3 TA",
-      "tags": ["hobbits", "war"],
+      "title": "Frodo meets Faramir",
+      "date": "3019-3-7 TA",
+      "summary": "Boromir’s brother finds out about the Ring, but lets Frodo go on.",
+      "tags": ["hobbits", "men", "ring", "two-towers"],
       "importance": 1,
-      "links": [
-        {
-          "label": "Tolkien Gateway: Battle of Bywater",
-          "url": "https://tolkiengateway.net/wiki/Battle_of_Bywater"
-        }
-      ]
-    },
-    {
-      "title": "The Ring-bearers sail from the Grey Havens",
-      "date": "3021-9-29 TA",
-      "tags": ["hobbits", "elves", "ring"],
-      "importance": 3,
       "links": [
         {
           "label": "Tolkien Gateway: Timeline of Frodo Baggins",
@@ -945,10 +1449,76 @@
       ]
     },
     {
-      "title": "Aragorn dies",
-      "date": "120 FO",
-      "tags": ["men"],
+      "title": "Aragorn takes the Paths of the Dead",
+      "date": "3019-3-8 TA",
+      "summary": "He calls on the ghosts of oath-breakers to follow him and keep their promise.",
+      "tags": ["men", "war", "return-of-the-king"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Paths of the Dead",
+          "url": "https://tolkiengateway.net/wiki/Paths_of_the_Dead"
+        }
+      ]
+    },
+    {
+      "title": "Sam rescues Frodo",
+      "date": "3019-3-14 TA",
+      "summary": "He finds him in the Tower of Cirith Ungol, and they escape into Mordor.",
+      "tags": ["hobbits", "ring", "return-of-the-king"],
+      "importance": 1,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
+    },
+    {
+      "title": "Frodo and Sam are honoured at Cormallen",
+      "date": "3019-4-8 TA",
+      "summary": "The whole army praises them.",
+      "tags": ["hobbits", "men", "return-of-the-king"],
+      "importance": 0,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
+    },
+    {
+      "title": "Aragorn marries Arwen",
+      "date": "3019-midyear TA",
+      "summary": "She chooses a mortal life with him.",
+      "tags": ["men", "elves", "return-of-the-king", "appendices"],
       "importance": 2,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Aragorn",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Aragorn"
+        }
+      ]
+    },
+    {
+      "title": "Sam marries Rosie Cotton",
+      "date": "3020-5-1 TA",
+      "summary": "They move into Bag End with Frodo.",
+      "tags": ["hobbits", "return-of-the-king"],
+      "importance": 0,
+      "links": [
+        {
+          "label": "Tolkien Gateway: Timeline of Frodo Baggins",
+          "url": "https://tolkiengateway.net/wiki/Timeline_of_Frodo_Baggins"
+        }
+      ]
+    },
+    {
+      "title": "Sam sails into the West",
+      "date": "61-9-22 FO",
+      "summary": "He leaves in the year that Rosie dies. He carried the Ring too, for a short time.",
+      "tags": ["hobbits", "ring", "appendices"],
+      "importance": 1,
       "links": [
         {
           "label": "Tolkien Gateway: Fourth Age",
@@ -957,26 +1527,15 @@
       ]
     },
     {
-      "title": "Dagor Dagorath, the Last Battle",
-      "position": "end",
-      "importance": 3,
-      "tags": ["valar", "war"],
+      "title": "Legolas and Gimli leave Middle-earth",
+      "date": "120 FO",
+      "summary": "They sail over the sea together, after Aragorn’s death.",
+      "tags": ["elves", "dwarves", "appendices"],
+      "importance": 1,
       "links": [
         {
-          "label": "Tolkien Gateway: Dagor Dagorath",
-          "url": "https://tolkiengateway.net/wiki/Dagor_Dagorath"
-        }
-      ]
-    },
-    {
-      "title": "The Second Music",
-      "position": "end",
-      "importance": 2,
-      "tags": ["valar"],
-      "links": [
-        {
-          "label": "Tolkien Gateway: Second Music of the Ainur",
-          "url": "https://tolkiengateway.net/wiki/Second_Music_of_the_Ainur"
+          "label": "Tolkien Gateway: Fourth Age",
+          "url": "https://tolkiengateway.net/wiki/Timeline/Fourth_Age"
         }
       ]
     }
@@ -1019,6 +1578,10 @@
     {
       "id": "stories",
       "label": "Stories"
+    },
+    {
+      "id": "books",
+      "label": "Books"
     }
   ],
   "tags": [
@@ -1077,6 +1640,51 @@
       "icon": "⚔️",
       "label": "Wars and battles",
       "group": "stories"
+    },
+    {
+      "id": "silmarillion",
+      "label": "The Silmarillion",
+      "group": "books"
+    },
+    {
+      "id": "unfinished-tales",
+      "label": "Unfinished Tales",
+      "group": "books"
+    },
+    {
+      "id": "children-of-hurin",
+      "label": "The Children of Húrin",
+      "group": "books"
+    },
+    {
+      "id": "hobbit",
+      "label": "The Hobbit",
+      "group": "books"
+    },
+    {
+      "id": "fellowship",
+      "label": "The Fellowship of the Ring",
+      "group": "books"
+    },
+    {
+      "id": "two-towers",
+      "label": "The Two Towers",
+      "group": "books"
+    },
+    {
+      "id": "return-of-the-king",
+      "label": "The Return of the King",
+      "group": "books"
+    },
+    {
+      "id": "appendices",
+      "label": "The Lord of the Rings: Appendices",
+      "group": "books"
+    },
+    {
+      "id": "history",
+      "label": "The History of Middle-earth",
+      "group": "books"
     }
   ]
 }
