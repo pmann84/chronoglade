@@ -2,7 +2,7 @@ import { Slot, type DetailsProps, type Render } from './components.js';
 import type { TimelineEvent } from './data.js';
 import { add, addButton, icon, setText } from './dom.js';
 import { addMark, type Mark } from './theme.js';
-import { addFormatted, addLink, safeUrl } from './text.js';
+import { addFormatted, addInline, addLink, safeUrl } from './text.js';
 
 export interface DetailsPlace {
   /** The event's number in the order, from 1. */
@@ -129,7 +129,7 @@ export function addContent(
     // A gap where the image should be says nothing. Its description stays.
     image.addEventListener('error', () => figure.classList.add('cg-broken'), { once: true });
     image.src = url;
-    if (caption) add(figure, 'figcaption', '', caption);
+    if (typeof caption === 'string') addInline(add(figure, 'figcaption'), caption);
   }
   if (definition.summary) add(parent, 'p', 'cg-details-summary', definition.summary);
   if (definition.description) addFormatted(parent, definition.description);

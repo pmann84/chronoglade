@@ -121,6 +121,14 @@
       "tags": ["flight", "saturn"],
       "summary": "Neil Armstrong, Buzz Aldrin and Michael Collins leave for the Moon.",
       "description": "- **Neil Armstrong:** commander\n- **Michael Collins:** pilot of the command module, Columbia\n- **Buzz Aldrin:** pilot of the lunar module, Eagle",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Apollo_11_Launch2.jpg/960px-Apollo_11_Launch2.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Apollo_11_Launch2.jpg/250px-Apollo_11_Launch2.jpg",
+          "alt": "A Saturn V rocket lifting off in a burst of flame, seen from above",
+          "caption": "NASA, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apollo_11_Launch2.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -504,6 +512,14 @@
       "tags": ["moonwalk", "broadcast", "eagle"],
       "summary": "“That’s one small step for a man, one giant leap for mankind.”",
       "description": "An estimated 650 million people watch on television.",
+      "images": [
+        {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Apollo_11_first_step.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Apollo_11_first_step.jpg/250px-Apollo_11_first_step.jpg",
+          "alt": "A grainy picture of Armstrong’s boot as he comes down Eagle’s ladder",
+          "caption": "NASA, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apollo_11_first_step.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -538,6 +554,14 @@
       "date": "1969-07-21T03:15:16",
       "importance": 3,
       "tags": ["moonwalk", "eagle"],
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Aldrin_Apollo_11.jpg/960px-Aldrin_Apollo_11.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Aldrin_Apollo_11.jpg/250px-Aldrin_Apollo_11.jpg",
+          "alt": "Buzz Aldrin standing on the Moon, with Armstrong reflected in his visor",
+          "caption": "NASA, Neil Armstrong, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -550,6 +574,14 @@
       "date": "1969-07-21T03:24:19",
       "importance": 1,
       "tags": ["moonwalk", "eagle"],
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/A11.plaque.jpg/960px-A11.plaque.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/A11.plaque.jpg/250px-A11.plaque.jpg",
+          "alt": "The metal plaque, with maps of both halves of the Earth, on Eagle’s ladder",
+          "caption": "NASA, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A11.plaque.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -575,6 +607,14 @@
       "date": "1969-07-21T03:41:43",
       "importance": 2,
       "tags": ["moonwalk", "eagle"],
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Buzz_salutes_the_U.S._Flag.jpg/960px-Buzz_salutes_the_U.S._Flag.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Buzz_salutes_the_U.S._Flag.jpg/250px-Buzz_salutes_the_U.S._Flag.jpg",
+          "alt": "Buzz Aldrin saluting the US flag on the Moon",
+          "caption": "NASA, Neil Armstrong, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Buzz_salutes_the_U.S._Flag.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -602,6 +642,14 @@
       "importance": 1,
       "tags": ["science", "eagle"],
       "summary": "It sends its first data to Earth 13 minutes later.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Apollo_11_Lunar_Lander_-_5927_NASA.jpg/960px-Apollo_11_Lunar_Lander_-_5927_NASA.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Apollo_11_Lunar_Lander_-_5927_NASA.jpg/250px-Apollo_11_Lunar_Lander_-_5927_NASA.jpg",
+          "alt": "Buzz Aldrin beside Eagle on the Moon, taking out an experiment",
+          "caption": "NASA, Neil Armstrong, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apollo_11_Lunar_Lander_-_5927_NASA.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -652,6 +700,14 @@
       "date": "1969-07-21T21:35",
       "importance": 2,
       "tags": ["flight", "eagle", "columbia"],
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Apollo_11_lunar_module.jpg/960px-Apollo_11_lunar_module.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Apollo_11_lunar_module.jpg/250px-Apollo_11_lunar_module.jpg",
+          "alt": "Eagle over the Moon on its way back to Columbia, with the Earth behind it",
+          "caption": "NASA, Michael Collins, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apollo_11_lunar_module.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",
@@ -764,6 +820,14 @@
       "tags": ["recovery", "columbia"],
       "summary": "The mission has lasted eight days, three hours and 18 minutes.",
       "description": "Columbia lands upside down, and rights itself about eight minutes later.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Splashdown_3.jpg/960px-Splashdown_3.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Splashdown_3.jpg/250px-Splashdown_3.jpg",
+          "alt": "Columbia floating in the sea with rafts beside it",
+          "caption": "NASA, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Splashdown_3.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "NASA: Apollo 11 timeline",

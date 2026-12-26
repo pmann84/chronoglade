@@ -49,6 +49,14 @@
       "tags": ["rulers"],
       "summary": "One king rules both the Nile valley and the Delta.",
       "description": "The Narmer Palette shows the king with the crown of Upper Egypt on one side and the crown of Lower Egypt on the other. It was found at Hierakonpolis in the 1897–98 season.\n\nThe date could be out by about 150 years either way.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Narmer_Palette_smiting_side.jpg/960px-Narmer_Palette_smiting_side.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Narmer_Palette_smiting_side.jpg/250px-Narmer_Palette_smiting_side.jpg",
+          "alt": "A carved stone palette that shows Narmer about to strike an enemy",
+          "caption": "Public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Narmer_Palette_smiting_side.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "British Museum: timeline of ancient Egypt",
@@ -106,6 +114,14 @@
       "importance": 4,
       "tags": ["building"],
       "summary": "Imhotep designs a pyramid at Saqqara for King Djoser.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Saqqara_pyramid_ver_2.jpg/960px-Saqqara_pyramid_ver_2.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Saqqara_pyramid_ver_2.jpg/250px-Saqqara_pyramid_ver_2.jpg",
+          "alt": "The Step Pyramid at Saqqara, with a camel in front of it",
+          "caption": "Charles J. Sharp, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Saqqara_pyramid_ver_2.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "World History Encyclopedia: Great Pyramid timeline",
@@ -170,6 +186,14 @@
       "tags": ["building"],
       "summary": "Built for Khufu over about twenty years.",
       "description": "The work was done by paid Egyptian workers, not slaves. Many of them were farmers, who were free while the Nile flooded their fields.\n\nHow the blocks were raised is still argued over. Ideas include:\n\n- ramps outside the pyramid\n- ramps inside it\n- water from below the plateau",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/960px-Kheops-Pyramid.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Kheops-Pyramid.jpg/250px-Kheops-Pyramid.jpg",
+          "alt": "The Great Pyramid, with people at its foot",
+          "caption": "Nina, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kheops-Pyramid.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "World History Encyclopedia: Great Pyramid of Giza",
@@ -193,6 +217,14 @@
       "importance": 3,
       "tags": ["building", "rulers"],
       "summary": "The second pyramid complex at Giza is finished, and the Sphinx is added.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Great_Sphinx_of_Giza_-_20080716a.jpg/960px-Great_Sphinx_of_Giza_-_20080716a.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Great_Sphinx_of_Giza_-_20080716a.jpg/250px-Great_Sphinx_of_Giza_-_20080716a.jpg",
+          "alt": "The Great Sphinx, with a pyramid behind it",
+          "caption": "Barcex, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Great_Sphinx_of_Giza_-_20080716a.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "World History Encyclopedia: Great Pyramid of Giza",
@@ -505,6 +537,14 @@
       "importance": 4,
       "tags": ["rulers", "belief"],
       "summary": "He turns Egypt towards the worship of the sun disc. His monuments are later destroyed.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Akhenaten%2C_Nefertiti_and_their_children.jpg/960px-Akhenaten%2C_Nefertiti_and_their_children.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Akhenaten%2C_Nefertiti_and_their_children.jpg/250px-Akhenaten%2C_Nefertiti_and_their_children.jpg",
+          "alt": "A carved scene of Akhenaten and Nefertiti sitting with three of their daughters",
+          "caption": "Gerbil, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Akhenaten,_Nefertiti_and_their_children.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "British Museum: timeline of ancient Egypt",
@@ -547,6 +587,14 @@
       "tags": ["rulers"],
       "summary": "He becomes king as a child, and the capital returns to Thebes.",
       "description": "Howard Carter's team found the first step down to his tomb on **4 November 1922**. The burial chamber was formally opened on 16 February 1923.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/CairoEgMuseumTaaMaskMostlyPhotographed.jpg/960px-CairoEgMuseumTaaMaskMostlyPhotographed.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/CairoEgMuseumTaaMaskMostlyPhotographed.jpg/250px-CairoEgMuseumTaaMaskMostlyPhotographed.jpg",
+          "alt": "Tutankhamun’s gold mask, with blue stripes",
+          "caption": "Roland Unger, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:CairoEgMuseumTaaMaskMostlyPhotographed.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "British Museum: timeline of ancient Egypt",
@@ -608,6 +656,14 @@
       "tags": ["building"],
       "summary": "Ramesses II has temples built at Abu Simbel.",
       "description": "The building work is probably from about 1264 to 1244 BC, or from about 1244 to 1224 BC.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Abu_Simbel_Temple_May_30_2007.jpg/960px-Abu_Simbel_Temple_May_30_2007.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Abu_Simbel_Temple_May_30_2007.jpg/250px-Abu_Simbel_Temple_May_30_2007.jpg",
+          "alt": "Four huge seated statues of Ramesses II, one of them broken, at the front of the temple",
+          "caption": "Than217, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Abu_Simbel_Temple_May_30_2007.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "World History Encyclopedia: Abu Simbel timeline",
@@ -815,6 +871,14 @@
       "tags": ["writing"],
       "summary": "A decree for Ptolemy V, in hieroglyphs, Demotic and Greek.",
       "description": "A French officer found the stone near Rosetta in July 1799. Because it says the same thing in three scripts, it helped Jean-François Champollion to work out how hieroglyphs are read. He announced it on 27 September 1822.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Rosetta_Stone.JPG/960px-Rosetta_Stone.JPG",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Rosetta_Stone.JPG/250px-Rosetta_Stone.JPG",
+          "alt": "The Rosetta Stone, a dark slab covered in carved writing",
+          "caption": "Hans Hillewaert, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG)"
+        }
+      ],
       "links": [
         {
           "label": "British Museum: timeline of ancient Egypt",
@@ -912,6 +976,14 @@
       "importance": 2,
       "tags": ["belief"],
       "summary": "Lifelike faces, painted in a Roman style.",
+      "images": [
+        {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Fayum-34.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Fayum-34.jpg/250px-Fayum-34.jpg",
+          "alt": "A painted portrait of a dark-haired woman with a gold covering at her neck",
+          "caption": "Public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fayum-34.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "British Museum: timeline of ancient Egypt",

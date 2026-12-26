@@ -14,7 +14,9 @@ const data = {
     event('both', '1900', [
       { src: 'https://a.test/big.jpg', thumbnail: 'https://a.test/small.jpg', alt: 'A ship' },
     ]),
-    event('one', '1920', [{ src: 'https://a.test/one.jpg', alt: 'A boat', caption: 'By Ann' }]),
+    event('one', '1920', [
+      { src: 'https://a.test/one.jpg', alt: 'A boat', caption: 'By [Ann](https://ann.test)' },
+    ]),
     event('unsafe', '1940', [{ src: 'javascript:alert(1)', alt: 'No' }]),
     event('none', '1960'),
   ],
@@ -49,7 +51,8 @@ it('shows the whole image and its caption in the details, which can be made bigg
     details.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`);
   timeline.open('one');
   expect(details.querySelector('img')!.alt).toBe('A boat');
-  expect(details.querySelector('figcaption')!.textContent).toBe('By Ann');
+  expect(details.querySelector('figcaption')!.textContent).toMatch(/^By Ann/);
+  expect(details.querySelector<HTMLAnchorElement>('figcaption a')!.href).toBe('https://ann.test/');
 
   button('Make details bigger')!.click();
   expect(button('Make details smaller')).not.toBeNull();

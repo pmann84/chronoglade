@@ -295,6 +295,14 @@
       "importance": 4,
       "tags": ["sea", "west"],
       "summary": "338,226 Allied soldiers are brought to Britain by sea.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Dunkirk_26-29_May_1940_NYP68075.jpg/960px-Dunkirk_26-29_May_1940_NYP68075.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Dunkirk_26-29_May_1940_NYP68075.jpg/250px-Dunkirk_26-29_May_1940_NYP68075.jpg",
+          "alt": "Long lines of soldiers waiting on the beach at Dunkirk",
+          "caption": "Public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dunkirk_26-29_May_1940_NYP68075.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "Wikipedia: Dunkirk evacuation",
@@ -548,6 +556,14 @@
       "tags": ["air", "sea", "asia"],
       "summary": "The United States enters the war.",
       "description": "The United States declares war on Japan the next day. Germany declares war on the United States on 11 December.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/USS_Arizona_burning_Pearl_Harbor.jpg/960px-USS_Arizona_burning_Pearl_Harbor.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/USS_Arizona_burning_Pearl_Harbor.jpg/250px-USS_Arizona_burning_Pearl_Harbor.jpg",
+          "alt": "The battleship USS Arizona burning and sinking in black smoke",
+          "caption": "US National Archives, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:USS_Arizona_burning_Pearl_Harbor.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "USHMM: World War II key dates",
@@ -663,6 +679,14 @@
       "tags": ["sea", "air", "asia"],
       "summary": "Japan loses four aircraft carriers, and its advance across the Pacific is stopped.",
       "description": "The United States loses one carrier, the Yorktown.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/SBD-3_Dauntless_bombers_of_VS-8_over_the_burning_Japanese_cruiser_Mikuma_on_6_June_1942.jpg/960px-SBD-3_Dauntless_bombers_of_VS-8_over_the_burning_Japanese_cruiser_Mikuma_on_6_June_1942.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/SBD-3_Dauntless_bombers_of_VS-8_over_the_burning_Japanese_cruiser_Mikuma_on_6_June_1942.jpg/250px-SBD-3_Dauntless_bombers_of_VS-8_over_the_burning_Japanese_cruiser_Mikuma_on_6_June_1942.jpg",
+          "alt": "US dive bombers over the sea, with a burning ship far below",
+          "caption": "US Navy, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SBD-3_Dauntless_bombers_of_VS-8_over_the_burning_Japanese_cruiser_Mikuma_on_6_June_1942.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "Wikipedia: Battle of Midway",
@@ -956,6 +980,14 @@
       "importance": 6,
       "tags": ["land", "sea", "air", "west"],
       "summary": "Allied troops land in Normandy and open a new front in France.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Into_the_Jaws_of_Death_23-0455M_edit.jpg/960px-Into_the_Jaws_of_Death_23-0455M_edit.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Into_the_Jaws_of_Death_23-0455M_edit.jpg/250px-Into_the_Jaws_of_Death_23-0455M_edit.jpg",
+          "alt": "Soldiers wading from a landing craft towards Omaha Beach",
+          "caption": "Robert F. Sargent, US Coast Guard, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Into_the_Jaws_of_Death_23-0455M_edit.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "USHMM: World War II key dates",
@@ -1094,6 +1126,14 @@
       "importance": 2,
       "tags": ["politics"],
       "summary": "Churchill, Roosevelt and Stalin discuss how the world will be run after the war.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Yalta_Conference_%28Churchill%2C_Roosevelt%2C_Stalin%29_%28B%26W%29.jpg/960px-Yalta_Conference_%28Churchill%2C_Roosevelt%2C_Stalin%29_%28B%26W%29.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Yalta_Conference_%28Churchill%2C_Roosevelt%2C_Stalin%29_%28B%26W%29.jpg/250px-Yalta_Conference_%28Churchill%2C_Roosevelt%2C_Stalin%29_%28B%26W%29.jpg",
+          "alt": "Churchill, Roosevelt and Stalin sitting side by side at Yalta",
+          "caption": "US government, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Yalta_Conference_%28Churchill,_Roosevelt,_Stalin%29_%28B%26W%29.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "World History Encyclopedia: Second World War",
@@ -1124,6 +1164,14 @@
       "importance": 3,
       "tags": ["land", "asia"],
       "summary": "US Marines raise the flag on Mount Suribachi on 23 February, but the fighting goes on for another month.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Raising_the_Flag_on_Iwo_Jima%2C_larger_-_edit1.jpg/960px-Raising_the_Flag_on_Iwo_Jima%2C_larger_-_edit1.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Raising_the_Flag_on_Iwo_Jima%2C_larger_-_edit1.jpg/250px-Raising_the_Flag_on_Iwo_Jima%2C_larger_-_edit1.jpg",
+          "alt": "Six US marines raising a flag on a hill of rubble",
+          "caption": "Joe Rosenthal, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Raising_the_Flag_on_Iwo_Jima,_larger_-_edit1.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "Wikipedia: Battle of Iwo Jima",
@@ -1269,6 +1317,14 @@
       "importance": 5,
       "tags": ["air", "civilians", "asia"],
       "summary": "An American bomber, the Enola Gay, drops the first atomic bomb used in war.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Atomic_cloud_over_Hiroshima_-_NARA_542192_-_Edit.jpg/960px-Atomic_cloud_over_Hiroshima_-_NARA_542192_-_Edit.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Atomic_cloud_over_Hiroshima_-_NARA_542192_-_Edit.jpg/250px-Atomic_cloud_over_Hiroshima_-_NARA_542192_-_Edit.jpg",
+          "alt": "The mushroom cloud over Hiroshima, seen from the air",
+          "caption": "George R. Caron, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Atomic_cloud_over_Hiroshima_-_NARA_542192_-_Edit.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "USHMM: World War II key dates",
@@ -1301,6 +1357,14 @@
       "importance": 4,
       "tags": ["air", "civilians", "asia"],
       "summary": "A second bomber, the Bockscar, drops another three days later.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Nagasakibomb.jpg/960px-Nagasakibomb.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Nagasakibomb.jpg/250px-Nagasakibomb.jpg",
+          "alt": "The mushroom cloud over Nagasaki",
+          "caption": "Charles Levy, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nagasakibomb.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "USHMM: World War II key dates",
@@ -1333,6 +1397,14 @@
       "importance": 6,
       "tags": ["politics", "asia"],
       "summary": "The Second World War ends with a ceremony on the USS Missouri.",
+      "images": [
+        {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Mamoru_Shigemitsu_signs_the_Instrument_of_Surrender%2C_officially_ending_the_Second_World_War_-_Alt.jpg/960px-Mamoru_Shigemitsu_signs_the_Instrument_of_Surrender%2C_officially_ending_the_Second_World_War_-_Alt.jpg",
+          "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Mamoru_Shigemitsu_signs_the_Instrument_of_Surrender%2C_officially_ending_the_Second_World_War_-_Alt.jpg/250px-Mamoru_Shigemitsu_signs_the_Instrument_of_Surrender%2C_officially_ending_the_Second_World_War_-_Alt.jpg",
+          "alt": "Japan’s foreign minister signing the surrender on USS Missouri",
+          "caption": "Stephen E. Korpanty, US Army, public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mamoru_Shigemitsu_signs_the_Instrument_of_Surrender,_officially_ending_the_Second_World_War_-_Alt.jpg)"
+        }
+      ],
       "links": [
         {
           "label": "Wikipedia: Surrender of Japan",

@@ -32,7 +32,7 @@ export interface ImageDefinition {
   alt: string;
   /** A smaller copy for the card. Without it, the card uses `src`. */
   thumbnail?: string;
-  /** Shown under the image in the details, such as who made it. */
+  /** Shown under the image in the details, such as who made it. It can have links, like `description`. */
   caption?: string;
 }
 
