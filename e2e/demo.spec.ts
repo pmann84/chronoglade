@@ -94,10 +94,11 @@ test('works in a plain page without React', async ({ page }) => {
 test('keeps the selected event on screen while zooming in to its day', async ({ page }) => {
   // Each zoom then happens at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const card = page.locator('.cg-event', { hasText: 'The Ring is destroyed' });
+  // This one keeps its own card on any size of screen, whichever fonts are installed.
+  const card = page.locator('.cg-event', { hasText: 'Sauron forges the One Ring' });
   await card.locator('.cg-card').click();
   await expect(card).toBeFocused();
-  const day = /25 March 3019 TA/;
+  const day = /\d+ \S+ 1600 SA/;
   for (let i = 0; i < 60 && !day.test((await range(page).textContent())!); i++) {
     await page.keyboard.press('+');
   }
