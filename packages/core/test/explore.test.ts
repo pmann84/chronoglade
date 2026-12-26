@@ -110,6 +110,19 @@ describe('formatted text', () => {
     expect(html('[x](https://example.com)')).toContain('href="https://example.com/"');
   });
 
+  it('opens web pages in a new tab, and says so', () => {
+    const link = (url: string) => {
+      const node = document.createElement('div');
+      addFormatted(node, `[x](${url})`);
+      return node.querySelector('a')!;
+    };
+    expect(link('https://example.com').target).toBe('_blank');
+    expect(link('https://example.com').rel).toBe('noopener');
+    expect(link('https://example.com').textContent).toBe('x (opens in a new tab)');
+    expect(link('mailto:a@example.com').target).toBe('');
+    expect(link('mailto:a@example.com').textContent).toBe('x');
+  });
+
   it('never runs anything from the data', () => {
     expect(html('<img src=x onerror=alert(1)>')).toBe('<p>&lt;img src=x onerror=alert(1)&gt;</p>');
     expect(html('[x](javascript:alert`1`)')).toBe('<p>x</p>');

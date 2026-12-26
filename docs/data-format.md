@@ -88,6 +88,8 @@ These are suggestions. If the app's [theme](themes.md) sets the same thing, the 
 
 A `description` can have paragraphs with a blank line between them, lists where every line starts with `- `, `**bold**`, `*italic*` and `[links](https://example.com)`. Anything else is shown as it is written, including HTML.
 
+Links to web pages open in a new tab, with a small arrow to show it. Email addresses open the mail app.
+
 ## Custom calendars
 
 A calendar is a list of epochs, each with its own count of years:

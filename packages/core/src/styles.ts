@@ -294,7 +294,8 @@ const CSS = `
 .cg-details .cg-details-date { margin-top: 4px; color: var(--cg-muted); }
 .cg-details img { display: block; max-width: 100%; margin-top: 12px; border-radius: 6px; }
 .cg-details ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.5; }
-.cg-details a { color: var(--cg-accent); }
+.cg-details a { position: relative; color: var(--cg-accent); }
+.cg-details a .cg-icon { display: inline-block; width: 14px; height: 14px; margin: 0 0 0 4px; vertical-align: -1px; }
 .cg-details .cg-details-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding: 0; list-style: none; }
 .cg-details-tags li { padding: 2px 9px; border: 1px solid var(--cg-line); border-radius: 99px; font-size: 12px; }
 .cg-options-split { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 14px; font-weight: 600; }

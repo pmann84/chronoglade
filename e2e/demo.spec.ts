@@ -373,7 +373,11 @@ test('shows ancient Egypt, with where each date comes from', async ({ page }) =>
     await page.keyboard.press('End');
     await page.keyboard.press('Enter');
   }
-  await expect(details(page).getByRole('link').first()).toHaveAttribute('href', /^https:/);
+  const link = details(page)
+    .getByRole('link', { name: /\(opens in a new tab\)$/ })
+    .first();
+  await expect(link).toHaveAttribute('href', /^https:/);
+  await expect(link).toHaveAttribute('target', '_blank');
 });
 
 test('shows the app’s own cards', async ({ page }) => {

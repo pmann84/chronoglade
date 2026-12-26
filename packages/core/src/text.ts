@@ -1,4 +1,4 @@
-import { add } from './dom.js';
+import { add, icon } from './dom.js';
 
 const LINK_SCHEMES = ['http:', 'https:', 'mailto:'];
 const IMAGE_SCHEMES = ['http:', 'https:', 'data:', 'blob:'];
@@ -14,6 +14,7 @@ export function safeUrl(url: unknown, doc: Document, kind: 'link' | 'image'): st
   }
 }
 
+/** Web pages open in a new tab, so that people keep their place on the timeline. */
 export function addLink(parent: Element, label: string, url: string): void {
   const href = safeUrl(url, parent.ownerDocument, 'link');
   if (href === null) {
@@ -22,7 +23,12 @@ export function addLink(parent: Element, label: string, url: string): void {
   }
   const link = add(parent, 'a', '', label);
   link.href = href;
+  // An email address opens the mail app, and a new tab would stay empty.
+  if (link.protocol === 'mailto:') return;
+  link.target = '_blank';
   link.rel = 'noopener';
+  link.append(icon(link.ownerDocument, 'M8 5H4v11h11v-4M11 4h5v5M16 4l-7 7'));
+  add(link, 'span', 'cg-hidden', ' (opens in a new tab)');
 }
 
 /**
