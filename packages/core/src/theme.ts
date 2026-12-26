@@ -65,7 +65,7 @@ export interface CardSize {
 
 const COLORS = ['background', 'surface', 'text', 'muted', 'line', 'accent', 'match'] as const;
 const PROPERTIES = [...COLORS, 'font', 'title-font', 'corners'].map((name) => `--cg-${name}`);
-const DEFAULT_CARD: CardSize = { width: 176, height: 58, gap: 10 };
+const DEFAULT_CARD: CardSize = { width: 200, height: 66, gap: 10 };
 /** Smaller cards can't hold a title and a date, and bigger ones don't fit on a phone. */
 const LIMITS = { width: [80, 400], height: [44, 200], gap: [2, 60], corners: [0, 40] } as const;
 

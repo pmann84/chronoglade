@@ -49,6 +49,7 @@ createTimeline(element, {
 
 - Your component gets an empty box with no border or background. Fill its whole height, and show in some way when it is selected or matches a search. The outline for keyboard focus is still drawn for you.
 - Cards can be lower than usual when there is little room, such as on a phone on its side. To show less there, use a container query on `cg-card`, such as `@container cg-card (max-height: 52px)`.
+- On a thin timeline that runs down the page, such as on a phone, there is one column of cards. They fill its width, up to 420 pixels.
 - To change how big cards are, use `cards` in the [theme](themes.md).
 - Theme colours are available as CSS variables, such as `var(--cg-surface)`, `var(--cg-accent)` and `var(--cg-match)`.
 - A card is inside a button, so don't put links or buttons in it. Put those in `details`.

@@ -77,6 +77,8 @@ test('finishes a move when something interrupts it', async ({ page }) => {
 });
 
 test('moves through events with the keyboard and opens one', async ({ page }) => {
+  // Down a phone there is one column of cards, and this event is in a merged one.
+  await choose(page, 'Direction', 'horizontal');
   await stage(page).focus();
   await page.keyboard.press('Home');
   await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/^The Music.*1 of \d+$/);
@@ -210,7 +212,8 @@ test('works in a plain page without React', async ({ page }) => {
 test('keeps the selected event on screen while zooming in to its day', async ({ page }) => {
   // Each zoom then happens at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // This one keeps its own card on any size of screen, whichever fonts are installed.
+  // Down a phone there is one column of cards, and this event is in a merged one.
+  await choose(page, 'Direction', 'horizontal');
   const card = page.locator('.cg-event', { hasText: 'Sauron forges the One Ring' });
   await card.locator('.cg-card').click();
   await page.getByRole('button', { name: 'Close details' }).click();
@@ -226,7 +229,7 @@ test('keeps the selected event on screen while zooming in to its day', async ({ 
 
 test('leaves a card where it is when it is selected', async ({ page, isMobile }) => {
   // A details panel covers part of the timeline, and may move a card clear of it.
-  const names = isMobile ? ['The Two Trees'] : ['The Music', 'The Elves awake', 'Sauron forges'];
+  const names = isMobile ? ['The Second Music'] : ['The Music', 'The Elves awake', 'Sauron forges'];
   for (const name of names) {
     const card = page.locator('.cg-event:not(.cg-merged)', { hasText: name }).first();
     const before = await card.locator('.cg-card').boundingBox();
@@ -235,6 +238,35 @@ test('leaves a card where it is when it is selected', async ({ page, isMobile })
     expect(await card.locator('.cg-card').boundingBox()).toEqual(before);
     await page.getByRole('button', { name: 'Close details' }).click();
   }
+});
+
+test('gives cards nearly the whole width down a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'wider screens have room on both sides of the line');
+  const cards = page.locator('.cg-card');
+  const boxes = await cards.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { left, width } = node.getBoundingClientRect();
+      return { left, width };
+    }),
+  );
+  expect(new Set(boxes.map(({ left }) => left)).size).toBe(1);
+  const screen = (await stage(page).boundingBox())!;
+  expect(boxes[0]!.width).toBeGreaterThan(screen.width * 0.6);
+  expect(boxes[0]!.left + boxes[0]!.width).toBeLessThan(screen.x + screen.width);
+
+  // Merged cards say what is in them, and even events without dates come apart in the end.
+  const merged = page.locator('.cg-merged .cg-card');
+  await expect(merged.first().locator('.cg-more')).toHaveText(
+    'The Music of the Ainur · The Valar enter the world',
+  );
+  for (let depth = 0; (await merged.count()) > 0; depth++) {
+    expect(depth).toBeLessThan(5);
+    await merged.first().click();
+  }
+  await cards.first().click();
+  await page.waitForTimeout(400);
+  const card = (await page.locator('.cg-selected .cg-card').boundingBox())!;
+  expect(card.y + card.height).toBeLessThanOrEqual((await details(page).boundingBox())!.y);
 });
 
 test('opens merged cards inside each other and comes back', async ({ page }) => {
@@ -315,6 +347,8 @@ test('folds the choices away on a phone without moving the timeline', async ({
 });
 
 test('steps through events in the details panel, and keeps the card in sight', async ({ page }) => {
+  // Down a phone there is one column of cards, and this event is in a merged one.
+  await choose(page, 'Direction', 'horizontal');
   await page.locator('.cg-event', { hasText: 'Sauron forges' }).locator('.cg-card').click();
   const heading = details(page).getByRole('heading');
   await expect(heading).toHaveText('Sauron forges the One Ring');
@@ -470,6 +504,8 @@ test('shows ancient Egypt, with where each date comes from', async ({ page }) =>
 
 test('shows the app’s own cards', async ({ page }) => {
   await choose(page, 'Timeline', 'apollo-11');
+  // Down a phone there is one column of cards, and this event is in a merged one.
+  await choose(page, 'Direction', 'horizontal');
   const card = page.locator('.cg-event', { hasText: 'Eagle lands' });
   await expect(card.locator('.mission time')).toHaveText(/^T\+102:45/);
   await expect(card).toHaveAccessibleName(/^Eagle lands on the Moon, 20 July 1969, 20:17/);

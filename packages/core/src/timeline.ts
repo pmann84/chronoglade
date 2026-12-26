@@ -135,6 +135,8 @@ interface CardElement {
   mark: HTMLSpanElement;
   title: HTMLSpanElement;
   date: HTMLSpanElement;
+  /** The summary, or what is inside a merged card. */
+  more: HTMLElement;
   /** What a custom component draws, instead of the title and date. */
   custom: Slot<CardProps> | Slot<MergedCardProps> | null;
   events: TimelineEvent[];
@@ -149,7 +151,11 @@ interface CardElement {
 
 /** Room around the line for the date labels. */
 const BAND = { horizontal: 30, vertical: 70 };
+/** Room for the date labels before the line, when all the cards are after it. */
+const DATES_BEFORE = 62;
 const LINE = 2;
+/** How many of its events a merged card names. */
+const NAMED = 3;
 /** The card starts this far before its event, so the stem doesn't sit on its corner. */
 const CARD_OFFSET = 14;
 const MAX_LAYERS = 6;
@@ -167,6 +173,8 @@ const TRACK_LABEL = 24;
 const TRACK_CARD_WIDTH = 116;
 /** Cards are never lower than this, or thinner when time runs down the page. */
 const LEAST_DEPTH = 40;
+/** With cards on one side of a thin vertical timeline, they fill the room up to this width. */
+const MOST_FILL = 420;
 /** Below this width, panels open from the bottom instead of the side. */
 const NARROW = 600;
 /** With less height than this, such as on a phone on its side, the buttons go beside the timeline. */
@@ -181,6 +189,9 @@ export class Timeline {
   private look: Look;
   /** The whole timeline, then each merged card that has been opened inside it. */
   private levels: OpenLevel[];
+
+  /** How far the date labels are before the line, or 0 if they are after it. */
+  private datesBefore = 0;
 
   private readonly root: HTMLElement;
   /** Goes between the timeline and the list. It comes before everything else. */
@@ -489,7 +500,10 @@ export class Timeline {
     if (group === this.splitBy) return;
     this.splitBy = group;
     this.across = 0;
-    for (const open of this.levels) open.tracks = this.tracksOf(open.level);
+    for (const open of this.levels) {
+      open.tracks = this.tracksOf(open.level);
+      this.refit(open, this.viewportFor(open.level));
+    }
     this.clearCards();
     this.syncOptions();
     this.render();
@@ -670,7 +684,23 @@ export class Timeline {
 
   private viewportFor(level: Level): Viewport {
     // A hidden timeline has no size. It is worked out again once it has one.
-    return new Viewport(level, { length: this.length || 600, cardLength: this.cardLength });
+    const { cardLength } = this;
+    return new Viewport(level, { length: this.length || 600, cardLength, single: this.single });
+  }
+
+  /** True when a vertical timeline is too thin for cards on both sides of the line. */
+  private get oneColumn() {
+    if (this.horizontal || this.splitBy !== null) return false;
+    const side = (this.size.width - ERA_ROW - BAND.vertical) / 2;
+    return this.size.width > 0 && side < this.look.card.width + this.look.card.gap;
+  }
+
+  /** True when there may be room for only one card at each point of the line. */
+  private get single() {
+    const { height } = this.size;
+    const side = (height - BAND.horizontal) / 2 - ERA_ROW;
+    const low = this.horizontal && height > 0 && side < LEAST_DEPTH + this.look.card.gap * 2;
+    return low || this.oneColumn || this.splitBy !== null;
   }
 
   private openLevel(level: Level, all: readonly TimelineEvent[]): OpenLevel {
@@ -728,9 +758,11 @@ export class Timeline {
   }
 
   private refit(open: OpenLevel, viewport: Viewport) {
-    const { length, cardLength } = open.viewport.frame;
+    const before = open.viewport.frame;
+    const { frame } = viewport;
     if (viewport.level === open.level) {
-      if (length === viewport.frame.length && cardLength === viewport.frame.cardLength) return;
+      const same = (part: keyof typeof frame) => before[part] === frame[part];
+      if (same('length') && same('cardLength') && same('single')) return;
       open.camera = open.fitted ? viewport.fit : viewport.carryOver(open.viewport, open.camera);
     }
     open.viewport = viewport;
@@ -1418,8 +1450,8 @@ export class Timeline {
     const layersIn = (room: number) =>
       Math.min(Math.max(Math.floor(room / (depth + this.look.card.gap)), 1), MAX_LAYERS);
     // A narrow vertical timeline has thinner cards rather than none.
-    const depthIn = (room: number, layers: number) =>
-      Math.max(Math.min(depth, room / layers - this.look.card.gap), LEAST_DEPTH);
+    const depthIn = (room: number, layers: number, widest = depth) =>
+      Math.max(Math.min(widest, room / layers - this.look.card.gap), LEAST_DEPTH);
 
     if (this.splitBy === null) {
       this.acrossLimit = 0;
@@ -1430,6 +1462,9 @@ export class Timeline {
       let room = lineAt - gutter - barRoom - this.look.card.gap;
       let layers = layersIn(room);
       let sides: 1 | 2 = 2;
+      let widest = depth;
+      let gap = band - LINE / 2;
+      this.datesBefore = 0;
       // With no room for cards on both sides, they all go after the line.
       if (horizontal && room < LEAST_DEPTH + this.look.card.gap) {
         sides = 1;
@@ -1438,8 +1473,18 @@ export class Timeline {
         const fits = Math.floor(room / (LEAST_DEPTH + this.look.card.gap));
         layers = Math.max(Math.min(fits, 2), layersIn(room));
       }
-      const cardDepth = depthIn(room, layers);
-      const gap = band - LINE / 2;
+      // Two thin columns of cards have no room for their text, so there is one wide column instead.
+      if (this.oneColumn) {
+        sides = 1;
+        layers = 1;
+        gap = 16;
+        this.datesBefore = barRoom + 8;
+        lineAt = gutter + DATES_BEFORE + barRoom;
+        // The card keeps its distance from the far edge too.
+        room = breadth - lineAt - gap;
+        widest = Math.max(depth, MOST_FILL);
+      }
+      const cardDepth = depthIn(room, layers, widest);
       this.places = [
         { track, from: 0, size: breadth, lineAt, sides, layers, cardDepth, gap, bars, barRoom },
       ];
@@ -1447,6 +1492,7 @@ export class Timeline {
       return lineAt;
     }
 
+    this.datesBefore = 0;
     // The dates stay in place along one edge, and the tracks share the rest.
     const lineAt = gutter + 10;
     const start = lineAt + band;
@@ -1603,8 +1649,15 @@ export class Timeline {
       setText(label, 'Undated');
       label.style.transform = horizontal
         ? `translate(-50%, ${(band - 16) / 2 + 8}px)`
-        : 'translate(14px, -50%)';
+        : this.besideLine(14);
     });
+  }
+
+  /** Moves a label to the side of a vertical line that has room for it. */
+  private besideLine(gap: number): string {
+    return this.datesBefore > 0
+      ? `translate(calc(-100% - ${this.datesBefore}px), -50%)`
+      : `translate(${gap}px, -50%)`;
   }
 
   /** Marks where empty time has been shortened. */
@@ -1634,7 +1687,7 @@ export class Timeline {
       setText(label, tick.label);
       label.style.transform = horizontal
         ? `translate(-50%, ${(band - 16) / 2 + 2}px)`
-        : 'translate(8px, -50%)';
+        : this.besideLine(8);
     });
   }
 
@@ -1749,7 +1802,12 @@ export class Timeline {
   /** Gives every event a card. Panning keeps the zoom, so this is only needed after a zoom. */
   private placeAllCards(axis: Axis) {
     const { level, camera, viewport, tracks } = this.current;
-    const key = [viewport, camera.scale, tracks, ...this.places.map((place) => place.layers)];
+    const key = [
+      viewport,
+      camera.scale,
+      tracks,
+      ...this.places.flatMap((place) => [place.layers, place.sides]),
+    ];
     if (
       key.length === this.placedKey.length &&
       key.every((part, i) => part === this.placedKey[i])
@@ -1796,7 +1854,7 @@ export class Timeline {
       const key = this.keyOf(placed);
       seen.add(key);
       const element = this.cardFor(key);
-      const { button, stem, card, mark, title, date } = element;
+      const { button, stem, card, mark, title, date, more } = element;
       const merged = placed.members.length > 1;
       if (element.shows !== placed || element.search !== matches) {
         element.shows = placed;
@@ -1819,6 +1877,10 @@ export class Timeline {
         let line = element.dateLabel;
         if (merged && found > 0) line = `${found} ${found === 1 ? 'match' : 'matches'}`;
         setText(date, line);
+        const about = merged ? this.mainTitles(placed.members) : events[0]!.definition.summary;
+        setText(more, about ?? '');
+        if (about) button.setAttribute('aria-description', about);
+        else button.removeAttribute('aria-description');
       }
       const where = place.track.label ? ` in ${place.track.label}` : '';
       const label = `${title.textContent}, ${date.textContent}, ${count.seen} of ${count.total}${where}`;
@@ -1850,6 +1912,17 @@ export class Timeline {
       if (selected) this.focusSelected();
       else this.stage.focus({ preventScroll: true });
     }
+  }
+
+  /** Names what matters most in a merged card, in the order it happened. */
+  private mainTitles(members: readonly number[]): string {
+    const { events, importance } = this.current.level;
+    return [...members]
+      .sort((a, b) => importance[b]! - importance[a]! || a - b)
+      .slice(0, NAMED)
+      .sort((a, b) => a - b)
+      .map((index) => events[index]!.title)
+      .join(' · ');
   }
 
   /** Hands a card over to the app's own component, if it has one. */
@@ -1896,12 +1969,15 @@ export class Timeline {
     item.append(button);
     const stem = span('cg-stem', button);
     const card = span('cg-card', button);
-    const heading = span('cg-title', card);
+    const text = span('cg-text', card);
+    const heading = span('cg-title', text);
     const mark = span('cg-mark', heading);
     const title = span('', heading);
     // Keeps the title and the date apart for anything that reads the text.
-    card.append(' ');
-    const date = span('cg-date', card);
+    text.append(' ');
+    const date = span('cg-date', text);
+    text.append(' ');
+    const more = span('cg-more', text);
     this.list.append(item);
     const created: CardElement = {
       item,
@@ -1911,6 +1987,7 @@ export class Timeline {
       mark,
       title,
       date,
+      more,
       custom: null,
       events: [],
       dateLabel: '',

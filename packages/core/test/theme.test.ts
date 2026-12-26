@@ -85,7 +85,7 @@ describe('on the page', () => {
     expect(width()).toBe('120px');
     timeline.update({ theme: {} });
     expect(root.style.getPropertyValue('--cg-accent')).toBe('');
-    expect(width()).toBe('176px');
+    expect(width()).toBe('200px');
   });
 
   it('keeps icons out of what a screen reader says', () => {

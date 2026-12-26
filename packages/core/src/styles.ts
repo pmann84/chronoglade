@@ -130,9 +130,6 @@ const CSS = `
 .cg-card {
   position: absolute;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   padding: 4px 10px;
   overflow: hidden;
   border: 1px solid var(--cg-line);
@@ -150,8 +147,22 @@ const CSS = `
   font-weight: 600;
   line-height: 1.2;
 }
+/* A line that doesn't fit wraps into a second column, which is out of sight. */
+.cg-text { display: flex; flex-flow: column wrap; align-content: flex-start; justify-content: center; height: 100%; overflow: hidden; }
+.cg-text > * { width: 100%; }
+.cg-more { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.cg-more:empty { display: none; }
+/* A wide merged card has its date next to the count, which leaves two lines for what is inside. */
+@container cg-card (min-width: 205px) and (min-height: 48px) {
+  .cg-merged .cg-text { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; align-content: center; align-items: baseline; }
+  .cg-merged .cg-more { display: -webkit-box; grid-column: 1 / 3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+}
 /* Too low for two lines and the date. */
-@container cg-card (max-height: 3.3em) { .cg-title { -webkit-line-clamp: 1; } }
+@container cg-card (max-height: 3.3em) {
+  .cg-text { flex-wrap: nowrap; }
+  .cg-title { -webkit-line-clamp: 1; }
+  .cg-more { display: none; }
+}
 .cg-colored .cg-card { padding-left: 14px; }
 .cg-colored .cg-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--cg-color); }
 .cg-mark { margin-right: 5px; font-style: normal; font-weight: 400; }
