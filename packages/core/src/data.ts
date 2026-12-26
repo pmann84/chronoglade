@@ -286,6 +286,12 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
   };
 
   const ids = new Set<string>();
+  const written = new Set<unknown>();
+  for (const items of [definition.events, definition.eras]) {
+    if (Array.isArray(items)) for (const item of items) if (isObject(item)) written.add(item['id']);
+  }
+  /** An id for something without one, which no other id in the data can match. */
+  const spareId = (id: string): string => (written.has(id) ? spareId(`${id}#`) : id);
   const takeId = (given: unknown, fallback: string, path: string): string => {
     if (given === undefined) return fallback;
     if (!requireText(given, `${path}.id`)) return fallback;
@@ -305,7 +311,7 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     }
     checkKeys(event, KNOWN_KEYS.event, path);
     requireText(event.title, `${path}.title`);
-    const id = takeId(event.id, `#${i + 1}`, path);
+    const id = takeId(event.id, spareId(`#${i + 1}`), path);
     list(event.tags, `${path}.tags`);
     if (event.importance !== undefined && !Number.isFinite(event.importance)) {
       problem(`${path}.importance`, 'must be a number.');
@@ -374,7 +380,7 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     }
     checkKeys(era, KNOWN_KEYS.era, path);
     requireText(era.title, `${path}.title`);
-    const id = takeId(era.id, `era#${i + 1}`, path);
+    const id = takeId(era.id, spareId(`era#${i + 1}`), path);
     const span = readSpan(era.start, era.end, `${path}.start`, `${path}.end`);
     if (span) eras.push({ ...span, id, title: era.title, definition: era });
   });

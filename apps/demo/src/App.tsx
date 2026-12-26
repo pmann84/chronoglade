@@ -4,7 +4,7 @@ import {
   type TimelineDefinition,
   type TimelineEvent,
 } from 'chronoglade-react';
-import { useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
 import { stressTest } from './data/stress-test';
@@ -26,39 +26,71 @@ export function App() {
   const [timeline, setTimeline] = useState(timelines[0]!);
   const [chosen, setChosen] = useState<Direction | null>(null);
   const [opened, setOpened] = useState<TimelineEvent | null>(null);
+  // On a phone the choices are folded away behind a button. Wider screens always show them.
+  const [choosing, setChoosing] = useState(false);
+  const chooser = useRef<HTMLButtonElement>(null);
+  const fold = () => {
+    if (!choosing) return;
+    setChoosing(false);
+    // The list that was in use is about to disappear.
+    chooser.current?.focus();
+  };
   const isPortrait = useSyncExternalStore(watchPortrait, () => portrait.matches);
   // Follows the screen until someone picks a direction.
   const direction = chosen ?? (isPortrait ? 'vertical' : 'horizontal');
 
   return (
     <div className="app">
-      <header>
+      <header
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') fold();
+        }}
+      >
         <h1>Chronoglade</h1>
-        <label>
-          Timeline
-          <select
-            value={timeline.id}
-            onChange={(e) => {
-              setTimeline(timelines.find((t) => t.id === e.target.value)!);
-              setOpened(null);
-            }}
-          >
-            {timelines.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Direction
-          <select value={direction} onChange={(e) => setChosen(e.target.value as Direction)}>
-            <option value="horizontal">Left to right</option>
-            <option value="vertical">Top to bottom</option>
-          </select>
-        </label>
+        <button
+          ref={chooser}
+          type="button"
+          className="chooser"
+          aria-expanded={choosing}
+          aria-controls="choices"
+          onClick={() => setChoosing(!choosing)}
+        >
+          <span>{timeline.label}</span>
+        </button>
+        <div id="choices" className={choosing ? 'open' : undefined}>
+          <label>
+            Timeline
+            <select
+              value={timeline.id}
+              onChange={(e) => {
+                setTimeline(timelines.find((t) => t.id === e.target.value)!);
+                setOpened(null);
+                fold();
+              }}
+            >
+              {timelines.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Direction
+            <select
+              value={direction}
+              onChange={(e) => {
+                setChosen(e.target.value as Direction);
+                fold();
+              }}
+            >
+              <option value="horizontal">Left to right</option>
+              <option value="vertical">Top to bottom</option>
+            </select>
+          </label>
+        </div>
       </header>
-      <main>
+      <main onPointerDownCapture={() => setChoosing(false)}>
         <Timeline
           key={timeline.id}
           data={timeline.data}

@@ -25,6 +25,13 @@ h1 {
   margin: 0 auto 0 0;
   font-size: 20px;
 }
+#choices {
+  display: flex;
+  gap: 8px 20px;
+}
+.chooser {
+  display: none;
+}
 label {
   display: flex;
   gap: 8px;
@@ -53,16 +60,70 @@ footer {
   font-size: 14px;
 }
 @media (max-width: 520px) {
-  h1 {
-    width: 100%;
+  header {
+    position: relative;
+    z-index: 1;
+    flex-wrap: nowrap;
+    padding: 4px 8px 4px 16px;
   }
-  footer {
-    height: 80px;
+  .chooser {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #8a998f;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+  }
+  .chooser span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chooser::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .chooser[aria-expanded='true']::after {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+  /* Opens over the timeline, so that the timeline doesn't move. */
+  #choices {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    padding: 8px 16px 16px;
+    border-bottom: 1px solid #8a998f;
+    background: #eef2ec;
+  }
+  #choices.open {
+    display: flex;
   }
   label {
     flex: 1;
     flex-direction: column;
     gap: 2px;
     align-items: stretch;
+    min-width: 0;
+  }
+  select {
+    min-height: 44px;
+  }
+  footer {
+    height: 80px;
   }
 }

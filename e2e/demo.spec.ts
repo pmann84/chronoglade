@@ -3,6 +3,13 @@ import { expect, test, type Page } from '@playwright/test';
 const range = (page: Page) => page.locator('.cg-range');
 const stage = (page: Page) => page.getByRole('application');
 
+/** On a phone, the choices are behind a button that shows the current timeline. */
+async function choose(page: Page, label: 'Timeline' | 'Direction', value: string) {
+  const list = page.getByRole('combobox', { name: label });
+  if (!(await list.isVisible())) await page.locator('header button').click();
+  await list.selectOption(value);
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(stage(page)).toBeVisible();
@@ -14,6 +21,21 @@ test('zooms with the buttons and goes back to everything', async ({ page }) => {
   await expect(range(page)).not.toHaveText(everything!);
   await page.getByRole('button', { name: 'Show everything' }).click();
   await expect(range(page)).toHaveText(everything!);
+});
+
+test('counts every press when zooming quickly', async ({ page }) => {
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  for (let i = 0; i < 4; i++) {
+    await zoomIn.click();
+    await page.waitForTimeout(400);
+  }
+  const slowly = await range(page).textContent();
+  await page.getByRole('button', { name: 'Show everything' }).click();
+  await page.waitForTimeout(400);
+  await zoomIn.evaluate((button: HTMLElement) => {
+    for (let i = 0; i < 4; i++) button.click();
+  });
+  await expect(range(page)).toHaveText(slowly!);
 });
 
 test('moves through events with the keyboard and opens one', async ({ page }) => {
@@ -31,7 +53,7 @@ test('moves through events with the keyboard and opens one', async ({ page }) =>
 
 test('drags along the direction of time without opening an event', async ({ page }) => {
   for (const direction of ['horizontal', 'vertical']) {
-    await page.getByLabel('Direction').selectOption(direction);
+    await choose(page, 'Direction', direction);
     await expect(page.locator('.chronoglade')).toHaveAttribute('data-direction', direction);
     // Start in the middle, because the last drag may have gone as far as it can.
     await page.getByRole('button', { name: 'Show everything' }).click();
@@ -120,6 +142,8 @@ test('leaves a card where it is when it is selected', async ({ page }) => {
 });
 
 test('opens merged cards inside each other and comes back', async ({ page }) => {
+  // It has enough events for merged cards inside merged cards on any size of screen.
+  await choose(page, 'Timeline', 'stress-test');
   const merged = page.locator('.cg-merged .cg-card');
   const top = await range(page).textContent();
   await merged.last().click();
@@ -139,7 +163,7 @@ test('opens merged cards inside each other and comes back', async ({ page }) => 
 });
 
 test('goes in and out of a merged card with the keyboard', async ({ page }) => {
-  await page.getByRole('combobox', { name: 'Timeline' }).selectOption('stress-test');
+  await choose(page, 'Timeline', 'stress-test');
   await stage(page).focus();
   await page.keyboard.press('Home');
   while (!(await page.locator('.cg-merged:focus').count())) await page.keyboard.press('ArrowRight');
@@ -152,7 +176,7 @@ test('goes in and out of a merged card with the keyboard', async ({ page }) => {
 });
 
 test('every event can be reached by opening merged cards', async ({ page }) => {
-  await page.getByRole('combobox', { name: 'Timeline' }).selectOption('stress-test');
+  await choose(page, 'Timeline', 'stress-test');
   // Always choosing the first merged card must end, not go round for ever.
   const merged = page.locator('.cg-merged .cg-card');
   let depth = 0;
@@ -161,4 +185,35 @@ test('every event can be reached by opening merged cards', async ({ page }) => {
     expect(++depth).toBeLessThan(15);
   }
   expect(depth).toBeGreaterThan(1);
+});
+
+test('folds the choices away on a phone without moving the timeline', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'wider screens always show them');
+  const button = page.getByRole('button', { name: 'Middle-earth' });
+  const direction = page.getByRole('combobox', { name: 'Direction' });
+  const before = await stage(page).boundingBox();
+  expect(before!.y).toBeLessThan(60);
+  await expect(direction).toBeHidden();
+
+  await button.click();
+  await expect(direction).toBeVisible();
+  // Checks that no card covers the lists.
+  await page.getByRole('combobox', { name: 'Timeline' }).click({ trial: true, timeout: 3000 });
+  expect(await stage(page).boundingBox()).toEqual(before);
+  await page.keyboard.press('Escape');
+  await expect(direction).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await button.click();
+  await direction.selectOption('horizontal');
+  await expect(direction).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await button.click();
+  const { x, y, width, height } = before!;
+  await page.mouse.click(x + width / 2, y + height - 5);
+  await expect(direction).toBeHidden();
 });
