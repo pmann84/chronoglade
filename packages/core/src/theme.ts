@@ -83,6 +83,7 @@ const readIcon = (value: unknown) => (typeof value === 'string' && value.trim() 
 const own = <T>(entries: Record<string, T> | undefined, id: string): T | undefined =>
   entries && Object.hasOwn(entries, id) ? entries[id] : undefined;
 
+/** A colour and an icon, once the theme and the data have been taken into account. */
 export interface Mark {
   color: string | null;
   icon: string | null;

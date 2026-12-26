@@ -164,6 +164,11 @@ const CSS = `
 
 .cg-event.cg-selected .cg-card { z-index: 3; border-color: var(--cg-accent); box-shadow: 0 0 0 1px var(--cg-accent); }
 .cg-event:focus-visible .cg-card { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
+/* The app's own components start from nothing. */
+.cg-event.cg-custom .cg-card { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cg-event.cg-custom .cg-card::before { content: none; }
+.cg-era.cg-custom { background: none; }
+.cg-era.cg-custom > div { position: absolute; overflow: hidden; }
 .cg-trail {
   display: flex;
   gap: 6px;
