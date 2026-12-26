@@ -63,6 +63,7 @@ export class Details {
 
     this.body.parentElement!.scrollTop = 0;
     this.body.replaceChildren();
+    this.custom.element.hidden = !custom;
     if (custom) {
       this.custom.show(custom, { event, ...mark, tags });
       return;

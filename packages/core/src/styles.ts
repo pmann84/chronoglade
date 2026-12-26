@@ -146,11 +146,6 @@ const CSS = `
 }
 .cg-colored .cg-card { padding-left: 14px; }
 .cg-colored .cg-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--cg-color); }
-/* The app's own components start from nothing. */
-.cg-custom .cg-card { display: block; padding: 0; border: 0; background: none; box-shadow: none; }
-.cg-custom .cg-card::before { content: none; }
-.cg-era.cg-custom { background: none; }
-.cg-era.cg-custom > div { position: absolute; overflow: hidden; }
 .cg-mark { margin-right: 5px; font-style: normal; font-weight: 400; }
 .cg-mark img { display: inline-block; width: 1.2em; height: 1.2em; margin: 0; border-radius: 0; object-fit: contain; vertical-align: -0.2em; }
 .cg-swatch { display: inline-block; flex: none; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--cg-color); }
@@ -169,6 +164,11 @@ const CSS = `
 
 .cg-event.cg-selected .cg-card { z-index: 3; border-color: var(--cg-accent); box-shadow: 0 0 0 1px var(--cg-accent); }
 .cg-event:focus-visible .cg-card { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
+/* The app's own components start from nothing. */
+.cg-event.cg-custom .cg-card { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cg-event.cg-custom .cg-card::before { content: none; }
+.cg-era.cg-custom { background: none; }
+.cg-era.cg-custom > div { position: absolute; overflow: hidden; }
 .cg-trail {
   display: flex;
   gap: 6px;

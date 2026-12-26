@@ -51,6 +51,42 @@ main {
   flex: 1;
   min-height: 0;
 }
+.mission {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  height: 100%;
+  padding: 4px 12px;
+  border: 1px solid var(--cg-line);
+  border-left: 5px solid var(--cg-accent);
+  border-radius: 4px;
+  background: var(--cg-surface);
+  line-height: 1.15;
+}
+.mission.selected {
+  border-color: var(--cg-accent);
+}
+.mission.found {
+  border-color: var(--cg-match);
+}
+.mission.faded > * {
+  opacity: 0.4;
+}
+.mission time {
+  color: var(--cg-accent);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mission span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 600;
+}
 @media (max-width: 520px) {
   header {
     position: relative;

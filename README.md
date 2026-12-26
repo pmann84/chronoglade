@@ -63,6 +63,8 @@ The controls are `zoom`, `search`, `options`, `tracks`, `overview` and `details`
 
 Pass a `theme` to change the colours, fonts, icons and cards. [Themes](docs/themes.md) lists everything it can hold.
 
+You can also draw the cards, era bands and details yourself, with your own React components or plain functions. See [Custom components](docs/components.md).
+
 The timeline fills its container, so give the container a height. [The data format](docs/data-format.md) explains everything the JSON can hold.
 
 ## Working on it

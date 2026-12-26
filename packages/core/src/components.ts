@@ -34,10 +34,12 @@ export interface DetailsProps extends Mark {
 }
 
 /**
- * Fills an element. It is called again, with the same element, when the props
+ * Fills an element, replacing what it put there before. It is called again, with the same element, when the props
  * change. If it returns a function, that is called before the next time, and
  * when the element goes away.
  */
+// So that a function that returns nothing is allowed, as well as one that returns a function.
+// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
 export type Render<Props> = (element: HTMLElement, props: Props) => void | (() => void);
 
 /** Replacements for parts of the timeline. It still decides where they go and how big they are. */
@@ -51,7 +53,7 @@ export interface Components {
 /** Keeps track of what a custom component last drew in one element. */
 export class Slot<Props extends object> {
   private last: Props | null = null;
-  private cleanUp: (() => void) | void = undefined;
+  private cleanUp: (() => void) | undefined;
 
   constructor(readonly element: HTMLElement) {}
 
@@ -61,13 +63,12 @@ export class Slot<Props extends object> {
     if (last && keys.every((key) => last[key] === props[key])) return;
     this.finish();
     this.last = props;
-    this.cleanUp = render(this.element, props);
+    this.cleanUp = render(this.element, props) || undefined;
   }
 
   clear(): void {
     this.finish();
     this.last = null;
-    this.element.replaceChildren();
   }
 
   private finish() {

@@ -1,9 +1,16 @@
-import { Timeline, type Direction, type Theme, type TimelineDefinition } from 'chronoglade-react';
+import {
+  Timeline,
+  type Components,
+  type Direction,
+  type Theme,
+  type TimelineDefinition,
+} from 'chronoglade-react';
 import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import egypt from './data/ancient-egypt.json';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
 import { stressTest } from './data/stress-test';
+import { MissionCard } from './mission-card';
 import lapis from './themes/lapis.json';
 import night from './themes/night.json';
 import parchment from './themes/parchment.json';
@@ -16,10 +23,22 @@ const themes: { id: string; label: string; theme: Theme }[] = [
   { id: 'night', label: 'Night', theme: night },
 ];
 
-const timelines: { id: string; label: string; data: TimelineDefinition; theme: string }[] = [
+const timelines: {
+  id: string;
+  label: string;
+  data: TimelineDefinition;
+  theme: string;
+  components?: Components;
+}[] = [
   { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: 'parchment' },
   { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis' },
-  { id: 'apollo-11', label: 'Apollo 11', data: apollo, theme: 'night' },
+  {
+    id: 'apollo-11',
+    label: 'Apollo 11',
+    data: apollo,
+    theme: 'night',
+    components: { card: MissionCard },
+  },
   {
     id: 'stress-test',
     label: 'Stress test (10,000 events)',
@@ -132,7 +151,13 @@ export function App() {
         </div>
       </header>
       <main onPointerDownCapture={() => setChoosing(false)}>
-        <Timeline key={timeline.id} data={timeline.data} theme={theme} direction={direction} />
+        <Timeline
+          key={timeline.id}
+          data={timeline.data}
+          theme={theme}
+          components={timeline.components}
+          direction={direction}
+        />
       </main>
     </div>
   );
