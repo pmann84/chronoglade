@@ -24,7 +24,8 @@ export interface TimelineProps extends TimelineOptions {
 export function Timeline({ className, style, ref, ...options }: TimelineProps) {
   const container = useRef<HTMLDivElement>(null);
   const timeline = useRef<CoreTimeline | null>(null);
-  const { data, direction } = options;
+  const { data, direction, controls } = options;
+  const { zoom, search, options: choices, tracks, overview, details } = controls ?? {};
 
   // The timeline keeps the first callbacks it is given, and these pass each call to the latest ones.
   const callbacks = useRef(options);
@@ -37,6 +38,7 @@ export function Timeline({ className, style, ref, ...options }: TimelineProps) {
       ...callbacks.current,
       onEventOpen: (event) => callbacks.current.onEventOpen?.(event),
       onViewChange: (view) => callbacks.current.onViewChange?.(view),
+      onStateChange: (state) => callbacks.current.onStateChange?.(state),
     });
     timeline.current = created;
     return () => {
@@ -46,8 +48,13 @@ export function Timeline({ className, style, ref, ...options }: TimelineProps) {
   }, []);
 
   useEffect(() => {
-    timeline.current?.update({ data, direction });
-  }, [data, direction]);
+    timeline.current?.update({
+      data,
+      direction,
+      controls: { zoom, search, options: choices, tracks, overview, details },
+    });
+    // Each control on its own, so that writing `controls={{ ... }}` in place doesn't count as a change.
+  }, [data, direction, zoom, search, choices, tracks, overview, details]);
 
   useImperativeHandle(ref, () => timeline.current!, []);
 

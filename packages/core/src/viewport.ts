@@ -25,6 +25,8 @@ const SHORTEST_VIEW = 10;
 /** Works out where the camera can go for one level on one size of screen. */
 export class Viewport {
   readonly fit: Camera;
+  /** The axis when everything fits. The overview strip is a smaller copy of it. */
+  readonly fitAxis: Axis;
   private readonly step: number;
   private readonly minScale: number;
   private readonly maxScale: number;
@@ -52,7 +54,8 @@ export class Viewport {
       this.minScale = Math.max(room - count * this.step, 1) / span;
       this.maxScale = Math.max(length / Math.min(SHORTEST_VIEW, span), this.minScale);
     }
-    const total = this.axis(this.minScale).length;
+    this.fitAxis = new Axis(level, this.minScale, this.step);
+    const total = this.fitAxis.length;
     this.fit = {
       scale: this.minScale,
       left: level.ordered ? (total - length) / 2 : -before,
@@ -65,10 +68,10 @@ export class Viewport {
   }
 
   clamp({ scale, left }: Camera): Camera {
-    // A little further out than everything, so that the ends are easy to see.
+    // Further out than everything, so that the ends can be seen beside an open details panel.
     const next = Math.min(Math.max(scale, this.minScale * 0.7), this.maxScale);
     const { length } = this.frame;
-    const spare = length * 0.4;
+    const spare = length * 0.6;
     const last = this.axis(next).length - length + spare;
     if (last < -spare) return { scale: next, left: (last - spare) / 2 };
     return { scale: next, left: Math.min(Math.max(left, -spare), last) };
@@ -88,6 +91,51 @@ export class Viewport {
     const near = this.clamp({ scale, left: 0 });
     const spare = (this.frame.length - (end - start) * near.scale) / 2;
     return this.clamp({ scale: near.scale, left: this.axis(near.scale).at(start) - spare });
+  }
+
+  /** Where the edges of the screen fall, as distances along {@link fitAxis}. */
+  edges(camera: Camera): { from: number; to: number } {
+    const axis = this.axis(camera.scale);
+    const place = (position: number) => this.fitAxis.positionOf(axis.pointAt(position));
+    return { from: place(camera.left), to: place(camera.left + this.frame.length) };
+  }
+
+  /** The camera with its start, or its middle, at a distance along {@link fitAxis}. */
+  moveAlong(camera: Camera, distance: number, middle = false): Camera {
+    const left = this.axis(camera.scale).positionOf(this.fitAxis.pointAt(distance));
+    const offset = middle ? this.frame.length / 2 : 0;
+    return this.clamp({ scale: camera.scale, left: left - offset });
+  }
+
+  /** The camera with its edges at two distances along {@link fitAxis}. */
+  cover(camera: Camera, from: number, to: number): Camera {
+    const start = this.fitAxis.pointAt(from);
+    const end = this.fitAxis.pointAt(to);
+    const lengthAt = (scale: number) => {
+      const axis = new Axis(this.level, scale, this.step);
+      return axis.positionOf(end) - axis.positionOf(start);
+    };
+    let low = this.minScale * 0.7;
+    let high = this.maxScale;
+    // Undated stretches don't grow, so zooming can't make one fill the screen.
+    if (lengthAt(high) < this.frame.length) return this.moveAlong(camera, from);
+    // Halves the gap between two zooms until they meet. It is in steps because the
+    // stretches keep their size while everything around them grows.
+    for (let i = 0; i < 50; i++) {
+      const middle = Math.sqrt(low * high);
+      if (lengthAt(middle) < this.frame.length) low = middle;
+      else high = middle;
+    }
+    return this.clamp({ scale: high, left: this.axis(high).positionOf(start) });
+  }
+
+  /** The camera with the same zoom as before, and a time in the middle. */
+  centreOn(scale: number, time: number): Camera {
+    const near = this.clamp({ scale, left: 0 });
+    return this.clamp({
+      scale: near.scale,
+      left: this.axis(near.scale).at(time) - this.frame.length / 2,
+    });
   }
 
   view(camera: Camera): View {

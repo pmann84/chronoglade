@@ -1,0 +1,94 @@
+import type { TimelineEvent } from './data.js';
+import { add, addButton, icon, setText } from './dom.js';
+import { addFormatted, addLink, safeUrl } from './text.js';
+
+export interface DetailsPlace {
+  /** The event's number in the order, from 1. */
+  number: number;
+  total: number;
+  /** The names of its tags. */
+  tags: string[];
+}
+
+/** The panel that shows everything about one event. */
+export class Details {
+  readonly element: HTMLElement;
+  private readonly heading: HTMLElement;
+  private readonly body: HTMLElement;
+  private readonly count: HTMLElement;
+  private readonly previous: HTMLButtonElement;
+  private readonly next: HTMLButtonElement;
+
+  constructor(parent: Element, onStep: (by: 1 | -1) => void, onClose: () => void) {
+    const doc = parent.ownerDocument;
+    this.element = add(parent, 'section', 'cg-details');
+    this.element.hidden = true;
+    this.element.setAttribute('aria-label', 'Event details');
+    const top = add(this.element, 'div', 'cg-details-top');
+    this.previous = addButton(top, 'Previous event', icon(doc, 'M12 4l-6 6 6 6'), () => onStep(-1));
+    this.count = add(top, 'span', 'cg-details-count');
+    this.next = addButton(top, 'Next event', icon(doc, 'M8 4l6 6-6 6'), () => onStep(1));
+    addButton(top, 'Close details', icon(doc, 'M5 5l10 10M15 5L5 15'), onClose);
+    const scroller = add(this.element, 'div', 'cg-details-body');
+    this.heading = add(scroller, 'h2');
+    // It takes the focus when an event opens, so that a screen reader starts there.
+    this.heading.tabIndex = -1;
+    this.body = add(scroller, 'div');
+    this.element.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      onClose();
+    });
+  }
+
+  get isOpen(): boolean {
+    return !this.element.hidden;
+  }
+
+  show(event: TimelineEvent, { number, total, tags }: DetailsPlace): void {
+    const { definition } = event;
+    const doc = this.element.ownerDocument;
+    this.element.hidden = false;
+    setText(this.heading, event.title);
+    setText(this.count, `${number} of ${total}`);
+    // Not disabled, because that would drop the focus on reaching either end.
+    this.previous.setAttribute('aria-disabled', String(number <= 1));
+    this.next.setAttribute('aria-disabled', String(number >= total));
+
+    this.body.replaceChildren();
+    add(this.body, 'p', 'cg-details-date', event.dateLabel);
+    for (const { src, alt } of asList(definition.images)) {
+      const url = safeUrl(src, doc, 'image');
+      if (url === null) continue;
+      const image = add(this.body, 'img');
+      image.alt = alt ?? '';
+      image.loading = 'lazy';
+      image.src = url;
+    }
+    if (definition.summary) add(this.body, 'p', 'cg-details-summary', definition.summary);
+    if (definition.description) addFormatted(this.body, definition.description);
+    const links = asList(definition.links);
+    if (links.length > 0) {
+      const list = add(this.body, 'ul', 'cg-details-links');
+      for (const { label, url } of links) addLink(add(list, 'li'), label ?? url, url);
+    }
+    if (tags.length > 0) {
+      const list = add(this.body, 'ul', 'cg-details-tags');
+      list.setAttribute('aria-label', 'Tags');
+      for (const tag of tags) add(list, 'li', '', tag);
+    }
+    this.body.parentElement!.scrollTop = 0;
+  }
+
+  hide(): void {
+    this.element.hidden = true;
+  }
+
+  focus(): void {
+    this.heading.focus({ preventScroll: true });
+  }
+}
+
+function asList<T>(value: T[] | undefined): T[] {
+  return Array.isArray(value) ? value : [];
+}

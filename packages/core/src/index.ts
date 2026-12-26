@@ -1,5 +1,5 @@
 export { createTimeline, Timeline } from './timeline.js';
-export type { Direction, TimelineOptions } from './timeline.js';
+export type { Direction, TimelineControls, TimelineOptions, TimelineState } from './timeline.js';
 export { parseTimeline, TimelineDataError } from './data.js';
 export type {
   DateValue,
@@ -8,6 +8,7 @@ export type {
   ImageDefinition,
   ImpreciseDate,
   LinkDefinition,
+  Part,
   Position,
   Problem,
   TagDefinition,
@@ -17,6 +18,8 @@ export type {
   TimelineEra,
   TimelineEvent,
   TimelineModel,
+  TimelineTag,
+  ViewDefinition,
 } from './data.js';
 export type {
   Calendar,

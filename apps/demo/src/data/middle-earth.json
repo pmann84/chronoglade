@@ -412,7 +412,8 @@
       "date": "2941 TA",
       "summary": "Bilbo finds the Ring, Smaug is killed, and the Battle of Five Armies is fought.",
       "tags": ["hobbits", "dwarves"],
-      "importance": 3
+      "importance": 3,
+      "description": "Thorin and twelve other Dwarves set out with Gandalf and Bilbo to win back the Lonely Mountain from Smaug. On the way, Bilbo finds a ring in the dark under the Misty Mountains."
     },
     {
       "title": "Frodo is born",
@@ -514,7 +515,14 @@
       "date": "3019-3-25 TA",
       "summary": "Barad-dûr falls and Sauron is gone.",
       "tags": ["ring", "hobbits", "sauron"],
-      "importance": 4
+      "importance": 4,
+      "description": "Frodo reaches the Cracks of Doom but claims the Ring for himself. Gollum bites it from his hand and falls into the fire with it.\n\nEverything Sauron built with its power fails at once:\n\n- the **Dark Tower** falls\n- the *Nazgûl* are destroyed\n- his armies break before the Black Gate",
+      "links": [
+        {
+          "label": "Tolkien Gateway: 25 March",
+          "url": "https://tolkiengateway.net/wiki/25_March"
+        }
+      ]
     },
     {
       "title": "Aragorn is crowned",
@@ -581,6 +589,58 @@
         "earliest": "120 FO",
         "latest": "400 FO"
       }
+    }
+  ],
+  "tagGroups": [
+    {
+      "id": "peoples",
+      "label": "Peoples"
+    },
+    {
+      "id": "stories",
+      "label": "Stories"
+    }
+  ],
+  "tags": [
+    {
+      "id": "valar",
+      "label": "Valar and Maiar",
+      "group": "peoples"
+    },
+    {
+      "id": "elves",
+      "label": "Elves",
+      "group": "peoples"
+    },
+    {
+      "id": "men",
+      "label": "Men",
+      "group": "peoples"
+    },
+    {
+      "id": "dwarves",
+      "label": "Dwarves",
+      "group": "peoples"
+    },
+    {
+      "id": "hobbits",
+      "label": "Hobbits",
+      "group": "peoples"
+    },
+    {
+      "id": "sauron",
+      "label": "Sauron",
+      "group": "peoples"
+    },
+    {
+      "id": "ring",
+      "label": "The One Ring",
+      "group": "stories"
+    },
+    {
+      "id": "war",
+      "label": "Wars and battles",
+      "group": "stories"
     }
   ]
 }

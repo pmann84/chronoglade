@@ -86,9 +86,25 @@ export interface TimelineDefinition {
   eras?: EraDefinition[];
   tags?: TagDefinition[];
   tagGroups?: TagGroupDefinition[];
-  /** What to show first. Defaults to the whole timeline. */
-  view?: { start: string; end: string };
+  /** How the timeline looks when it opens. */
+  view?: ViewDefinition;
 }
+
+export interface ViewDefinition {
+  /** The dates to show first. Defaults to the whole timeline. */
+  start?: string;
+  end?: string;
+  /** The id of a tag group to split into tracks. */
+  splitBy?: string;
+  /** Shows only events with these tags. */
+  tags?: string[];
+  /** What to leave out at first: "eras", "spans" or "overview". */
+  hide?: string[];
+}
+
+/** The parts of the timeline that people can switch on and off. */
+export type Part = 'eras' | 'spans' | 'overview';
+export const PARTS: readonly Part[] = ['eras', 'spans', 'overview'];
 
 export interface TimelineEvent {
   id: string;
@@ -112,6 +128,8 @@ export interface TimelineEvent {
   /** How precisely the date was written. */
   precision: Precision;
   dateLabel: string;
+  /** The ids of its tags. */
+  tags: readonly string[];
   definition: EventDefinition;
 }
 
@@ -124,6 +142,13 @@ export interface TimelineEra {
   endEarliest: number;
   dateLabel: string;
   definition: EraDefinition;
+}
+
+export interface TimelineTag {
+  id: string;
+  label: string;
+  /** The id of its group, or null. */
+  group: string | null;
 }
 
 /** A place between dates where undated events go. */
@@ -144,7 +169,12 @@ export interface TimelineModel {
   /** The stretch of time that the events and eras cover. */
   start: number;
   end: number;
+  tags: TimelineTag[];
+  /** The groups that have tags in them. */
+  tagGroups: { id: string; label: string }[];
   view: { start: number; end: number } | null;
+  /** How the rest of the timeline is set up when it opens. */
+  opening: { splitBy: string | null; tags: string[] | null; hide: Part[] };
   /** Things that look like mistakes but don't stop the timeline from working. */
   warnings: Problem[];
 }
@@ -171,6 +201,9 @@ const KNOWN_KEYS = {
     ...['tags', 'importance', 'color', 'icon', 'data'],
   ],
   era: ['title', 'start', 'end', 'id', 'color'],
+  tag: ['id', 'label', 'group', 'color', 'icon'],
+  tagGroup: ['id', 'label'],
+  view: ['start', 'end', 'splitBy', 'tags', 'hide'],
 };
 
 type Dictionary = Record<string, unknown>;
@@ -312,7 +345,10 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     checkKeys(event, KNOWN_KEYS.event, path);
     requireText(event.title, `${path}.title`);
     const id = takeId(event.id, spareId(`#${i + 1}`), path);
-    list(event.tags, `${path}.tags`);
+    const tags = [...new Set(list(event.tags, `${path}.tags`))];
+    if (!tags.every((tag) => typeof tag === 'string' && tag !== '')) {
+      problem(`${path}.tags`, 'must be a list of tag ids.');
+    }
     if (event.importance !== undefined && !Number.isFinite(event.importance)) {
       problem(`${path}.importance`, 'must be a number.');
     }
@@ -321,7 +357,7 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
       problem(path, 'has both a date and a position. Keep only one.');
       return;
     }
-    const shared = { id, title: event.title, definition: event, stretch: null };
+    const shared = { id, title: event.title, tags, definition: event, stretch: null };
     if (event.position !== undefined) {
       if (event.end !== undefined) problem(`${path}.end`, 'needs a date to go with it.');
       const none = { at: 0, start: 0, end: 0, startLatest: 0, endEarliest: 0 };
@@ -385,18 +421,58 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     if (span) eras.push({ ...span, id, title: era.title, definition: era });
   });
   eras.sort((a, b) => a.start - b.start);
-  list(definition.tags, 'tags').forEach((tag, i) => requireText(tag?.id, `tags[${i}].id`));
-  list(definition.tagGroups, 'tagGroups').forEach((group, i) =>
-    requireText(group?.id, `tagGroups[${i}].id`),
-  );
+
+  const groupLabels = new Map<string, string>();
+  list(definition.tagGroups, 'tagGroups').forEach((group, i) => {
+    const path = `tagGroups[${i}]`;
+    if (!requireText(group?.id, `${path}.id`)) return;
+    checkKeys(group, KNOWN_KEYS.tagGroup, path);
+    if (groupLabels.has(group.id)) problem(`${path}.id`, `repeats "${group.id}".`);
+    groupLabels.set(group.id, group.label ?? group.id);
+  });
+  const tags = new Map<string, TimelineTag>();
+  list(definition.tags, 'tags').forEach((tag, i) => {
+    const path = `tags[${i}]`;
+    if (!requireText(tag?.id, `${path}.id`)) return;
+    checkKeys(tag, KNOWN_KEYS.tag, path);
+    if (tags.has(tag.id)) problem(`${path}.id`, `repeats "${tag.id}".`);
+    const group = tag.group ?? null;
+    if (group !== null && !groupLabels.has(group)) groupLabels.set(group, group);
+    tags.set(tag.id, { id: tag.id, label: tag.label ?? tag.id, group });
+  });
+  // Tags that events use don't have to be described.
+  for (const event of [...dated, ...undated.map((entry) => entry.event)]) {
+    for (const id of event.tags) if (!tags.has(id)) tags.set(id, { id, label: id, group: null });
+  }
 
   let view: TimelineModel['view'] = null;
-  if (definition.view !== undefined) {
-    const from = readDate(definition.view?.start, 'view.start');
-    const to = readDate(definition.view?.end, 'view.end');
-    if (from && to) {
-      if (to.end <= from.start) problem('view.end', 'is before the start.');
-      view = { start: from.start, end: to.end };
+  const opening: TimelineModel['opening'] = { splitBy: null, tags: null, hide: [] };
+  if (definition.view !== undefined && !isObject(definition.view)) {
+    problem('view', 'must be an object.');
+  } else if (definition.view) {
+    const { start, end, splitBy, tags: shown, hide } = definition.view as ViewDefinition;
+    checkKeys(definition.view, KNOWN_KEYS.view, 'view');
+    if (start !== undefined || end !== undefined) {
+      const from = readDate(start, 'view.start');
+      const to = readDate(end, 'view.end');
+      if (from && to) {
+        if (to.end <= from.start) problem('view.end', 'is before the start.');
+        view = { start: from.start, end: to.end };
+      }
+    }
+    if (splitBy !== undefined) {
+      if (groupLabels.has(splitBy)) opening.splitBy = splitBy;
+      else problem('view.splitBy', 'must be the id of a tag group.');
+    }
+    if (shown !== undefined) {
+      opening.tags = list(shown, 'view.tags');
+      for (const id of opening.tags) {
+        if (!tags.has(id)) problem('view.tags', `has "${id}", but no event has that tag.`);
+      }
+    }
+    for (const part of list(hide, 'view.hide')) {
+      if ((PARTS as readonly string[]).includes(part)) opening.hide.push(part as Part);
+      else problem('view.hide', 'can only have "eras", "spans" and "overview" in it.');
     }
   }
 
@@ -431,7 +507,12 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     stretches: groups.map(({ time, before }) => ({ time, before })),
     start,
     end,
+    tags: [...tags.values()],
+    tagGroups: [...groupLabels]
+      .filter(([id]) => [...tags.values()].some((tag) => tag.group === id))
+      .map(([id, label]) => ({ id, label })),
     view,
+    opening,
     warnings,
   };
 }

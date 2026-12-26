@@ -32,13 +32,13 @@ h1 {
 .chooser {
   display: none;
 }
-label {
+header label {
   display: flex;
   gap: 8px;
   align-items: center;
   font-size: 14px;
 }
-select {
+header select {
   min-height: 40px;
   padding: 0 8px;
   border: 1px solid #8a998f;
@@ -50,14 +50,6 @@ select {
 main {
   flex: 1;
   min-height: 0;
-}
-footer {
-  /* A fixed height, so that opening an event never resizes the timeline and moves its cards. */
-  flex: none;
-  height: 64px;
-  overflow-y: auto;
-  padding: 10px 16px;
-  font-size: 14px;
 }
 @media (max-width: 520px) {
   header {
@@ -113,17 +105,14 @@ footer {
   #choices.open {
     display: flex;
   }
-  label {
+  header label {
     flex: 1;
     flex-direction: column;
     gap: 2px;
     align-items: stretch;
     min-width: 0;
   }
-  select {
+  header select {
     min-height: 44px;
-  }
-  footer {
-    height: 80px;
   }
 }
