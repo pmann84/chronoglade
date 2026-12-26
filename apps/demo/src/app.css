@@ -38,16 +38,31 @@ h1 {
   display: none;
 }
 header label {
+  position: relative;
   display: flex;
   gap: 8px;
   align-items: center;
   font-size: 14px;
 }
+/* Its own arrow, because the browser's sits too close to a round edge. */
+header label::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+  bottom: 19px;
+  width: 7px;
+  height: 7px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
 header select {
-  min-height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--line, #75857b);
-  border-radius: 8px;
+  height: 44px;
+  padding: 0 38px 0 16px;
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--line, #75857b) 35%, transparent);
+  border-radius: 22px;
   background: var(--surface, #fff);
   color: inherit;
   font: inherit;
@@ -83,8 +98,8 @@ article p {
   height: 460px;
   margin: 24px 0;
   overflow: hidden;
-  border: 1px solid var(--line, #75857b);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--line, #75857b) 35%, transparent);
+  border-radius: 18px;
 }
 .mission {
   display: flex;
@@ -92,11 +107,13 @@ article p {
   gap: 2px;
   justify-content: center;
   height: 100%;
-  padding: 4px 12px;
-  border: 1px solid var(--cg-line);
-  border-left: 5px solid var(--cg-color, var(--cg-accent));
-  border-radius: 4px;
-  background: var(--cg-surface);
+  padding: 4px 13px 4px 21px;
+  border: 1px solid var(--cg-hairline);
+  border-radius: var(--cg-corners);
+  /* The colour is a short bar inside the edge. */
+  background:
+    linear-gradient(var(--cg-color, var(--cg-accent)) 0 0) 8px 50% / 4px calc(100% - 18px) no-repeat,
+    var(--cg-surface);
   line-height: 1.15;
 }
 .mission.selected {
@@ -106,6 +123,7 @@ article p {
   border-color: var(--cg-match);
 }
 .mission.faded {
+  border-color: var(--cg-line);
   border-style: dashed;
   background: var(--cg-background);
 }
@@ -154,9 +172,9 @@ article p {
     align-items: center;
     min-width: 0;
     height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--line, #75857b);
-    border-radius: 8px;
+    padding: 0 16px;
+    border: 1px solid color-mix(in srgb, var(--line, #75857b) 35%, transparent);
+    border-radius: 22px;
     background: var(--surface, #fff);
     color: inherit;
     font: inherit;
@@ -202,9 +220,6 @@ article p {
     gap: 2px;
     align-items: stretch;
     min-width: 0;
-  }
-  header select {
-    min-height: 44px;
   }
   header label:first-child {
     flex-basis: 100%;

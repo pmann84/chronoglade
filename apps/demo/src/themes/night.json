@@ -10,5 +10,7 @@
     "match": "#ffb454",
     "eras": ["#6cb2f0", "#b79cf0"]
   },
-  "cards": { "corners": 12 }
+  "cards": {
+    "corners": 16
+  }
 }

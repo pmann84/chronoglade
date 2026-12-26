@@ -46,7 +46,11 @@ export interface Theme {
     height?: number;
     /** The least space between two cards. */
     gap?: number;
-    /** How round the corners of cards and buttons are. */
+    /** How round the corners are. */
+    corners?: number;
+  };
+  buttons?: {
+    /** How round the corners of buttons and fields are, in pixels. They are 44 pixels high. */
     corners?: number;
   };
   /** By tag id. These win over the timeline's own colours and icons. */
@@ -64,7 +68,9 @@ export interface CardSize {
 }
 
 const COLORS = ['background', 'surface', 'text', 'muted', 'line', 'accent', 'match'] as const;
-const PROPERTIES = [...COLORS, 'font', 'title-font', 'corners'].map((name) => `--cg-${name}`);
+const PROPERTIES = [...COLORS, 'font', 'title-font', 'corners', 'button-corners'].map(
+  (name) => `--cg-${name}`,
+);
 const DEFAULT_CARD: CardSize = { width: 200, height: 66, gap: 10 };
 /** Smaller cards can't hold a title and a date, and bigger ones don't fit on a phone. */
 const LIMITS = { width: [80, 400], height: [44, 200], gap: [2, 60], corners: [0, 40] } as const;
@@ -107,6 +113,11 @@ export class Look {
         throw new RangeError(`The theme's cards.${name} must be from ${least} to ${most}.`);
       }
     }
+    const round = theme.buttons?.corners;
+    const [least, most] = LIMITS.corners;
+    if (round !== undefined && !(typeof round === 'number' && round >= least && round <= most)) {
+      throw new RangeError(`The theme's buttons.corners must be from ${least} to ${most}.`);
+    }
     this.card = {
       width: cards?.width ?? DEFAULT_CARD.width,
       height: cards?.height ?? DEFAULT_CARD.height,
@@ -128,7 +139,7 @@ export class Look {
 
   /** Puts the theme's colours, fonts and shapes on the timeline's outer element. */
   apply(root: HTMLElement): void {
-    const { colors, fonts, cards, dark } = this.theme;
+    const { colors, fonts, cards, buttons, dark } = this.theme;
     removeTheme(root);
     const set = (name: string, value: string | null | undefined) => {
       if (value) root.style.setProperty(`--cg-${name}`, value);
@@ -137,6 +148,7 @@ export class Look {
     set('font', fonts?.body);
     set('title-font', fonts?.title);
     if (cards?.corners !== undefined) set('corners', `${cards.corners}px`);
+    if (buttons?.corners !== undefined) set('button-corners', `${buttons.corners}px`);
     root.style.colorScheme = dark === undefined ? '' : dark ? 'dark' : 'light';
   }
 

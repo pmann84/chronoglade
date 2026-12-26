@@ -152,7 +152,7 @@ interface CardElement {
 /** Room around the line for the date labels. */
 const BAND = { horizontal: 30, vertical: 70 };
 /** Room for the date labels before the line, when all the cards are after it. */
-const DATES_BEFORE = 62;
+const DATES_BEFORE = 66;
 const LINE = 2;
 /** How many of its events a merged card names. */
 const NAMED = 3;
@@ -170,7 +170,7 @@ const MAX_BAR_ROWS = 3;
 const DOT_GAP = 3;
 const TRACK_LABEL = 24;
 /** The least room for cards in a track. Beyond that, the tracks scroll. */
-const TRACK_CARD_WIDTH = 116;
+const TRACK_CARD_WIDTH = 156;
 /** Cards are never lower than this, or thinner when time runs down the page. */
 const LEAST_DEPTH = 40;
 /** With cards on one side of a thin vertical timeline, they fill the room up to this width. */
@@ -350,14 +350,14 @@ export class Timeline {
       options: addButton(controls, 'View options', sliders, () => this.toggleOptions()),
     };
     for (const button of Object.values(this.buttons)) button.setAttribute('aria-expanded', 'false');
-    const control = (label: string, text: string, action: () => void) =>
-      addButton(controls, label, text, () => {
+    const control = (label: string, content: string | Node, action: () => void) =>
+      addButton(controls, label, content, () => {
         action();
         this.announceRange();
       });
     this.zoomButtons = [
-      control('Zoom in', '+', () => this.zoomBy(ZOOM_STEP)),
-      control('Zoom out', '−', () => this.zoomBy(1 / ZOOM_STEP)),
+      control('Zoom in', icon(doc, 'M10 4v12M4 10h12'), () => this.zoomBy(ZOOM_STEP)),
+      control('Zoom out', icon(doc, 'M4 10h12'), () => this.zoomBy(1 / ZOOM_STEP)),
       control('Fit everything', 'Fit', () => this.fit()),
     ];
     this.announcer = add(this.root, 'div', 'cg-hidden');
@@ -1122,7 +1122,8 @@ export class Timeline {
     if (!this.details.isOpen || this.horizontal === this.root.classList.contains('cg-narrow'))
       return 0;
     const { offsetWidth, offsetHeight } = this.details.element;
-    return this.horizontal ? offsetWidth : offsetHeight;
+    // At the side it is a little way in from the edge.
+    return this.horizontal ? offsetWidth + 8 : offsetHeight;
   }
 
   private readonly onClick = (event: MouseEvent) => {
@@ -1879,11 +1880,14 @@ export class Timeline {
         setText(date, line);
         const about = merged ? this.mainTitles(placed.members) : events[0]!.definition.summary;
         setText(more, about ?? '');
-        if (about) button.setAttribute('aria-description', about);
-        else button.removeAttribute('aria-description');
       }
       const where = place.track.label ? ` in ${place.track.label}` : '';
-      const label = `${title.textContent}, ${date.textContent}, ${count.seen} of ${count.total}${where}`;
+      const { card: ownCard, mergedCard } = this.options.components ?? {};
+      // Says all that the card shows, in the same words, for people who use their voice.
+      const parts = [title, date, ...((merged ? mergedCard : ownCard) ? [] : [more])]
+        .map((part) => part.textContent)
+        .filter(Boolean);
+      const label = `${parts.join(', ')}, ${count.seen} of ${count.total}${where}`;
       if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
       button.classList.toggle('cg-selected', placed === selected);
       this.renderCustomCard(element, placed === selected);

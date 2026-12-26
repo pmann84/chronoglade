@@ -53,5 +53,5 @@ createTimeline(element, {
 - To change how big cards are, use `cards` in the [theme](themes.md).
 - Theme colours are available as CSS variables, such as `var(--cg-surface)`, `var(--cg-accent)` and `var(--cg-match)`.
 - A card is inside a button, so don't put links or buttons in it. Put those in `details`.
-- Screen readers get the title, date and place in the order, whatever the card shows. Era bands are hidden from them.
+- Screen readers get the title, date and place in the order, whatever the card shows. For the built-in cards they get the third line too. Era bands are hidden from them.
 - The list for screen readers doesn't use your components. Put anything that people need to know in the event's own `summary` or `description`.
