@@ -4,67 +4,169 @@
     {
       "title": "Liftoff from Kennedy Space Center",
       "date": "1969-07-16T13:32",
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        },
+        {
+          "label": "NASA: Apollo 11 mission overview",
+          "url": "https://www.nasa.gov/humans-in-space/apollo-11-mission-overview/"
+        },
+        {
+          "label": "National Air and Space Museum: Apollo 11 timeline",
+          "url": "https://airandspace.si.edu/apollo-11-timeline"
+        }
+      ]
     },
     {
       "title": "Engine burn sends Apollo 11 towards the Moon",
       "date": "1969-07-16T16:22",
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "Apollo 11 enters lunar orbit",
       "date": "1969-07-19T17:21",
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
-      "title": "Eagle separates from Columbia",
+      "title": "Eagle undocks from Columbia",
       "date": "1969-07-20T17:44",
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "Powered descent begins",
       "date": "1969-07-20T20:05",
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "First 1202 program alarm",
       "date": "1969-07-20T20:10",
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "Eagle lands on the Moon",
-      "date": "1969-07-20T20:17:40",
-      "importance": 4
+      "date": "1969-07-20T20:17:39",
+      "importance": 4,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        },
+        {
+          "label": "NASA: Apollo 11 mission overview",
+          "url": "https://www.nasa.gov/humans-in-space/apollo-11-mission-overview/"
+        },
+        {
+          "label": "National Air and Space Museum: Apollo 11 timeline",
+          "url": "https://airandspace.si.edu/apollo-11-timeline"
+        }
+      ]
     },
     {
       "title": "Neil Armstrong steps onto the surface",
       "date": "1969-07-21T02:56:15",
-      "importance": 4
+      "importance": 4,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        },
+        {
+          "label": "NASA: Apollo 11 mission overview",
+          "url": "https://www.nasa.gov/humans-in-space/apollo-11-mission-overview/"
+        },
+        {
+          "label": "National Air and Space Museum: Apollo 11 timeline",
+          "url": "https://airandspace.si.edu/apollo-11-timeline"
+        }
+      ]
     },
     {
       "title": "Buzz Aldrin joins Armstrong on the surface",
       "date": "1969-07-21T03:15",
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "Eagle lifts off from the Moon",
       "date": "1969-07-21T17:54",
-      "importance": 2
+      "importance": 2,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "Eagle docks with Columbia",
       "date": "1969-07-21T21:35",
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "Engine burn sends the crew home",
       "date": "1969-07-22T04:55",
-      "importance": 1
+      "importance": 1,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     },
     {
       "title": "Splashdown in the Pacific",
       "date": "1969-07-24T16:50",
-      "importance": 3
+      "importance": 3,
+      "links": [
+        {
+          "label": "NASA: Apollo 11 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+        }
+      ]
     }
   ]
 }
