@@ -129,6 +129,58 @@ test('pinches to zoom', async ({ page, isMobile }) => {
   await expect.poll(() => places(page)).not.toEqual(before);
 });
 
+test('drags with one finger after a pinch that ends off the timeline', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'needs a touch screen');
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: [number, number][]) =>
+    touch.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(([x, y], id) => ({ x, y, id })),
+    });
+  // Zooming in splits this card, so it goes away under the second finger.
+  const card = page.locator('.cg-merged .cg-card').last();
+  const box = (await card.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const bar = (await page.locator('.cg-bar').boundingBox())!.y + 20;
+  await send('touchStart', [x, y - 120]);
+  await send('touchMove', [x, y - 130]);
+  await send('touchMove', [x, y - 140]);
+  await send('touchStart', [x, y - 140], [x, y]);
+  for (const to of [y + 20, (y + bar) / 2, bar]) {
+    await send('touchMove', [x, y - 160], [x, to]);
+    await page.waitForTimeout(50);
+  }
+  await send('touchEnd');
+  await page.waitForTimeout(400);
+
+  const tops = () =>
+    page
+      .locator('.cg-event')
+      .evaluateAll((events) =>
+        Object.fromEntries(
+          events.map((event) => [
+            (event as HTMLElement).dataset['event']!,
+            event.getBoundingClientRect().y,
+          ]),
+        ),
+      );
+  const before = await tops();
+  await send('touchStart', [x, 300]);
+  for (const by of [15, 30, 45]) await send('touchMove', [x, 300 - by]);
+  await page.waitForTimeout(100);
+  const after = await tops();
+  await send('touchEnd');
+  // Everything moves by the same amount. A zoom would move some events further than others.
+  const moves = Object.keys(before)
+    .filter((id) => id in after)
+    .map((id) => Math.round(after[id]! - before[id]!));
+  expect(moves.length).toBeGreaterThan(1);
+  expect(new Set(moves)).toEqual(new Set([-45]));
+});
+
 test('opens an event with a click or tap', async ({ page }) => {
   const card = page.locator('.cg-event:not(.cg-merged) .cg-card').first();
   const title = await card.locator('.cg-title > span:not(.cg-mark)').textContent();

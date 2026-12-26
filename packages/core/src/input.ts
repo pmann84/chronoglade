@@ -68,12 +68,17 @@ export function connectPointer(stage: HTMLElement, target: InputTarget): () => v
   const onDown = (event: PointerEvent) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     target.stop();
+    // No other finger is down, so any that are left were lifted without the timeline hearing.
+    if (event.isPrimary) pointers.clear();
     if (pointers.size === 0) {
       dragging = false;
       travelled = 0;
     }
     velocity = 0;
-    if (pointers.size < 2) pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size >= 2) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    // The card under a second finger can go away while zooming, and its events with it.
+    if (dragging) stage.setPointerCapture?.(event.pointerId);
   };
 
   const onMove = (event: PointerEvent) => {
