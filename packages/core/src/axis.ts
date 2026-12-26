@@ -1,4 +1,4 @@
-import type { TimelineEvent, TimelineModel } from './data.js';
+import type { TimelineEvent, TimelineGap, TimelineModel } from './data.js';
 
 /**
  * What one view of the timeline shows: everything, or the events inside a
@@ -11,6 +11,8 @@ export interface Level {
   start: number;
   end: number;
   stretches: readonly LevelStretch[];
+  /** Empty times that are drawn as short breaks. */
+  gaps: readonly TimelineGap[];
   /** For each event, its place in a stretch, or null if it sits at its date. */
   slots: readonly ({ stretch: number; place: number } | null)[];
   /** How much each event matters when there isn't room for them all. */
@@ -30,6 +32,8 @@ export interface LevelStretch {
 }
 
 const HALF_DAY = 43_200;
+/** The most room that a shortened gap takes, in pixels. */
+const GAP_LENGTH = 32;
 
 /** Says which events are shown. The rest are left out of the level. */
 type Filter = (event: TimelineEvent) => boolean;
@@ -60,6 +64,7 @@ export function focusLevel(
       start: dated.length ? start : 0,
       end: dated.length ? start : 0,
       stretches: [{ time: -Infinity, before: true, count: shown.length }],
+      gaps: [],
       slots: shown.map((_, place) => ({ stretch: 0, place })),
       ordered: true,
       ...details(shown),
@@ -96,7 +101,10 @@ function buildLevel(
     start -= HALF_DAY;
     end += HALF_DAY;
   }
-  return { title, events: shown, start, end, stretches, slots, ordered, ...details(shown) };
+  const gaps = model.gaps
+    .map((gap) => ({ start: Math.max(gap.start, start), end: Math.min(gap.end, end) }))
+    .filter((gap) => gap.end > gap.start);
+  return { title, events: shown, start, end, stretches, gaps, slots, ordered, ...details(shown) };
 }
 
 function details(events: readonly TimelineEvent[]) {
@@ -106,19 +114,35 @@ function details(events: readonly TimelineEvent[]) {
   };
 }
 
+/** The zoom that makes a level's dated time a certain length, with its gaps shortened. */
+export function scaleToFit({ start, end, gaps }: Level, length: number): number {
+  let short = [...gaps];
+  for (;;) {
+    const skipped = short.reduce((sum, gap) => sum + gap.end - gap.start, 0);
+    const scale =
+      Math.max(length - short.length * GAP_LENGTH, 1) / Math.max(end - start - skipped, 1);
+    // A gap that takes less room than a break would is left as it is.
+    const still = short.filter((gap) => (gap.end - gap.start) * scale > GAP_LENGTH);
+    if (still.length === short.length) return scale;
+    short = still;
+  }
+}
+
 /** A place on the line that means the same thing at any zoom. */
 export type Point = { time: number } | { stretch: number; part: number };
 
 /**
  * Turns times into distances along the line and back, at one zoom.
  *
- * Dated time grows with the zoom, while undated stretches keep the same size
- * on screen.
+ * Dated time grows with the zoom, while undated stretches and shortened gaps
+ * keep the same size on screen.
  */
 export class Axis {
   /** The distance where each stretch starts. */
   readonly stretchStarts: number[] = [];
   readonly stretchLengths: number[];
+  /** The gaps that are shorter than they would be to scale, and by how many pixels. */
+  readonly breaks: { start: number; end: number; length: number; saved: number }[] = [];
   readonly length: number;
 
   constructor(
@@ -128,6 +152,10 @@ export class Axis {
     private readonly step: number,
   ) {
     this.stretchLengths = level.stretches.map((stretch) => stretch.count * step);
+    for (const { start, end } of level.gaps) {
+      const saved = (end - start) * scale - GAP_LENGTH;
+      if (saved > 0) this.breaks.push({ start, end, length: GAP_LENGTH, saved });
+    }
     let used = 0;
     level.stretches.forEach((stretch, i) => {
       this.stretchStarts.push(this.dated(stretch.time) + used);
@@ -138,7 +166,7 @@ export class Axis {
 
   /** Where a time falls. With `closing`, a stretch right before that time is left out. */
   at(time: number, closing = false): number {
-    let position = (time - this.level.start) * this.scale;
+    let position = this.shortened(time);
     if (time < this.level.start) return position;
     // A plain loop, because this runs for every event on every frame of a zoom.
     const { stretches, end } = this.level;
@@ -170,7 +198,7 @@ export class Axis {
       if (position < start + length) return { stretch: i, part: (position - start) / length };
       used += length;
     }
-    return { time: this.level.start + (position - used) / this.scale };
+    return { time: this.unshortened(position - used) };
   }
 
   positionOf(point: Point): number {
@@ -188,6 +216,28 @@ export class Axis {
 
   private dated(time: number): number {
     const { start, end } = this.level;
-    return (Math.min(Math.max(time, start), end) - start) * this.scale;
+    return this.shortened(Math.min(Math.max(time, start), end));
+  }
+
+  /** The distance to a time, without the undated stretches. */
+  private shortened(time: number): number {
+    let position = (time - this.level.start) * this.scale;
+    for (let i = 0; i < this.breaks.length; i++) {
+      const { start, end, saved } = this.breaks[i]!;
+      if (time <= start) break;
+      position -= time >= end ? saved : (saved * (time - start)) / (end - start);
+    }
+    return position;
+  }
+
+  private unshortened(position: number): number {
+    let distance = position;
+    for (const { start, end, length, saved } of this.breaks) {
+      const from = (start - this.level.start) * this.scale;
+      if (distance <= from) break;
+      if (distance < from + length) return start + ((distance - from) / length) * (end - start);
+      distance += saved;
+    }
+    return this.level.start + distance / this.scale;
   }
 }

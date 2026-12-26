@@ -56,8 +56,19 @@ An imprecise date is an object. It is drawn as a bar with soft edges, and `label
 | `view`      | How the timeline looks when it opens, described below.                                                                  |
 | `calendar`  | A custom calendar, described below.                                                                                     |
 | `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color" }`.                       |
+| `gaps`      | Empty times to shorten, as `{ "start", "end" }`. See [Shortening empty time](#shortening-empty-time).                   |
 | `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. A tag that isn't listed uses its id as its name. |
 | `tagGroups` | Groups of tags, as `{ "id", "label" }`. The timeline can be split into tracks by any group.                             |
+
+### Shortening empty time
+
+Time is drawn to scale, so a long time with no events can squash everything else. A gap draws the time between two dates as a short break in the line:
+
+```json
+{ "gaps": [{ "start": "2 TA", "end": "861 TA" }] }
+```
+
+The two dates stay outside the gap, so it can go from one event to the next. No event can be inside it, but eras and spans can cross it. Gaps can't overlap. Zooming in doesn't make a gap longer.
 
 ### Tags and groups
 

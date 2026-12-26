@@ -66,6 +66,12 @@ export interface EraDefinition {
   color?: string;
 }
 
+/** Everything between two dates, which stay outside it. No event can happen in between. */
+export interface GapDefinition {
+  start: string;
+  end: string;
+}
+
 export interface TagDefinition {
   id: string;
   label?: string;
@@ -84,6 +90,8 @@ export interface TimelineDefinition {
   calendar?: CalendarDefinition;
   events: EventDefinition[];
   eras?: EraDefinition[];
+  /** Empty times to shorten, so that they don't squash the rest. */
+  gaps?: GapDefinition[];
   tags?: TagDefinition[];
   tagGroups?: TagGroupDefinition[];
   /** How the timeline looks when it opens. */
@@ -162,6 +170,12 @@ export interface StretchPlace {
   before: boolean;
 }
 
+/** Empty time that is drawn as a short break in the line, in seconds. */
+export interface TimelineGap {
+  start: number;
+  end: number;
+}
+
 export interface TimelineModel {
   title: string;
   calendar: Calendar;
@@ -169,6 +183,8 @@ export interface TimelineModel {
   events: TimelineEvent[];
   eras: TimelineEra[];
   stretches: StretchPlace[];
+  /** In order, and never overlapping. */
+  gaps: TimelineGap[];
   /** The stretch of time that the events and eras cover. */
   start: number;
   end: number;
@@ -198,12 +214,13 @@ export class TimelineDataError extends Error {
 }
 
 const KNOWN_KEYS = {
-  timeline: ['title', 'calendar', 'events', 'eras', 'tags', 'tagGroups', 'view', '$schema'],
+  timeline: ['title', 'calendar', 'events', 'eras', 'gaps', 'tags', 'tagGroups', 'view', '$schema'],
   event: [
     ...['title', 'date', 'position', 'end', 'id', 'summary', 'description', 'images', 'links'],
     ...['tags', 'importance', 'color', 'icon', 'data'],
   ],
   era: ['title', 'start', 'end', 'id', 'color'],
+  gap: ['start', 'end'],
   tag: ['id', 'label', 'group', 'color', 'icon'],
   tagGroup: ['id', 'label'],
   view: ['start', 'end', 'splitBy', 'tags', 'hide'],
@@ -425,6 +442,30 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
   });
   eras.sort((a, b) => a.start - b.start);
 
+  const gaps: (TimelineGap & { path: string })[] = [];
+  list(definition.gaps, 'gaps').forEach((gap, i) => {
+    const path = `gaps[${i}]`;
+    if (!isObject(gap)) {
+      problem(path, 'must be an object.');
+      return;
+    }
+    checkKeys(gap, KNOWN_KEYS.gap, path);
+    const from = readDate(gap.start, `${path}.start`);
+    const to = readDate(gap.end, `${path}.end`);
+    if (!from || !to) return;
+    if (to.start <= from.end) {
+      problem(path, 'needs some time between its start and its end.');
+      return;
+    }
+    const inside = dated.find(({ at }) => at >= from.end && at < to.start);
+    if (inside) problem(path, `has "${inside.title}" in it. Only empty time can be shortened.`);
+    gaps.push({ start: from.end, end: to.start, path });
+  });
+  gaps.sort((a, b) => a.start - b.start);
+  gaps.forEach(({ start, path }, i) => {
+    if (i > 0 && start < gaps[i - 1]!.end) problem(path, 'overlaps another gap.');
+  });
+
   const groupLabels = new Map<string, string>();
   list(definition.tagGroups, 'tagGroups').forEach((group, i) => {
     const path = `tagGroups[${i}]`;
@@ -509,6 +550,7 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     events,
     eras,
     stretches: groups.map(({ time, before }) => ({ time, before })),
+    gaps: gaps.map(({ start, end }) => ({ start, end })),
     start,
     end,
     tags: [...tags.values()],

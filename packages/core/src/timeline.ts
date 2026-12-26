@@ -1,4 +1,4 @@
-import { PRECISIONS } from './calendar.js';
+import { PRECISIONS, type Tick } from './calendar.js';
 import { focusLevel, topLevel, type Axis, type Level } from './axis.js';
 import { parseTimeline } from './data.js';
 import { Slot, type CardProps, type Components } from './components.js';
@@ -124,7 +124,7 @@ interface BarPlace {
   row: number;
 }
 
-type PoolKind = 'era' | 'stretch' | 'tick' | 'track' | 'bar' | 'dot';
+type PoolKind = 'era' | 'stretch' | 'break' | 'tick' | 'track' | 'bar' | 'dot';
 
 interface CardElement {
   item: HTMLLIElement;
@@ -211,6 +211,7 @@ export class Timeline {
   private readonly pools: Record<PoolKind, HTMLElement[]> = {
     era: [],
     stretch: [],
+    break: [],
     tick: [],
     track: [],
     bar: [],
@@ -288,10 +289,10 @@ export class Timeline {
     };
     const era = layer(this.stage);
     this.line = add(this.stage, 'div', 'cg-line');
-    const [stretch, tick] = [layer(this.stage), layer(this.stage)];
+    const [stretch, broken, tick] = [layer(this.stage), layer(this.stage), layer(this.stage)];
     this.tracks = add(this.stage, 'div', 'cg-tracks');
     const [track, bar, dot] = [layer(this.tracks), layer(this.tracks), layer(this.tracks)];
-    this.poolLayers = { era, stretch, tick, track, bar, dot };
+    this.poolLayers = { era, stretch, break: broken, tick, track, bar, dot };
     this.list = add(this.tracks, 'ul', 'cg-events');
     this.empty = add(main, 'p', 'cg-empty', 'No events match the filters.');
     const mac = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
@@ -810,6 +811,11 @@ export class Timeline {
     const same =
       level.start === next.level.start &&
       level.end === next.level.end &&
+      level.gaps.length === next.level.gaps.length &&
+      level.gaps.every((gap, i) => {
+        const other = next.level.gaps[i]!;
+        return gap.start === other.start && gap.end === other.end;
+      }) &&
       level.stretches.length === next.level.stretches.length &&
       level.stretches.every((stretch, i) => stretch.count === next.level.stretches[i]!.count);
     if (same) return next.clamp(camera);
@@ -1369,6 +1375,7 @@ export class Timeline {
 
     this.renderEras(eras.items, breadth);
     this.renderStretches(axis, lineAt, band);
+    this.renderBreaks(axis, lineAt);
     this.renderTicks(axis, lineAt, band);
     this.renderTracks();
     this.renderSpans();
@@ -1600,15 +1607,24 @@ export class Timeline {
     });
   }
 
+  /** Marks where empty time has been shortened. */
+  private renderBreaks(axis: Axis, lineAt: number) {
+    const { left } = this.current.camera;
+    const shown = axis.breaks
+      .map(({ start, length }) => ({ from: axis.at(start) - left, length }))
+      .filter(({ from, length }) => from + length > 0 && from < this.length);
+    const nodes = this.pool('break', shown.length);
+    shown.forEach(({ from, length }, i) => {
+      setBox(nodes[i]!, this.horizontal, from + length / 2 - 5, lineAt - 7, 10, 14);
+    });
+  }
+
   private renderTicks(axis: Axis, lineAt: number, band: number) {
     const { level, camera } = this.current;
     const { horizontal } = this;
     const gap = TICK_GAP[horizontal ? 'horizontal' : 'vertical'];
     const { start, end } = this.datesInView();
-    const ticks =
-      level.ordered || start === end
-        ? []
-        : this.model.calendar.ticks(start, end, gap / camera.scale);
+    const ticks = level.ordered || start === end ? [] : this.ticksBetween(axis, start, end, gap);
     const nodes = this.pool('tick', ticks.length);
     ticks.forEach((tick, i) => {
       const node = nodes[i]!;
@@ -1620,6 +1636,29 @@ export class Timeline {
         ? `translate(-50%, ${(band - 16) / 2 + 2}px)`
         : 'translate(8px, -50%)';
     });
+  }
+
+  /** The marks for the dates on screen, without any for shortened gaps. */
+  private ticksBetween(axis: Axis, start: number, end: number, gap: number): Tick[] {
+    const { calendar } = this.model;
+    const ticks: Tick[] = [];
+    let from = start;
+    for (const skipped of [...axis.breaks, { start: end, end }]) {
+      const to = Math.min(skipped.start, end);
+      if (to > from) {
+        for (const tick of calendar.ticks(from, to, gap / axis.scale)) {
+          const last = ticks[ticks.length - 1];
+          // The marks on either side of a break can be too close together.
+          if (last && axis.at(tick.time) - axis.at(last.time) < gap * 0.7) {
+            if (last.major || !tick.major) continue;
+            ticks.pop();
+          }
+          ticks.push(tick);
+        }
+      }
+      from = Math.max(from, skipped.end);
+    }
+    return ticks;
   }
 
   /** Finds rows for spans and imprecise dates, which are drawn as bars beside the line. */

@@ -70,6 +70,10 @@ const CSS = `
 .cg-stretch span { position: absolute; z-index: 1; color: var(--cg-muted); font-size: 12px; font-style: italic; }
 [data-direction='horizontal'] .cg-stretch span { left: 50%; top: 0; }
 [data-direction='vertical'] .cg-stretch span { left: 0; top: 50%; }
+/* Two strokes with a hole between them, across the line. */
+.cg-break { position: absolute; background: var(--cg-background); border: 0 solid var(--cg-line); }
+[data-direction='horizontal'] .cg-break { border-inline-width: 2px; transform: skewX(-20deg); }
+[data-direction='vertical'] .cg-break { border-block-width: 2px; transform: skewY(-20deg); }
 .cg-tracks { position: absolute; overflow: clip; }
 .cg-track { position: absolute; border: 0 solid var(--cg-line); }
 .cg-track::before { content: ''; position: absolute; background: var(--cg-line); }

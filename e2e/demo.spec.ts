@@ -47,6 +47,20 @@ test('counts every press when zooming quickly', async ({ page }) => {
   await expect.poll(() => places(page)).toEqual(slowly);
 });
 
+test('shortens empty time to a break in the line', async ({ page }) => {
+  const breaks = page.locator('.cg-break');
+  await expect(breaks.first()).toBeVisible();
+  // Dates inside a break get no marks, however far in it zooms.
+  await stage(page).focus();
+  await page.keyboard.press('Home');
+  for (let i = 0; i < 12; i++) await page.keyboard.press('+');
+  await page.waitForTimeout(400);
+  expect(await page.locator('.cg-tick').count()).toBeLessThan(60);
+  await page.getByRole('button', { name: 'Fit everything' }).click();
+  await choose(page, 'Timeline', 'world-war-2');
+  await expect(breaks).toHaveCount(0);
+});
+
 test('finishes a move when something interrupts it', async ({ page }) => {
   const everything = await places(page);
   const zoomIn = page.getByRole('button', { name: 'Zoom in' });
