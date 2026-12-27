@@ -217,6 +217,9 @@ const CSS = `
   background: var(--cg-surface);
 }
 .cg-trail ol { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0 4px; list-style: none; font-size: 13px; }
+.cg-trail .cg-return { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-away > :not(.cg-return) { display: none; }
+.cg-away > .cg-return { display: block; }
 .cg-trail li { color: var(--cg-muted); }
 .cg-trail li + li::before { content: '›'; padding: 0 6px; }
 /* Deep inside merged cards, a phone has no room for every step. */

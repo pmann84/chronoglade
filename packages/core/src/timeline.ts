@@ -13,7 +13,7 @@ import { Options, READ, SearchBar } from './panels.js';
 import { ERA_ROW, needsOneColumn, needsOneSide, placeEras, placeTracks } from './places.js';
 import { scrollTo, type Places } from './places.js';
 import { Reader } from './reading.js';
-import type { OpenLevel, Scene } from './scene.js';
+import type { OpenLevel, Scene, Visit } from './scene.js';
 import { SearchIndex } from './search.js';
 import { addStyles } from './styles.js';
 import { hideAllBut, splitIntoTracks, tagFilter, withoutTag, type Track } from './tags.js';
@@ -21,6 +21,8 @@ import { Look, removeTheme } from './theme.js';
 import { Viewport, type Camera, type View } from './viewport.js';
 
 const ZOOM_STEP = 1.6;
+/** How long opening a merged card takes, in milliseconds. It goes further than a zoom button does. */
+const VISIT_TIME = 420;
 /** How near to a dot a tap on the line has to be, in pixels. */
 const TAP_REACH = 22;
 /** How far in a tap on several dots zooms. */
@@ -50,6 +52,8 @@ export class Timeline {
   private readonly bar: HTMLElement;
   private readonly trailBar: HTMLElement;
   private readonly trail: HTMLElement;
+  /** Goes back to the merged card that was opened, once it is out of sight. */
+  private readonly returnButton: HTMLButtonElement;
   private readonly stage: HTMLElement;
   private readonly backdrop: Backdrop;
   private readonly cards: Cards;
@@ -125,6 +129,8 @@ export class Timeline {
     addButton(this.trailBar, 'Back', '‹ Back', () => this.back());
     addButton(this.trailBar, 'Back to top', '« Top', () => this.backToTop());
     this.trail = add(this.trailBar, 'ol');
+    this.returnButton = addButton(this.trailBar, 'Return', '', () => this.returnToVisit());
+    this.returnButton.classList.add('cg-return');
 
     const body = add(this.root, 'div', 'cg-body');
     this.body = body;
@@ -237,7 +243,13 @@ export class Timeline {
     });
 
     this.observer =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.resize());
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            // Opening a merged card has already made room for the way back.
+            const { width, height } = this.measure();
+            if (width !== this.size.width || height !== this.size.height) this.resize();
+          });
     this.observer?.observe(this.stage);
     this.describe();
     this.render();
@@ -257,7 +269,7 @@ export class Timeline {
 
   /** How many merged cards have been opened, one inside the other. */
   get depth(): number {
-    return this.levels.length - 1;
+    return this.levels.reduce((sum, { visits }) => sum + visits.length, this.levels.length - 1);
   }
 
   /** Changes any of the options. New data keeps the current view when it still makes sense. */
@@ -428,6 +440,7 @@ export class Timeline {
 
   /** Shows everything in the current view. */
   fit(): void {
+    this.setVisits([]);
     this.animateTo(this.current.viewport.fit);
     this.current.fitted = true;
   }
@@ -442,9 +455,13 @@ export class Timeline {
     if (to <= from) throw new RangeError(`"${end}" is before "${start}".`);
     // A merged card that is open may have nothing at that time.
     const inside = ({ start, end }: Level) => from <= end && to > start;
-    let depth = this.depth;
-    while (depth > 0 && !inside(this.levels[depth]!.level)) depth--;
-    if (depth < this.depth) this.returnTo(depth);
+    let last = this.levels.length - 1;
+    while (last > 0 && !inside(this.levels[last]!.level)) last--;
+    if (last < this.levels.length - 1) this.returnTo(last);
+    const { level, visits } = this.current;
+    const holds = ({ first, last }: Visit) =>
+      from <= level.events[last]!.end && to > level.events[first]!.start;
+    this.setVisits(visits.filter(holds));
     this.animateTo(this.current.viewport.show({ start: from, end: to }));
   }
 
@@ -480,12 +497,15 @@ export class Timeline {
 
   /** Leaves the merged card that is open and returns to where it was opened from. */
   back(): void {
-    if (this.depth > 0) this.returnTo(this.depth - 1);
+    const { visits } = this.current;
+    if (visits.length > 0) this.leaveVisits(visits.length - 1);
+    else if (this.levels.length > 1) this.returnTo(this.levels.length - 2);
   }
 
   /** Leaves every open merged card and returns to the whole timeline. */
   backToTop(): void {
-    if (this.depth > 0) this.returnTo(0);
+    if (this.levels.length > 1) this.returnTo(0);
+    if (this.current.visits.length > 0) this.leaveVisits(0);
   }
 
   /** Removes the timeline from the page. */
@@ -561,6 +581,7 @@ export class Timeline {
       fitted: true,
       selected: null,
       selectedTrack: '',
+      visits: [],
     };
   }
 
@@ -610,7 +631,10 @@ export class Timeline {
     if (viewport.level === open.level) {
       const same = (part: keyof typeof frame) => before[part] === frame[part];
       if (same('length') && same('cardLength') && same('single')) return;
-      open.camera = open.fitted ? viewport.fit : viewport.carryOver(open.viewport, open.camera);
+      for (const place of [open, ...open.visits.map((visit) => visit.before)]) {
+        const { fitted, camera } = place;
+        place.camera = fitted ? viewport.fit : viewport.carryOver(open.viewport, camera);
+      }
     }
     open.viewport = viewport;
   }
@@ -681,6 +705,7 @@ export class Timeline {
           next = this.startingLevel();
         }
       }
+      next.visits = this.carryVisits(old, next);
       if (next.level.events.some((event) => event.id === old.selected)) {
         next.selected = old.selected;
         next.selectedTrack = old.selectedTrack;
@@ -706,6 +731,21 @@ export class Timeline {
     if (same) return next.clamp(camera);
     const middle = viewport.axis(camera.scale).timeAt(camera.left + viewport.frame.length / 2);
     return next.centreOn(camera.scale, middle);
+  }
+
+  /** The merged cards that were opened, without the events that are gone. */
+  private carryVisits(old: OpenLevel, next: OpenLevel): Visit[] {
+    return old.visits.flatMap((visit) => {
+      const has = ({ id }: TimelineEvent) => visit.ids.has(id);
+      const first = next.level.events.findIndex(has);
+      if (first < 0) return [];
+      const { before } = visit;
+      const camera = before.fitted
+        ? next.viewport.fit
+        : this.keepPlace({ ...old, camera: before.camera }, next.viewport);
+      const last = next.level.events.findLastIndex(has);
+      return [{ ...visit, first, last, before: { ...before, camera } }];
+    });
   }
 
   private isOn(control: keyof TimelineControls): boolean {
@@ -764,8 +804,10 @@ export class Timeline {
     const { level, selected } = this.current;
     const { view } = this;
     const top = this.levels[0]!;
+    const deeper = this.levels.length > 1;
     this.levels.length = 1;
-    if (!level.ordered) {
+    top.visits = [];
+    if (deeper && !level.ordered) {
       top.camera = top.viewport.show(view);
       top.fitted = false;
     }
@@ -893,10 +935,14 @@ export class Timeline {
     );
     this.trailBar.hidden = this.reading || this.depth === 0;
     this.empty.hidden = count > 0;
+    const titles = this.levels.flatMap(({ level, visits }) => [
+      level.title,
+      ...visits.map((visit) => visit.title),
+    ]);
     this.trail.replaceChildren(
-      ...this.levels.map((open, i) => {
+      ...titles.map((title, i) => {
         const item = this.stage.ownerDocument.createElement('li');
-        item.textContent = open.level.title;
+        item.textContent = title;
         if (i === this.depth) item.setAttribute('aria-current', 'location');
         return item;
       }),
@@ -948,7 +994,7 @@ export class Timeline {
     return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   }
 
-  private animateTo(target: Camera) {
+  private animateTo(target: Camera, time = 220) {
     this.stop();
     const open = this.current;
     if (this.reducedMotion || this.length === 0) {
@@ -960,7 +1006,7 @@ export class Timeline {
     const began = performance.now();
     this.target = target;
     const step = (now: number) => {
-      const t = Math.min(Math.max((now - began) / 220, 0), 1);
+      const t = Math.min(Math.max((now - began) / time, 0), 1);
       const wasFitted = open.fitted;
       this.moveTo(viewport.between(from, target, 1 - (1 - t) ** 3));
       open.fitted = wasFitted;
@@ -1123,18 +1169,72 @@ export class Timeline {
     });
   }
 
-  /** Opens a merged card, which then takes over the whole area. */
+  /** Opens a merged card, by zooming in on its events until they come apart. */
   private focusOn(card: TrackCard) {
-    this.stop();
-    const { level } = this.current;
+    this.settle();
+    const { level, viewport, camera, fitted, selected, selectedTrack, visits } = this.current;
     const events = card.members.map((index) => level.events[index]!);
     const title = rangeOf(this.model.calendar, events);
+    const [first, last] = [card.members[0]!, card.members[card.members.length - 1]!];
+    if (viewport.spread(first, last)) {
+      const ids = new Set(events.map((event) => event.id));
+      if (this.opened !== null && !ids.has(this.opened)) this.close();
+      const before = { camera, fitted, selected, selectedTrack };
+      // It may be somewhere else than the ones that were opened before it.
+      const around = visits.filter((visit) => events.some((event) => visit.ids.has(event.id)));
+      this.current.selected = null;
+      this.setVisits([...around, { title, ids, first, last, before }]);
+      this.returnToVisit();
+      this.announce(`Zoomed in on ${events.length} events, ${title}`);
+      return;
+    }
+    // Zooming can't separate them, so they are spread out on their own.
     // Spreading them out by date would only merge them all again.
     const ordered = events.length === level.events.length;
     this.levels.push(this.openLevel(focusLevel(this.model, title, events, ordered), events));
     this.changeLevel();
     this.stage.focus({ preventScroll: true });
     this.announce(`Focused on ${events.length} events, ${title}`);
+  }
+
+  /** Changes which merged cards are open on the line. */
+  private setVisits(visits: Visit[]) {
+    if (visits.length === 0 && this.current.visits.length === 0) return;
+    this.settle();
+    this.current.visits = visits;
+    this.describe();
+    // The trail takes up room.
+    this.resize();
+  }
+
+  /** Shows the merged card that was opened last, from wherever the view is now. */
+  private returnToVisit() {
+    const { visits, viewport } = this.current;
+    const visit = visits[visits.length - 1];
+    const camera = visit && viewport.spread(visit.first, visit.last);
+    if (camera) this.animateTo(camera, VISIT_TIME);
+    this.stage.focus({ preventScroll: true });
+  }
+
+  /** Goes back to where the view was before a merged card was opened, with that card selected. */
+  private leaveVisits(index: number) {
+    const { viewport: old, visits } = this.current;
+    const { before } = visits[index]!;
+    const focused = this.root.contains(this.stage.ownerDocument.activeElement);
+    this.setVisits(visits.slice(0, index));
+    this.current.selected = before.selected;
+    this.current.selectedTrack = before.selectedTrack;
+    // The timeline is a different size without the trail.
+    const { viewport } = this.current;
+    const camera = viewport === old ? before.camera : viewport.carryOver(old, before.camera);
+    this.animateTo(before.fitted ? viewport.fit : camera, VISIT_TIME);
+    this.current.fitted = before.fitted;
+    if (focused) {
+      this.stage.focus({ preventScroll: true });
+      this.cards.focus(this.current);
+    }
+    this.reportState();
+    this.announceRange();
   }
 
   private returnTo(depth: number) {
@@ -1290,6 +1390,7 @@ export class Timeline {
     this.cards.render(scene, places);
     this.backdrop.render(scene, eras.items, places, this.cards.placed);
 
+    this.renderReturn(scene);
     const label = this.rangeInView();
     this.range.textContent = label;
     if (!this.overview.element.hidden) {
@@ -1301,6 +1402,21 @@ export class Timeline {
     if (this.reported?.start !== view.start || this.reported.end !== view.end) {
       this.reported = view;
       if (!level.ordered) this.options.onViewChange?.({ ...view });
+    }
+  }
+
+  /** Offers the way back to the merged card that is open, once all of it is off screen. */
+  private renderReturn({ axis, length }: Scene) {
+    const { visits, camera } = this.current;
+    const visit = visits[visits.length - 1];
+    const away =
+      visit !== undefined &&
+      !this.target &&
+      (axis.eventAt(visit.last) < camera.left || axis.eventAt(visit.first) > camera.left + length);
+    if (this.trailBar.classList.toggle('cg-away', away)) {
+      const label = `Return to ${visit!.title}`;
+      this.returnButton.setAttribute('aria-label', label);
+      this.returnButton.textContent = label;
     }
   }
 

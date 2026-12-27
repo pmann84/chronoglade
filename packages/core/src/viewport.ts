@@ -29,6 +29,9 @@ export class Viewport {
   readonly fit: Camera;
   /** The axis when everything fits. The overview strip is a smaller copy of it. */
   readonly fitAxis: Axis;
+  /** The room before the first event and after the last one, when they fill the screen. */
+  private readonly before: number;
+  private readonly after: number;
   private readonly step: number;
   private readonly minScale: number;
   private readonly maxScale: number;
@@ -42,6 +45,8 @@ export class Viewport {
     const before = Math.max(16, length * 0.05);
     // Cards run on past their event, so the end needs more room than the start.
     const after = Math.max(before, Math.min(cardLength, length * 0.25));
+    this.before = before;
+    this.after = after;
     const room = Math.max(length - before - after, 1);
     const count = level.stretches.reduce((sum, stretch) => sum + stretch.count, 0);
     // Undated events never take more than half the screen unless there is nothing else.
@@ -99,6 +104,21 @@ export class Viewport {
     return this.clamp({ scale: near.scale, left: this.axis(near.scale).at(start) - spare });
   }
 
+  /**
+   * The camera that fills the screen with the events from `first` to `last`, by index.
+   * Returns null if they stay too close together to tell apart, however far in it goes.
+   */
+  spread(first: number, last: number): Camera | null {
+    const lengthAt = (scale: number) => {
+      const axis = new Axis(this.level, scale, this.step);
+      return axis.eventAt(last) - axis.eventAt(first);
+    };
+    const { length, cardLength } = this.frame;
+    const scale = this.solve(lengthAt, Math.max(length - this.before - this.after, 1));
+    if (lengthAt(scale) <= cardLength) return null;
+    return this.clamp({ scale, left: this.axis(scale).eventAt(first) - this.before });
+  }
+
   /** Where the edges of the screen fall, as distances along {@link fitAxis}. */
   edges(camera: Camera): { from: number; to: number } {
     const axis = this.axis(camera.scale);
@@ -127,15 +147,15 @@ export class Viewport {
     return this.clamp({ scale, left: this.axis(scale).positionOf(start) });
   }
 
-  /** Finds the zoom that makes something fill the screen, given its length at each zoom. */
-  private solve(lengthAt: (scale: number) => number): number {
+  /** Finds the zoom that gives something a length, by default the screen's, from its length at each zoom. */
+  private solve(lengthAt: (scale: number) => number, length = this.frame.length): number {
     let low = this.minScale * 0.7;
     let high = this.maxScale;
     // Halves the gap between two zooms until they meet. It is in steps because the
     // stretches keep their size while everything around them grows.
     for (let i = 0; i < 50; i++) {
       const middle = Math.sqrt(low * high);
-      if (lengthAt(middle) < this.frame.length) low = middle;
+      if (lengthAt(middle) < length) low = middle;
       else high = middle;
     }
     return high;

@@ -21,6 +21,8 @@ async function choose(
 
 /** Opens merged cards until every event in view has its own card. A phone may start with none. */
 async function openMerged(page: Page) {
+  // Otherwise the cards are still moving when the next one is opened.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const merged = page.locator('.cg-merged .cg-card');
   for (let depth = 0; (await merged.count()) > 0; depth++) {
     expect(depth).toBeLessThan(10);
@@ -298,6 +300,7 @@ test('gives cards nearly the whole width down a phone', async ({ page, isMobile 
 });
 
 test('opens merged cards inside each other and comes back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   // It has enough events for merged cards inside merged cards on any size of screen.
   await choose(page, 'Timeline', 'stress-test');
   const merged = page.locator('.cg-merged .cg-card');
@@ -305,17 +308,31 @@ test('opens merged cards inside each other and comes back', async ({ page }) => 
   await merged.last().click();
   const trail = page.getByRole('navigation', { name: 'Focused view' });
   await expect(trail.getByRole('listitem')).toHaveCount(2);
+  // The first one can be partly off screen.
   const second = await range(page).textContent();
-  await merged.first().click();
+  await merged.nth(1).click();
   await expect(trail.getByRole('listitem')).toHaveCount(3);
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(trail.getByRole('listitem')).toHaveCount(2);
   await expect(range(page)).toHaveText(second!);
-  await merged.first().click();
+  await merged.nth(1).click();
   await page.getByRole('button', { name: 'Back to top' }).click();
   await expect(trail).toBeHidden();
   await expect(range(page)).toHaveText(top!);
+});
+
+test('offers the way back to a merged card once it is off screen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await choose(page, 'Timeline', 'stress-test');
+  await page.locator('.cg-merged .cg-card').last().click();
+  const opened = await range(page).textContent();
+  await stage(page).focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeHidden();
+  await page.getByRole('button', { name: /^Return to/ }).click();
+  await expect(range(page)).toHaveText(opened!);
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
 });
 
 test('goes in and out of a merged card with the keyboard', async ({ page }) => {
@@ -332,6 +349,7 @@ test('goes in and out of a merged card with the keyboard', async ({ page }) => {
 });
 
 test('every event can be reached by opening merged cards', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await choose(page, 'Timeline', 'stress-test');
   // Always choosing the first merged card must end, not go round for ever.
   const merged = page.locator('.cg-merged .cg-card');

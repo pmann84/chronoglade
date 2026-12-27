@@ -6,6 +6,17 @@ import type { Track } from './tags.js';
 import type { Look } from './theme.js';
 import type { Camera, View, Viewport } from './viewport.js';
 
+/** A merged card that was opened by zooming in on its events. */
+export interface Visit {
+  title: string;
+  ids: ReadonlySet<string>;
+  /** Its first and last events, by index. */
+  first: number;
+  last: number;
+  /** Where the view was when it was opened, and what was selected. */
+  before: Pick<OpenLevel, 'camera' | 'fitted' | 'selected' | 'selectedTrack'>;
+}
+
 /** A level that is open, and how it was left when a deeper one was opened. */
 export interface OpenLevel {
   /** Its events, including any that are filtered out. */
@@ -19,6 +30,8 @@ export interface OpenLevel {
   selected: string | null;
   /** The track of the card that was selected, because an event can be in several. */
   selectedTrack: string;
+  /** The merged cards that were opened here, one inside the other. */
+  visits: Visit[];
 }
 
 /** Everything that one drawing of the timeline depends on. */
