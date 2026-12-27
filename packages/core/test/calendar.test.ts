@@ -129,6 +129,22 @@ describe('custom calendars', () => {
       'epochs[2].countsDown',
     ]);
   });
+
+  it('lists mistakes in the months, and in epochs that repeat', () => {
+    const paths = (definition: object) =>
+      custom(definition as CalendarDefinition).problems.map((p) => p.path);
+    const epochs = [{ id: 'TA' }];
+    expect(paths({ epochs, months: 'First' })).toEqual(['months']);
+    expect(paths({ epochs, months: [{ days: 30 }, { name: 'Second', days: 0 }] })).toEqual([
+      'months[0].name',
+      'months[1].days',
+    ]);
+    expect(paths({ epochs, months: [{ name: 'First', days: 30 }], daysPerYear: 30 })).toEqual([
+      'daysPerYear',
+    ]);
+    expect(paths({})).toEqual(['epochs']);
+    expect(paths({ epochs: [{ id: 'TA', years: 10 }, { id: 'ta' }] })).toEqual(['epochs[1].id']);
+  });
 });
 
 describe('ranges', () => {

@@ -345,7 +345,7 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
   const ids = new Set<string>();
   const written = new Set<unknown>();
   for (const items of [definition.events, definition.eras]) {
-    if (Array.isArray(items)) for (const item of items) if (isObject(item)) written.add(item['id']);
+    if (Array.isArray(items)) for (const item of items) if (isObject(item)) written.add(item.id);
   }
   /** An id for something without one, which no other id in the data can match. */
   const spareId = (id: string): string => (written.has(id) ? spareId(`${id}#`) : id);

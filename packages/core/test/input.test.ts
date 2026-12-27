@@ -29,7 +29,7 @@ describe('on the page', () => {
       return event.defaultPrevented;
     };
     const moved = () => timeline.view.start !== view.start || timeline.view.end !== view.end;
-    return { stage, wheel, moved };
+    return { stage, wheel, moved, view, now: () => timeline.view };
   };
 
   beforeEach(() => {
@@ -53,6 +53,13 @@ describe('on the page', () => {
     expect(document.querySelector<HTMLElement>('.cg-hint')!.hidden).toBe(false);
     expect(embedded.wheel({ deltaY: -100, metaKey: true })).toBe(true);
     expect(embedded.moved()).toBe(true);
+  });
+
+  it('moves along with a sideways wheel, even when embedded', () => {
+    const { wheel, view, now } = start({ embedded: true });
+    expect(wheel({ deltaX: 100 })).toBe(true);
+    expect(now().start).toBeGreaterThan(view.start);
+    expect(now().end - now().start).toBeCloseTo(view.end - view.start);
   });
 
   it('turns off the wheel and the keyboard', () => {

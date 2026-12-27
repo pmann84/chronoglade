@@ -63,7 +63,7 @@ describe('axis and viewport', () => {
   it('spreads out events that share a date when they are opened', () => {
     const same = parseTimeline({
       title: 'Same day',
-      events: [...Array(5)].map((_, i) => ({ title: `${i}`, date: '1944-06-06' })),
+      events: Array.from({ length: 5 }, (_, i) => ({ title: `${i}`, date: '1944-06-06' })),
     });
     const level = focusLevel(same, 'Day', same.events, true);
     expect(level.ordered).toBe(true);

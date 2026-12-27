@@ -83,8 +83,8 @@ test('keeps events after a break off the card before it', async ({ page }) => {
     .locator('.cg-event')
     .evaluateAll((cards) => cards.map((card) => card.getAttribute('aria-label')!));
   expect(names.filter((name) => /, 1 YT(,| – 1 YT)/.test(name))).not.toEqual([]);
-  expect(names.filter((name) => /, 1 YT – /.test(name))).toEqual([]);
-  expect(names.filter((name) => /, 1050 YT/.test(name))).toHaveLength(1);
+  expect(names.filter((name) => name.includes(', 1 YT – '))).toEqual([]);
+  expect(names.filter((name) => name.includes(', 1050 YT'))).toHaveLength(1);
 });
 
 test('finishes a move when something interrupts it', async ({ page }) => {
@@ -563,7 +563,7 @@ test('links every event in the demo timelines to a source', () => {
     const { events } = JSON.parse(readFileSync(file, 'utf8')) as {
       events: { title: string; links?: { url: string; label: string }[] }[];
     };
-    const without = events.filter(({ links }) => !links?.some(({ url }) => /^https:/.test(url)));
+    const without = events.filter(({ links }) => !links?.some(({ url }) => url.startsWith("https:")));
     expect(without.map(({ title }) => title)).toEqual([]);
   }
 });

@@ -127,6 +127,15 @@ describe('parseTimeline', () => {
     expect(problemsIn({ title: 'T' })).toEqual(['events']);
   });
 
+  it('refuses values of the wrong kind', () => {
+    const event = { title: 'A', date: '1944' };
+    const problems = (extra: object) => problemsIn({ title: 'T', events: [event], ...extra });
+    expect(problems({ eras: 'Age' })).toEqual(['eras']);
+    expect(problems({ calendar: 'gregorian' })).toEqual(['calendar']);
+    expect(problems({ events: [{ title: 'A', date: 1944 }] })).toEqual(['events[0].date']);
+    expect(problems({ calendar: { epochs: [] } })).toEqual(['calendar.epochs']);
+  });
+
   it('warns about fields it does not know', () => {
     const event = { title: 'A', date: '1944', sumary: 'typo' };
     expect(parseTimeline({ title: 'T', events: [event] }).warnings[0]!.path).toBe(

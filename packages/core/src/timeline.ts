@@ -1250,7 +1250,10 @@ export class Timeline {
     /** Goes to the nearest card in the track before or after this one. */
     const changeTrack = (by: 1 | -1) => {
       const from = this.placed[index];
-      if (!from) return go(Math.max(visible, 0));
+      if (!from) {
+        go(Math.max(visible, 0));
+        return;
+      }
       let nearest = -1;
       this.placed.forEach((card, i) => {
         if (card.track !== from.track + by) return;

@@ -204,7 +204,7 @@ export class Overview {
   };
 
   private readonly onMove = (event: PointerEvent) => {
-    if (!this.drag || event.pointerId !== this.drag.id) return;
+    if (this.drag?.id !== event.pointerId) return;
     const position = this.positionOf(event);
     if (!this.drag.moved && Math.abs(position - this.drag.pressed) < 3) return;
     this.drag.moved = true;

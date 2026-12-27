@@ -103,7 +103,7 @@ describe('on the page', () => {
   it('keeps icons out of what a screen reader says', () => {
     createTimeline(document.body, { data });
     const card = [...document.querySelectorAll('.cg-event')].find((node) =>
-      node.textContent!.includes('Tagged'),
+      node.textContent.includes('Tagged'),
     )!;
     expect(card.querySelector('.cg-mark')!.textContent).toBe('⚓');
     expect(card.getAttribute('aria-label')).toMatch(/^Tagged, 1901/);
