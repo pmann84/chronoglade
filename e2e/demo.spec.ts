@@ -37,7 +37,10 @@ test.beforeEach(async ({ page }) => {
     }),
   );
   await page.goto('/');
-  await expect(stage(page)).toBeVisible();
+  await expect(stage(page)).toHaveAccessibleName(/^Ancient Egypt,/);
+  // The demo opens on Egypt. Most tests use this one, which has breaks and its own calendar.
+  await choose(page, 'Timeline', 'middle-earth');
+  await expect(stage(page)).toHaveAccessibleName(/^The history of Middle-earth,/);
 });
 
 test('zooms with the buttons and goes back to everything', async ({ page }) => {
@@ -531,7 +534,7 @@ test('changes the theme without moving the timeline', async ({ page }) => {
 
 test('shows ancient Egypt, with where each date comes from', async ({ page }) => {
   await choose(page, 'Timeline', 'ancient-egypt');
-  await expect(stage(page)).toHaveAccessibleName(/^Ancient Egypt, 49 events\./);
+  await expect(stage(page)).toHaveAccessibleName(/^Ancient Egypt, 481 events\./);
   await expect(range(page)).toHaveText('3500 BC – AD 537');
   await stage(page).focus();
   await page.keyboard.press('End');
