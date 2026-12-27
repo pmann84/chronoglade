@@ -93,6 +93,32 @@ describe('keeping your place', () => {
     expect(range().to).toBeGreaterThanOrEqual(1200);
   });
 
+  it('stays exactly where it is when nothing that sets the scale has changed', () => {
+    const gaps = [{ start: '1960', end: '1990' }];
+    const near = events.filter(({ date }) => Number(date) <= 1960 || Number(date) >= 1990);
+    const undated: EventDefinition = { title: 'Long ago', position: 'start' };
+    const before = { ...data, events: [undated, ...near], gaps };
+    const { timeline } = start({ data: before });
+    timeline.showRange('1940', '1950');
+    const { view } = timeline;
+    timeline.update({ data: { ...before, title: 'Renamed' } });
+    expect(timeline.view).toEqual(view);
+  });
+
+  it('keeps the focus on the selected event when zooming merges its card', () => {
+    const { timeline } = start();
+    timeline.showRange('1940', '1943');
+    timeline.select('e1942');
+    const card = find('.cg-selected');
+    expect(card.classList.contains('cg-merged')).toBe(false);
+    card.focus();
+    timeline.fit();
+    timeline.update({});
+    expect(card.isConnected).toBe(false);
+    expect(document.activeElement).toBe(find('.cg-selected'));
+    expect(find('.cg-selected').classList.contains('cg-merged')).toBe(true);
+  });
+
   it('keeps the selected event while it is still there', () => {
     const { timeline } = start();
     timeline.showRange('1940', '1950');

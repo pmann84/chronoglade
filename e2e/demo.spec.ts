@@ -497,6 +497,10 @@ test('moves and zooms with the overview strip', async ({ page }) => {
   await drag(0.75, 0.5);
   await expect.poll(async () => (await place()).from).toBeCloseTo(0.25, 1);
 
+  await drag((await place()).to, 0.6);
+  await expect.poll(async () => (await place()).to).toBeCloseTo(0.6, 1);
+  expect((await place()).from).toBeCloseTo(0.25, 1);
+
   // Tapping outside the window goes there.
   await page.mouse.click(...at(0.9));
   await expect.poll(async () => (await place()).to).toBeGreaterThan(0.9);
@@ -563,7 +567,9 @@ test('links every event in the demo timelines to a source', () => {
     const { events } = JSON.parse(readFileSync(file, 'utf8')) as {
       events: { title: string; links?: { url: string; label: string }[] }[];
     };
-    const without = events.filter(({ links }) => !links?.some(({ url }) => url.startsWith("https:")));
+    const without = events.filter(
+      ({ links }) => !links?.some(({ url }) => url.startsWith('https:')),
+    );
     expect(without.map(({ title }) => title)).toEqual([]);
   }
 });

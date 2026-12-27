@@ -134,6 +134,21 @@ describe('parseTimeline', () => {
     expect(problems({ calendar: 'gregorian' })).toEqual(['calendar']);
     expect(problems({ events: [{ title: 'A', date: 1944 }] })).toEqual(['events[0].date']);
     expect(problems({ calendar: { epochs: [] } })).toEqual(['calendar.epochs']);
+    expect(problems({ view: 'all' })).toEqual(['view']);
+    expect(problems({ eras: ['Age'], gaps: ['Gap'] })).toEqual(['eras[0]', 'gaps[0]']);
+    expect(problems({ events: [{ ...event, tags: 'war', importance: 'high' }] })).toEqual([
+      'events[0].tags',
+      'events[0].importance',
+    ]);
+    const date = { earliest: '1945', latest: '1944' };
+    expect(problems({ events: [{ title: 'A', date }] })).toEqual(['events[0].date']);
+  });
+
+  it('allows a view without any dated events', () => {
+    const view = { start: '1900', end: '1950' };
+    const events = [{ title: 'A', position: 'start' as const }];
+    const model = parseTimeline({ title: 'T', events, view });
+    expect(model.start).toBeLessThan(model.end);
   });
 
   it('warns about fields it does not know', () => {
