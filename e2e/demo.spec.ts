@@ -531,7 +531,7 @@ test('changes the theme without moving the timeline', async ({ page }) => {
 
 test('shows ancient Egypt, with where each date comes from', async ({ page }) => {
   await choose(page, 'Timeline', 'ancient-egypt');
-  await expect(stage(page)).toHaveAccessibleName(/^Ancient Egypt, 49 events\./);
+  await expect(stage(page)).toHaveAccessibleName(/^Ancient Egypt, 481 events\./);
   await expect(range(page)).toHaveText('3500 BC – AD 537');
   await stage(page).focus();
   await page.keyboard.press('End');
