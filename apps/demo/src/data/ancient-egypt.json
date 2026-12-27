@@ -9940,13 +9940,16 @@
       ]
     }
   ],
+  "view": { "hide": ["spans"] },
   "eras": [
     {
+      "id": "predynastic",
       "title": "Predynastic",
       "start": "3500 BC",
       "end": "3101 BC"
     },
     {
+      "id": "early-dynastic",
       "title": "Early Dynastic",
       "start": "3100 BC",
       "end": "2687 BC",
@@ -9956,6 +9959,7 @@
       ]
     },
     {
+      "id": "old-kingdom",
       "title": "Old Kingdom",
       "start": "2686 BC",
       "end": "2182 BC",
@@ -9967,6 +9971,7 @@
       ]
     },
     {
+      "id": "first-intermediate",
       "title": "First Intermediate Period",
       "start": "2181 BC",
       "end": "2056 BC",
@@ -9976,6 +9981,7 @@
       ]
     },
     {
+      "id": "middle-kingdom",
       "title": "Middle Kingdom",
       "start": "2055 BC",
       "end": "1803 BC",
@@ -9985,6 +9991,7 @@
       ]
     },
     {
+      "id": "second-intermediate",
       "title": "Second Intermediate Period",
       "start": "1802 BC",
       "end": "1551 BC",
@@ -9994,6 +10001,7 @@
       ]
     },
     {
+      "id": "new-kingdom",
       "title": "New Kingdom",
       "start": "1550 BC",
       "end": "1070 BC",
@@ -10004,6 +10012,7 @@
       ]
     },
     {
+      "id": "third-intermediate",
       "title": "Third Intermediate Period",
       "start": "1069 BC",
       "end": "665 BC",
@@ -10014,6 +10023,7 @@
       ]
     },
     {
+      "id": "late-period",
       "title": "Late Period",
       "start": "664 BC",
       "end": "333 BC",
@@ -10025,6 +10035,7 @@
       ]
     },
     {
+      "id": "ptolemaic",
       "title": "Ptolemaic Period",
       "start": "332 BC",
       "end": "31 BC",
@@ -10034,6 +10045,7 @@
       ]
     },
     {
+      "id": "roman",
       "title": "Roman Egypt",
       "start": "30 BC",
       "end": "AD 395"

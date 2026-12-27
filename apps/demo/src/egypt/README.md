@@ -1,0 +1,1 @@
+The hieroglyphs in the `.svg` files are outlines from Noto Sans Egyptian Hieroglyphs, which is under the SIL Open Font License in `LICENSE`. `wings.svg`, `sun.svg` and `grain.svg` were drawn for this demo.

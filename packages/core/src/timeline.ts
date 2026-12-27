@@ -17,7 +17,7 @@ import type { OpenLevel, Scene, Visit } from './scene.js';
 import { SearchIndex } from './search.js';
 import { addStyles } from './styles.js';
 import { hideAllBut, splitIntoTracks, tagFilter, withoutTag, type Track } from './tags.js';
-import { Look, removeTheme } from './theme.js';
+import { Look, removeTheme, setIcon } from './theme.js';
 import { Viewport, type Camera, type View } from './viewport.js';
 
 const ZOOM_STEP = 1.6;
@@ -52,6 +52,13 @@ export class Timeline {
   private readonly bar: HTMLElement;
   private readonly trailBar: HTMLElement;
   private readonly trail: HTMLElement;
+  /** The name of the era that is open, with what the theme has to go with it. */
+  private readonly heading: {
+    box: HTMLElement;
+    image: HTMLElement;
+    name: HTMLElement;
+    dates: HTMLElement;
+  };
   /** Goes back to the merged card that was opened, once it is out of sight. */
   private readonly returnButton: HTMLButtonElement;
   private readonly stage: HTMLElement;
@@ -129,6 +136,15 @@ export class Timeline {
     addButton(this.trailBar, 'Back', '‹ Back', () => this.back());
     addButton(this.trailBar, 'Back to top', '« Top', () => this.backToTop());
     this.trail = add(this.trailBar, 'ol');
+    // The trail says the same to a screen reader.
+    const box = add(this.trailBar, 'div', 'cg-heading');
+    box.setAttribute('aria-hidden', 'true');
+    this.heading = {
+      box,
+      image: add(box, 'span', 'cg-heading-image'),
+      name: add(box, 'span', 'cg-heading-name'),
+      dates: add(box, 'span', 'cg-heading-dates'),
+    };
     this.returnButton = addButton(this.trailBar, 'Return', '', () => this.returnToVisit());
     this.returnButton.classList.add('cg-return');
 
@@ -286,6 +302,7 @@ export class Timeline {
       this.cards.clear();
       this.backdrop.clearEras();
     }
+    this.describe();
     // Only a change counts, so that other updates don't undo what someone has chosen.
     const reading = next.reading === this.options.reading ? this.reading : next.reading === true;
     const display = next.display === this.options.display ? null : (next.display ?? 'groups');
@@ -817,6 +834,7 @@ export class Timeline {
 
   private syncDisplay() {
     this.displayButton.hidden = !this.isOn('display');
+    this.root.dataset['display'] = this.display;
     this.displayButton.setAttribute('aria-pressed', String(this.display === 'groups'));
   }
 
@@ -935,6 +953,7 @@ export class Timeline {
     );
     this.trailBar.hidden = this.reading || this.depth === 0;
     this.empty.hidden = count > 0;
+    this.describeHeading();
     const titles = this.levels.flatMap(({ level, visits }) => [
       level.title,
       ...visits.map((visit) => visit.title),
@@ -947,6 +966,20 @@ export class Timeline {
         return item;
       }),
     );
+  }
+
+  /** Shows the name of the era that is open in a heading, if the theme has something for one. */
+  private describeHeading() {
+    const { visits } = this.current;
+    const visit = visits[visits.length - 1];
+    const { box, image, name, dates } = this.heading;
+    const shown = this.look.heading !== null && visit?.dates !== undefined;
+    this.trailBar.classList.toggle('cg-headed', shown);
+    box.hidden = !shown;
+    if (!shown) return;
+    setIcon(image, this.look.heading);
+    name.textContent = visit.title;
+    dates.textContent = visit.dates ?? '';
   }
 
   private panBy(pixels: number, across = 0) {
@@ -1188,7 +1221,10 @@ export class Timeline {
       // It may be somewhere else than the ones that were opened before it.
       const around = visits.filter((visit) => events.some((event) => visit.ids.has(event.id)));
       this.current.selected = null;
-      this.setVisits([...around, { title, ids, first, last, before }]);
+      this.setVisits([
+        ...around,
+        { title, dates: card.chapter?.dateLabel, ids, first, last, before },
+      ]);
       this.returnToVisit();
       this.announce(`Zoomed in on ${events.length} events, ${title}`);
       return;
@@ -1392,6 +1428,7 @@ export class Timeline {
     this.places = places;
     this.across = places.across;
     this.root.classList.toggle('cg-split', scene.split);
+    scene.look.follow(camera.left, scene.axis.scale);
     this.cards.render(scene, places);
     this.backdrop.render(scene, eras.items, places, this.cards.placed);
 

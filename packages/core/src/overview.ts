@@ -25,6 +25,8 @@ export interface OverviewContent {
 
 const DEPTH = 36;
 /** Room at each end, so that the handles are never cut off. */
+/** How many bars' worth of dates each step of the filled shape covers. */
+const SMOOTH = 6;
 const PAD = 14;
 const BIN = 2;
 /** The smallest the window is drawn, so that it can always be grabbed. */
@@ -155,6 +157,21 @@ export class Overview {
       bins.set(at, bin);
     });
     const most = Math.max(1, ...[...bins.values()].map((bin) => bin.all));
+    const across = (depth: number) => (DEPTH - 4 - depth).toFixed(1);
+    const at = (along: number, depth: number) =>
+      horizontal ? `${along} ${across(depth)}` : `${(4 + depth).toFixed(1)} ${along}`;
+    /** One shape over every date, so that it is easy to see where there are more. */
+    const area = () => {
+      let path = `M${at(PAD, 0)}`;
+      const last = Math.ceil((end - PAD) / BIN / SMOOTH);
+      for (let step = 0; step <= last; step++) {
+        let sum = 0;
+        for (let i = 0; i < SMOOTH; i++) sum += bins.get(step * SMOOTH + i)?.all ?? 0;
+        const height = 2 + (DEPTH - 14) * Math.sqrt(sum / most / SMOOTH);
+        path += `L${at(Math.min(step * SMOOTH * BIN + PAD, end), Math.min(height, DEPTH - 10))}`;
+      }
+      return `${path}L${at(end, 0)}Z`;
+    };
     const bars = (count: (bin: { all: number; found: number }) => number) => {
       let path = '';
       for (const [at, bin] of bins) {
@@ -166,7 +183,9 @@ export class Overview {
       }
       return path;
     };
-    const all = addSvg(this.picture, 'path', { d: bars((bin) => bin.all), class: 'cg-marks' });
+    const all = look.area
+      ? addSvg(this.picture, 'path', { d: area(), class: 'cg-marks cg-area' })
+      : addSvg(this.picture, 'path', { d: bars((bin) => bin.all), class: 'cg-marks' });
     if (matches) {
       all.classList.add('cg-faded');
       addSvg(this.picture, 'path', { d: bars((bin) => bin.found), class: 'cg-marks' });

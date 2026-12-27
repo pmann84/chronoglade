@@ -1,11 +1,11 @@
 import type { Tick } from './calendar.js';
 import { Slot, type EraProps } from './components.js';
 import type { TrackCard } from './cards.js';
-import { add, setText } from './dom.js';
+import { add, addSvg, setText } from './dom.js';
 import { fade, setBox, translate } from './draw.js';
 import { BAR_ROW, bandOf, DOT_GAP, ERA_ROW, type EraPlace, type Places } from './places.js';
 import { firstEventAfter, LINE, OFFSCREEN, type Scene } from './scene.js';
-import { isImage, paint } from './theme.js';
+import { isImage, paint, type Wave } from './theme.js';
 
 type PoolKind = 'era' | 'stretch' | 'break' | 'tick' | 'track' | 'bar' | 'dot';
 
@@ -16,6 +16,8 @@ export class Backdrop {
   /** Holds what belongs to each track. The cards go in here too. */
   readonly tracks: HTMLElement;
   private readonly line: HTMLElement;
+  /** What the line was last drawn from, when it bends. */
+  private curve = '';
   private readonly layers: Record<PoolKind, HTMLElement>;
   private readonly pools: Record<PoolKind, HTMLElement[]> = {
     era: [],
@@ -53,7 +55,7 @@ export class Backdrop {
   ): void {
     const { horizontal, length, breadth } = scene;
     const { lineAt, start } = places;
-    setBox(this.line, horizontal, 0, lineAt, length, LINE);
+    this.renderLine(scene, lineAt);
     setBox(this.tracks, horizontal, 0, start, length, Math.max(breadth - start, 0));
     this.renderEras(scene, eras);
     this.renderStretches(scene, places);
@@ -62,6 +64,35 @@ export class Backdrop {
     this.renderTracks(scene, places);
     this.renderSpans(scene, places);
     this.renderDots(scene, places, cards);
+  }
+
+  private renderLine({ horizontal, length, look }: Scene, lineAt: number) {
+    const { line: width, wave } = look;
+    setBox(this.line, horizontal, 0, lineAt - (width - LINE) / 2, length, width);
+    const curve = wave
+      ? `${horizontal}:${Math.ceil(length)}:${width}:${wave.size}:${wave.length}`
+      : '';
+    if (curve !== this.curve) {
+      this.curve = curve;
+      this.line.classList.toggle('cg-curved', wave !== null);
+      this.line.replaceChildren();
+      if (wave) this.drawCurve(horizontal, length, width, wave);
+    }
+    const picture = this.line.firstElementChild as SVGElement | null;
+    if (picture) picture.style.transform = translate(horizontal, -look.phase, 0);
+  }
+
+  /** Longer than the screen by one bend at each end, so that it can move along without a gap. */
+  private drawCurve(horizontal: boolean, room: number, width: number, { size, length }: Wave) {
+    let path = '';
+    for (let along = -length; along <= room + length; along += 8) {
+      const across = (width / 2 + size * Math.sin((along / length) * 2 * Math.PI)).toFixed(2);
+      path += `${path ? 'L' : 'M'}${horizontal ? `${along} ${across}` : `${across} ${along}`}`;
+    }
+    const picture = addSvg(this.line, 'svg');
+    // The edge is a wider line underneath.
+    addSvg(picture, 'path', { d: path, class: 'cg-edge', 'stroke-width': width + 2 });
+    addSvg(picture, 'path', { d: path, 'stroke-width': width });
   }
 
   /** Forgets how long the eras' names are, because the font may have changed. */
@@ -163,6 +194,7 @@ export class Backdrop {
       const room = this.nameLength(label, horizontal);
       // A name that doesn't fit in its era is left out until there is room, not cut short.
       label.hidden = row < 0 || room > to - from;
+      node.classList.toggle('cg-unnamed', label.hidden);
       // At the end of its era, the name leaves with it.
       const along = Math.min(Math.max(-start, 0), end - start - room);
       setBox(label, horizontal, along, Math.max(row, 0) * ERA_ROW, room, ERA_ROW);
@@ -269,7 +301,8 @@ export class Backdrop {
       match: boolean;
     }[] = [];
     const small = display === 'events';
-    for (const { track, lineAt } of places.tracks) {
+    // In groups, the rings of the cards stand for every event.
+    for (const { track, lineAt } of small || !look.rings ? places.tracks : []) {
       const first = firstEventAfter(axis, camera.left - OFFSCREEN, track.members);
       let last = -Infinity;
       for (let i = first; i < track.members.length; i++) {
@@ -287,10 +320,11 @@ export class Backdrop {
       }
     }
     // Bigger ones go on top, for the events that have a card.
-    for (const card of small ? cards : []) {
+    for (const card of small || look.rings ? cards : []) {
       const at = card.at - camera.left;
       if (at < -OFFSCREEN || at > length + OFFSCREEN) continue;
-      const { color } = look.event(level.events[card.members[0]!]!);
+      const main = level.events[card.members[0]!]!;
+      const color = (card.chapter && look.eraMark(card.chapter.id).color) ?? look.event(main).color;
       const { lineAt } = places.tracks[card.track]!;
       spots.push({ at, lineAt, color, small: false, match: false });
     }
@@ -299,7 +333,7 @@ export class Backdrop {
       paint(nodes[i]!, color);
       nodes[i]!.classList.toggle('cg-small', small);
       nodes[i]!.classList.toggle('cg-match', match);
-      nodes[i]!.style.transform = translate(horizontal, at, lineAt + LINE / 2);
+      nodes[i]!.style.transform = translate(horizontal, at, lineAt + LINE / 2 + look.bend(at));
     });
   }
 }

@@ -9,11 +9,7 @@ const stage = (page: Page) => page.getByRole('application');
 const details = (page: Page) => page.getByRole('region', { name: 'Event details' });
 
 /** On a phone, the choices are behind a button that shows the current timeline. */
-async function choose(
-  page: Page,
-  label: 'Timeline' | 'Direction' | 'Theme' | 'Layout',
-  value: string,
-) {
+async function choose(page: Page, label: 'Timeline' | 'Direction' | 'Layout', value: string) {
   const list = page.getByRole('combobox', { name: label });
   if (!(await list.isVisible())) await page.locator('header button').click();
   await list.selectOption(value);
@@ -546,21 +542,48 @@ test('moves and zooms with the overview strip', async ({ page }) => {
   await expect.poll(async () => (await place()).from).toBeLessThan(before.from);
 });
 
-test('changes the theme without moving the timeline', async ({ page }) => {
+test('gives each timeline its own look', async ({ page }) => {
   const root = page.locator('.chronoglade');
-  const background = () => root.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const background = () =>
+    root.evaluate((node) => getComputedStyle(node).getPropertyValue('--cg-background'));
+  const before = await background();
+  await expect(page.locator('.cg-curved')).toHaveCount(0);
+  await choose(page, 'Timeline', 'ancient-egypt');
+  await expect.poll(background).not.toBe(before);
+  await expect(page.locator('.cg-line path')).toHaveCount(2);
+  const artwork = page.locator('.cg-symbol img, .cg-heading img');
+  const loaded = () =>
+    artwork.evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0));
+  await expect.poll(loaded).toBe(true);
+  await choose(page, 'Timeline', 'middle-earth');
+  await expect(page.locator('.cg-line path')).toHaveCount(0);
+  await expect(page.locator('.cg-symbol img')).toHaveCount(0);
+});
+
+test('keeps rings on a line that bends', async ({ page }) => {
+  await choose(page, 'Timeline', 'ancient-egypt');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await page.waitForTimeout(400);
-  const at = await page
-    .locator('.cg-dot')
-    .evaluateAll((dots) => dots.map((d) => d.style.transform));
-  const before = await background();
-  await choose(page, 'Theme', 'night');
-  await expect.poll(background).not.toBe(before);
-  const now = await page
-    .locator('.cg-dot')
-    .evaluateAll((dots) => dots.map((d) => d.style.transform));
-  expect(now).toEqual(at);
+  const box = (await stage(page).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 70, box.y + box.height / 2 - 90, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(1200);
+  const off = await page.evaluate(() => {
+    const line = document.querySelector<SVGPathElement>('.cg-line path:last-child')!;
+    const matrix = line.getScreenCTM()!;
+    const points = Array.from({ length: Math.ceil(line.getTotalLength()) }, (_, i) =>
+      line.getPointAtLength(i).matrixTransform(matrix),
+    );
+    return [...document.querySelectorAll('.cg-dot')].map((dot) => {
+      const { x, y, width, height } = dot.getBoundingClientRect();
+      const [cx, cy] = [x + width / 2, y + height / 2];
+      return Math.min(...points.map((p) => Math.hypot(p.x - cx, p.y - cy)));
+    });
+  });
+  expect(off.length).toBeGreaterThan(0);
+  expect(Math.max(...off)).toBeLessThan(1.5);
 });
 
 test('shows ancient Egypt, with where each date comes from', async ({ page }) => {

@@ -10,6 +10,8 @@ export { parseTimeline, TimelineDataError } from './data.js';
 export type {
   DateValue,
   EraDefinition,
+  EraPart,
+  EraPartDefinition,
   EventDefinition,
   GapDefinition,
   ImageDefinition,

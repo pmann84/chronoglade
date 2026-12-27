@@ -32,6 +32,33 @@ export interface Theme {
     /** Taken in turn by the eras that don't have their own colour. */
     eras?: string[];
   };
+  /**
+   * Goes over the background colour: anything that CSS allows as a `background-image`, such as
+   * a gradient or `url(stone.png)`, or several with commas between them.
+   */
+  background?: string;
+  /** The line that the events are on. */
+  line?: {
+    /** From 1 to 16 pixels. */
+    width?: number;
+    color?: string;
+    /** A thin edge along both sides. */
+    edge?: string;
+    /** Bends it from side to side, `size` pixels each way, once in every `length` pixels. */
+    wave?: { size: number; length: number };
+  };
+  /** Every event has a dot that is filled in, or each card has a ring. */
+  dots?: 'solid' | 'ring';
+  /** What goes with the name of the group that is open. */
+  heading?: {
+    /** The address of an image, for above the name. */
+    image?: string;
+  };
+  /** How the cards for whole eras look: like other cards, or straight on the background when the
+   * timeline goes from top to bottom. From left to right, lines to other cards can cross them. */
+  groups?: 'card' | 'plain';
+  /** The strip that shows the whole timeline: a bar for each date, or one filled shape. */
+  overview?: 'bars' | 'area';
   /** Tells the browser that the background is dark, for its own lists and scroll bars. */
   dark?: boolean;
   /** CSS font families, such as "Georgia, serif". The page has to load any web fonts. */
@@ -39,6 +66,8 @@ export interface Theme {
     body?: string;
     /** For titles. The same as `body` if it is left out. */
     title?: string;
+    /** How bold titles are, from 1 to 1000, for a font that isn't made in bold. */
+    titleWeight?: number;
   };
   /** The size and shape of the cards, in pixels. */
   cards?: {
@@ -52,13 +81,24 @@ export interface Theme {
   buttons?: {
     /** How round the corners of buttons and fields are, in pixels. They are 44 pixels high. */
     corners?: number;
+    /** Puts the main buttons on a bar of their own, with space around it. */
+    floating?: boolean;
+    /** The colours of that bar. */
+    background?: string;
+    text?: string;
   };
   /** By tag id. These win over the timeline's own colours and icons. */
   tags?: Record<string, Style>;
   /** By event id. */
-  events?: Record<string, Style>;
-  /** By era id. */
-  eras?: Record<string, Pick<Style, 'color'>>;
+  events?: Record<string, Style & { /** The address of an image for its card. */ image?: string }>;
+  /** By era id. The icon goes on the card for the whole era. */
+  eras?: Record<string, Style>;
+}
+
+/** Bends the line, as the theme says. */
+export interface Wave {
+  size: number;
+  length: number;
 }
 
 export interface CardSize {
@@ -68,9 +108,23 @@ export interface CardSize {
 }
 
 const COLORS = ['background', 'surface', 'text', 'muted', 'line', 'accent', 'match'] as const;
-const PROPERTIES = [...COLORS, 'font', 'title-font', 'corners', 'button-corners'].map(
-  (name) => `--cg-${name}`,
-);
+const PROPERTIES = [
+  ...COLORS,
+  ...[
+    'font',
+    'title-font',
+    'title-weight',
+    'corners',
+    'button-corners',
+    'image',
+    'line-color',
+    'line-edge',
+  ],
+  ...['bar', 'bar-text'],
+].map((name) => `--cg-${name}`);
+/** Classes that change the shape of something, instead of a colour or a size. */
+const SHAPES = ['cg-textured', 'cg-rings', 'cg-plain-groups', 'cg-floating'];
+const DEFAULT_LINE = 2;
 const DEFAULT_CARD: CardSize = { width: 200, height: 66, gap: 10 };
 /** Smaller cards can't hold a title and a date, and bigger ones don't fit on a phone. */
 const LIMITS = { width: [80, 400], height: [44, 200], gap: [2, 60], corners: [0, 40] } as const;
@@ -98,6 +152,15 @@ export interface Mark {
 /** Works out how everything looks, from the theme first and then from the timeline's own data. */
 export class Look {
   readonly card: CardSize;
+  /** The thickness of the line, in pixels. */
+  readonly line: number;
+  readonly wave: Wave | null;
+  readonly heading: string | null;
+  readonly area: boolean;
+  readonly rings: boolean;
+  /** How far along the screen the bends in the line have moved, in pixels. */
+  phase = 0;
+  private seen = { left: 0, scale: 0 };
   private readonly tags: Map<string, Mark>;
   private readonly events = new Map<TimelineEvent, Mark>();
 
@@ -109,15 +172,21 @@ export class Look {
     for (const [name, [least, most]] of Object.entries(LIMITS)) {
       const value = cards?.[name as keyof typeof LIMITS];
       if (value === undefined) continue;
-      if (typeof value !== 'number' || !(value >= least && value <= most)) {
-        throw new RangeError(`The theme's cards.${name} must be from ${least} to ${most}.`);
-      }
+      checkRange(`cards.${name}`, value, least, most);
     }
     const round = theme.buttons?.corners;
-    const [least, most] = LIMITS.corners;
-    if (round !== undefined && !(typeof round === 'number' && round >= least && round <= most)) {
-      throw new RangeError(`The theme's buttons.corners must be from ${least} to ${most}.`);
+    if (round !== undefined) checkRange('buttons.corners', round, ...LIMITS.corners);
+    const { width = DEFAULT_LINE, wave } = theme.line ?? {};
+    checkRange('line.width', width, 1, 16);
+    if (wave) {
+      checkRange('line.wave.size', wave.size, 0, 12);
+      checkRange('line.wave.length', wave.length, 80, 2000);
     }
+    this.line = width;
+    this.wave = wave ?? null;
+    this.heading = readIcon(theme.heading?.image);
+    this.area = theme.overview === 'area';
+    this.rings = theme.dots === 'ring';
     this.card = {
       width: cards?.width ?? DEFAULT_CARD.width,
       height: cards?.height ?? DEFAULT_CARD.height,
@@ -147,8 +216,20 @@ export class Look {
     for (const name of COLORS) set(name, readColor(colors?.[name]));
     set('font', fonts?.body);
     set('title-font', fonts?.title);
+    if (fonts?.titleWeight !== undefined) {
+      checkRange('fonts.titleWeight', fonts.titleWeight, 1, 1000);
+      set('title-weight', String(fonts.titleWeight));
+    }
     if (cards?.corners !== undefined) set('corners', `${cards.corners}px`);
     if (buttons?.corners !== undefined) set('button-corners', `${buttons.corners}px`);
+    set('image', this.theme.background);
+    set('line-color', readColor(this.theme.line?.color));
+    set('line-edge', readColor(this.theme.line?.edge));
+    set('bar', readColor(buttons?.background));
+    set('bar-text', readColor(buttons?.text));
+    const { background, dots, groups } = this.theme;
+    const shapes = [Boolean(background), dots === 'ring', groups === 'plain', buttons?.floating];
+    SHAPES.forEach((name, i) => root.classList.toggle(name, shapes[i] === true));
     root.style.colorScheme = dark === undefined ? '' : dark ? 'dark' : 'light';
   }
 
@@ -179,6 +260,31 @@ export class Look {
     return events.every((event) => this.event(event).color === color) ? color : null;
   }
 
+  /** An event's own image from the theme, instead of its first photo. */
+  image(event: TimelineEvent): string | null {
+    return readIcon(own(this.theme.events, event.id)?.image);
+  }
+
+  /** What goes on the card for a whole era. */
+  eraMark(id: string | null): Mark {
+    const style = id === null ? undefined : own(this.theme.eras, id);
+    return { color: readColor(style?.color), icon: readIcon(style?.icon) };
+  }
+
+  /** Moves the bends in the line along with everything else, but leaves them alone during a zoom. */
+  follow(left: number, scale: number): void {
+    const { wave, seen } = this;
+    if (!wave) return;
+    if (scale === seen.scale) this.phase = (this.phase + left - seen.left) % wave.length;
+    this.seen = { left, scale };
+  }
+
+  /** How far the line is from its place, at a distance along the screen. */
+  bend(along: number): number {
+    const { wave } = this;
+    return wave ? wave.size * Math.sin(((along + this.phase) / wave.length) * 2 * Math.PI) : 0;
+  }
+
   /** An era's colour. Null means the default, which depends on its place in the order. */
   era(era: TimelineEra, index: number): string | null {
     const turns = this.theme.colors?.eras;
@@ -193,7 +299,14 @@ export class Look {
 /** Takes away whatever a theme put on the timeline's outer element. */
 export function removeTheme(root: HTMLElement): void {
   for (const property of PROPERTIES) root.style.removeProperty(property);
+  root.classList.remove(...SHAPES);
   root.style.colorScheme = '';
+}
+
+function checkRange(name: string, value: unknown, least: number, most: number) {
+  if (typeof value !== 'number' || !(value >= least && value <= most)) {
+    throw new RangeError(`The theme's ${name} must be from ${least} to ${most}.`);
+  }
 }
 
 /** Gives an element a colour of its own, or takes it away. */

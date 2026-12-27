@@ -38,6 +38,8 @@ interface CardElement {
   more: HTMLElement;
   /** The first image of an event, at the end of its card. */
   picture: HTMLImageElement;
+  /** What the theme has for an era, at the end of its card. */
+  symbol: HTMLSpanElement;
   /** What a custom component draws, instead of the title and date. */
   custom: Slot<CardProps> | Slot<MergedCardProps> | null;
   events: TimelineEvent[];
@@ -53,6 +55,8 @@ interface CardElement {
 }
 
 /** Without groups there are fewer cards, so that it is easy to see where each one belongs. */
+/** The longest name of an era, in letters, that gets the bigger size. */
+const LONG_NAME = 18;
 const MOST_LAYERS = 2;
 /** How many of its events a merged card names. */
 const NAMED = 3;
@@ -156,7 +160,10 @@ export class Cards {
         const color = look.shared(events);
         paint(button, color);
         button.classList.toggle('cg-colored', color !== null);
+        const era = look.eraMark(placed.chapter?.id ?? null);
         setIcon(mark, merged ? null : look.event(events[0]!).icon);
+        setIcon(element.symbol, merged ? era.icon : null);
+        if (merged && era.color) paint(button, era.color);
         element.dateLabel = merged
           ? (placed.chapter?.dateLabel ?? rangeOf(model.calendar, events))
           : events[0]!.dateLabel;
@@ -176,9 +183,11 @@ export class Cards {
         if (leads) element.text.dataset['main'] = element.main!.id;
         else delete element.text.dataset['main'];
         button.classList.toggle('cg-chapter', placed.chapter !== null);
+        button.classList.toggle('cg-long', (placed.chapter?.title.length ?? 0) > LONG_NAME);
         button.classList.toggle('cg-strip', element.main !== null);
-        const url = merged ? null : pictureOf(events[0]!, picture.ownerDocument);
+        const url = merged ? null : pictureOf(events[0]!, look, picture.ownerDocument);
         picture.hidden = url === null;
+        picture.classList.toggle('cg-art', !merged && look.image(events[0]!) !== null);
         if (url === null) picture.removeAttribute('src');
         else if (picture.src !== url) picture.src = url;
       }
@@ -195,12 +204,16 @@ export class Cards {
 
       // Not a transform: that would stop cards from covering the stems of other events.
       const at = placed.at - camera.left;
-      const { lineAt, cardDepth, barRoom, gap } = place;
+      const { cardDepth, barRoom, gap } = place;
+      // The stem starts on the line, wherever that bends, but the card doesn't move with it.
+      const bend = look.bend(at);
+      const lineAt = place.lineAt + bend;
       const [left, top] = horizontal ? [at, lineAt] : [lineAt, at];
       button.style.left = `${left.toFixed(2)}px`;
       button.style.top = `${top.toFixed(2)}px`;
       const near = placed.layer * (cardDepth + look.card.gap);
-      const across = placed.side === -1 ? -barRoom - look.card.gap - near - cardDepth : gap + near;
+      const across =
+        (placed.side === -1 ? -barRoom - look.card.gap - near - cardDepth : gap + near) - bend;
       const shift = placed.shown - placed.at;
       setBox(card, horizontal, shift - CARD_OFFSET, across, placed.size - look.card.gap, cardDepth);
       const reach = placed.side === -1 ? across + cardDepth : across;
@@ -372,6 +385,8 @@ export class Cards {
     picture.hidden = true;
     picture.addEventListener('error', () => (picture.hidden = true));
     card.append(picture);
+    const symbol = span('cg-symbol', card);
+    symbol.hidden = true;
     const text = span('cg-text', card);
     const heading = span('cg-title', text);
     const mark = span('cg-mark', heading);
@@ -393,6 +408,7 @@ export class Cards {
       date,
       more,
       picture,
+      symbol,
       custom: null,
       events: [],
       dateLabel: '',
@@ -409,6 +425,7 @@ export class Cards {
 /** Turns an era's dates into places along the line. */
 function chapterOf(
   era: Pick<Chapter, 'title' | 'dateLabel'> & {
+    id?: string;
     start: number;
     end: number;
     parts?: readonly { title: string; dateLabel: string; start: number; end: number }[];
@@ -416,6 +433,7 @@ function chapterOf(
   axis: Axis,
 ): Chapter {
   return {
+    id: era.id ?? null,
     title: era.title,
     dateLabel: era.dateLabel,
     from: axis.at(era.start),
@@ -471,7 +489,8 @@ function mainTitles({ events, importance }: Level, members: readonly number[]): 
 }
 
 /** The address of the image for an event's card, if it has one. */
-function pictureOf({ definition: { images } }: TimelineEvent, doc: Document): string | null {
+function pictureOf(event: TimelineEvent, look: Look, doc: Document): string | null {
+  const { images } = event.definition;
   const first = Array.isArray(images) ? images[0] : undefined;
-  return safeUrl(first?.thumbnail ?? first?.src, doc, 'image');
+  return safeUrl(look.image(event) ?? first?.thumbnail ?? first?.src, doc, 'image');
 }

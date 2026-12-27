@@ -109,3 +109,77 @@ describe('on the page', () => {
     expect(card.getAttribute('aria-label')).toMatch(/^Tagged, 1901/);
   });
 });
+
+describe('shapes and artwork', () => {
+  const eras: TimelineDefinition = {
+    ...data,
+    eras: [{ id: 'first', title: 'First', start: '1900', end: '1903' }],
+  };
+  const everything = {
+    background: 'linear-gradient(red, blue)',
+    line: { width: 6, color: 'teal', edge: 'white', wave: { size: 4, length: 300 } },
+    dots: 'ring',
+    groups: 'plain',
+    overview: 'area',
+    heading: { image: 'https://example.com/wings.svg' },
+    fonts: { titleWeight: 400 },
+    buttons: { floating: true, background: 'black', text: 'white' },
+    eras: { first: { color: 'red', icon: 'https://example.com/fish.svg' } },
+    events: { own: { image: 'https://example.com/sun.svg' } },
+  } as const;
+  let element: HTMLElement;
+  let timeline: ReturnType<typeof createTimeline>;
+
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400);
+    element = document.createElement('div');
+    document.body.append(element);
+    timeline = createTimeline(element, { data: eras, theme: everything });
+  });
+
+  afterEach(() => {
+    timeline.destroy();
+    element.remove();
+    vi.restoreAllMocks();
+  });
+
+  const root = () => element.querySelector<HTMLElement>('.chronoglade') ?? element;
+
+  it('are used, and all go away with the theme', () => {
+    expect(root().className).toMatch(/cg-textured.*cg-rings.*cg-plain-groups.*cg-floating/);
+    expect(root().style.getPropertyValue('--cg-title-weight')).toBe('400');
+    expect(element.querySelectorAll('.cg-line path')).toHaveLength(2);
+    expect(element.querySelector('.cg-area')).not.toBeNull();
+    timeline.update({ theme: {} });
+    expect(root().className).not.toMatch(/cg-(textured|rings|plain-groups|floating)/);
+    expect(root().getAttribute('style') ?? '').not.toContain('--cg-');
+    expect(element.querySelectorAll('.cg-line path')).toHaveLength(0);
+    expect(element.querySelector('.cg-area')).toBeNull();
+  });
+
+  it('put an event’s own artwork before its photos', () => {
+    const look = new Look(model, everything);
+    expect(look.image(event('own'))).toBe('https://example.com/sun.svg');
+    expect(look.image(event('none'))).toBeNull();
+    expect(look.eraMark('first')).toEqual({ color: 'red', icon: 'https://example.com/fish.svg' });
+    expect(look.eraMark(null)).toEqual({ color: null, icon: null });
+  });
+
+  it('bend the line along with a pan, but not with a zoom', () => {
+    const look = new Look(model, everything);
+    look.follow(0, 1);
+    const before = look.bend(110);
+    look.follow(30, 1);
+    expect(look.bend(80)).toBeCloseTo(before);
+    look.follow(500, 2);
+    expect(look.bend(80)).toBeCloseTo(before);
+  });
+
+  it('must be in range', () => {
+    expect(() => new Look(model, { line: { width: 40 } })).toThrow('line.width');
+    expect(() => new Look(model, { line: { wave: { size: 4, length: 1 } } })).toThrow(
+      'wave.length',
+    );
+  });
+});

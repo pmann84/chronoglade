@@ -2,6 +2,8 @@ import { MOST_SHIFT, placeCards, type Placed } from './layout.js';
 
 /** A stretch of the line with a name, such as an era. */
 export interface Chapter {
+  /** The era's id, or null for a part of one. */
+  id: string | null;
   title: string;
   dateLabel: string;
   /** Where it starts and ends along the line, in pixels. */
