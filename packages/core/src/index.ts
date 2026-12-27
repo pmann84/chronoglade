@@ -1,5 +1,5 @@
 export { createTimeline, Timeline } from './timeline.js';
-export type { Direction, TimelineControls, TimelineOptions, TimelineState } from './timeline.js';
+export type { Direction, TimelineControls, TimelineOptions, TimelineState } from './options.js';
 export { parseTimeline, TimelineDataError } from './data.js';
 export type {
   DateValue,

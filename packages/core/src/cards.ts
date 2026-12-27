@@ -1,0 +1,332 @@
+import type { Level } from './axis.js';
+import { Slot, type CardProps, type MergedCardProps } from './components.js';
+import type { TimelineEvent } from './data.js';
+import { rangeOf } from './dates.js';
+import { add, setText } from './dom.js';
+import { setBox } from './draw.js';
+import { placeCards, type Placed } from './layout.js';
+import type { Places } from './places.js';
+import { OFFSCREEN, type OpenLevel, type Scene } from './scene.js';
+import { safeUrl } from './text.js';
+import { paint, setIcon, type Look } from './theme.js';
+
+/** A card, and the index of the track it is in. */
+export interface TrackCard extends Placed {
+  track: number;
+}
+
+interface CardElement {
+  item: HTMLLIElement;
+  button: HTMLButtonElement;
+  stem: HTMLSpanElement;
+  card: HTMLSpanElement;
+  /** The icon, which goes before the title. */
+  mark: HTMLSpanElement;
+  title: HTMLSpanElement;
+  date: HTMLSpanElement;
+  /** The summary, or what is inside a merged card. */
+  more: HTMLElement;
+  /** The first image of an event, at the end of its card. */
+  picture: HTMLImageElement;
+  /** What a custom component draws, instead of the title and date. */
+  custom: Slot<CardProps> | Slot<MergedCardProps> | null;
+  events: TimelineEvent[];
+  dateLabel: string;
+  /** How many of its events match the search. */
+  found: number;
+  /** What its text describes. Placing the cards again makes new objects. */
+  shows: Placed | null;
+  /** Changes with the search, which changes the text of merged cards. */
+  search: unknown;
+}
+
+/** How many of its events a merged card names. */
+const NAMED = 3;
+/** The card starts this far before its event, so the stem doesn't sit on its corner. */
+export const CARD_OFFSET = 14;
+
+/** The room a card needs along the line, with the gap after it. */
+export function cardLength({ card }: Look, horizontal: boolean): number {
+  return (horizontal ? card.width : card.height) + card.gap;
+}
+
+/** The cards on the stage, and the stems that join them to the line. */
+export class Cards {
+  /** Every card at the current zoom, on screen or not. */
+  placed: readonly TrackCard[] = [];
+  /** What `placed` was worked out from. */
+  private placedKey: unknown[] = [];
+  private readonly list: HTMLElement;
+  private readonly elements = new Map<string, CardElement>();
+
+  /** `onFocusLost` is called when the card with the focus goes, and none is selected. */
+  constructor(
+    parent: HTMLElement,
+    private readonly onFocusLost: () => void,
+  ) {
+    this.list = add(parent, 'ul', 'cg-events');
+  }
+
+  /** Which card holds the selected event, or -1. */
+  selectedIndex({ selected, selectedTrack, level, tracks }: OpenLevel): number {
+    if (selected === null) return -1;
+    const event = level.events.findIndex((e) => e.id === selected);
+    const holds = (card: TrackCard) => card.members.includes(event);
+    const inTrack = this.placed.findIndex(
+      (card) => tracks[card.track]?.id === selectedTrack && holds(card),
+    );
+    return inTrack >= 0 ? inTrack : this.placed.findIndex(holds);
+  }
+
+  /** The card that holds the selected event. */
+  selected(open: OpenLevel): TrackCard | undefined {
+    return this.placed[this.selectedIndex(open)];
+  }
+
+  /** Moves the focus to the selected card. */
+  focus(open: OpenLevel): void {
+    const card = this.selected(open);
+    if (!card) return;
+    this.elements.get(this.keyOf(card, open.level))?.button.focus({ preventScroll: true });
+  }
+
+  /** Takes away every card, so that they are made again. */
+  clear(): void {
+    for (const { item, custom } of this.elements.values()) {
+      custom?.clear();
+      item.remove();
+    }
+    this.elements.clear();
+  }
+
+  render(scene: Scene, places: Places): void {
+    const { horizontal, length, look, matches, model, open, components } = scene;
+    const { level, camera } = open;
+    const along = cardLength(look, horizontal) - look.card.gap;
+    this.place(scene, places);
+    const counts = places.tracks.map(() => ({ total: 0, seen: 0 }));
+    for (const card of this.placed) counts[card.track]!.total++;
+
+    const focused = this.list.contains(this.list.ownerDocument.activeElement);
+    const selected = this.selected(open);
+    const from = camera.left - along - OFFSCREEN;
+    const to = camera.left + length + OFFSCREEN;
+    const seen = new Set<string>();
+    this.placed.forEach((placed) => {
+      const count = counts[placed.track]!;
+      count.seen++;
+      const place = places.tracks[placed.track]!;
+      // The selected card keeps its element when it is off screen, so it doesn't lose focus.
+      if ((placed.shown < from || placed.at > to) && placed !== selected) return;
+      const key = this.keyOf(placed, level);
+      seen.add(key);
+      const element = this.elementFor(key);
+      const { button, stem, card, mark, title, date, more, picture } = element;
+      const merged = placed.members.length > 1;
+      if (element.shows !== placed || element.search !== matches) {
+        element.shows = placed;
+        element.search = matches;
+        const events = placed.members.map((index) => level.events[index]!);
+        const found = matches ? events.filter((event) => matches.has(event.id)).length : 0;
+        element.events = events;
+        element.found = found;
+        button.dataset['event'] = events[0]!.id;
+        button.dataset['track'] = place.track.id;
+        button.classList.toggle('cg-merged', merged);
+        button.classList.toggle('cg-match', found > 0);
+        button.classList.toggle('cg-faded', matches !== null && found === 0);
+        const color = look.shared(events);
+        paint(button, color);
+        button.classList.toggle('cg-colored', color !== null);
+        setIcon(mark, merged ? null : look.event(events[0]!).icon);
+        setText(title, merged ? `${events.length} events` : events[0]!.title);
+        element.dateLabel = merged ? rangeOf(model.calendar, events) : events[0]!.dateLabel;
+        let line = element.dateLabel;
+        if (merged && found > 0) line = `${found} ${found === 1 ? 'match' : 'matches'}`;
+        setText(date, line);
+        const about = merged ? mainTitles(level, placed.members) : events[0]!.definition.summary;
+        setText(more, about ?? '');
+        const url = merged ? null : pictureOf(events[0]!, picture.ownerDocument);
+        picture.hidden = url === null;
+        if (url === null) picture.removeAttribute('src');
+        else if (picture.src !== url) picture.src = url;
+      }
+      const where = place.track.label ? ` in ${place.track.label}` : '';
+      const { card: ownCard, mergedCard } = components;
+      // Says all that the card shows, in the same words, for people who use their voice.
+      const parts = [title, date, ...((merged ? mergedCard : ownCard) ? [] : [more])]
+        .map((part) => part.textContent)
+        .filter(Boolean);
+      const label = `${parts.join(', ')}, ${count.seen} of ${count.total}${where}`;
+      if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+      button.classList.toggle('cg-selected', placed === selected);
+      this.renderCustom(scene, element, placed === selected);
+
+      // Not a transform: that would stop cards from covering the stems of other events.
+      const at = placed.at - camera.left;
+      const { lineAt, cardDepth, barRoom, gap } = place;
+      const [left, top] = horizontal ? [at, lineAt] : [lineAt, at];
+      button.style.left = `${left.toFixed(2)}px`;
+      button.style.top = `${top.toFixed(2)}px`;
+      const near = placed.layer * (cardDepth + look.card.gap);
+      const across = placed.side === -1 ? -barRoom - look.card.gap - near - cardDepth : gap + near;
+      const shift = placed.shown - placed.at;
+      setBox(card, horizontal, shift - CARD_OFFSET, across, along, cardDepth);
+      const reach = placed.side === -1 ? across + cardDepth : across;
+      setBox(stem, horizontal, 0, 0, 1, Math.hypot(reach, shift));
+      // It starts at the event and leans towards a card that has moved along.
+      const lean = horizontal ? Math.atan2(-shift, reach) : Math.atan2(shift, reach);
+      stem.style.transform = lean === 0 ? '' : `rotate(${lean}rad)`;
+    });
+    for (const [key, { item, custom }] of this.elements) {
+      if (seen.has(key)) continue;
+      custom?.clear();
+      item.remove();
+      this.elements.delete(key);
+    }
+    // Zooming can merge the focused card into another, or split it.
+    if (focused && !this.list.contains(this.list.ownerDocument.activeElement)) {
+      if (selected) this.focus(open);
+      else this.onFocusLost();
+    }
+  }
+
+  private keyOf(card: TrackCard, level: Level): string {
+    const first = level.events[card.members[0]!]!.id;
+    return `${card.members.length === 1 ? 'event' : 'merged'}:${card.track}:${first}`;
+  }
+
+  /** Gives every event a card. Panning keeps the zoom, so this is only needed after a zoom. */
+  private place({ axis, look, horizontal, open }: Scene, places: Places) {
+    const { level, camera, viewport, tracks } = open;
+    const key = [
+      viewport,
+      camera.scale,
+      tracks,
+      ...places.tracks.flatMap((place) => [place.layers, place.sides]),
+    ];
+    if (
+      key.length === this.placedKey.length &&
+      key.every((part, i) => part === this.placedKey[i])
+    ) {
+      return;
+    }
+    this.placedKey = key;
+    this.placed = places.tracks.flatMap(({ track, layers, sides }, index) => {
+      const { members } = track;
+      const cards = placeCards(
+        members.map((i) => axis.eventAt(i)),
+        members.map((i) => level.importance[i]!),
+        cardLength(look, horizontal),
+        layers,
+        sides,
+        axis.breaks.length > 0 ? members.map((i) => axis.sectionOf(i)) : undefined,
+      );
+      return cards.map((card) => ({
+        ...card,
+        track: index,
+        members: card.members.map((i) => members[i]!),
+      }));
+    });
+  }
+
+  /** Hands a card over to the app's own component, if it has one. */
+  private renderCustom({ components, look }: Scene, element: CardElement, selected: boolean) {
+    const { card, mergedCard } = components;
+    const { events, dateLabel, found, search } = element;
+    const event = events[0]!;
+    if (events.length > 1 ? !mergedCard : !card) return;
+    if (!element.custom) {
+      element.button.classList.add('cg-custom');
+      element.card.replaceChildren();
+      element.custom = new Slot<CardProps>(element.card);
+    }
+    if (events.length > 1) {
+      (element.custom as Slot<MergedCardProps>).show(mergedCard!, {
+        events,
+        dateLabel,
+        color: look.shared(events),
+        selected,
+        matches: search ? found : null,
+      });
+    } else {
+      const { color, icon } = look.event(event);
+      const match = search ? found > 0 : null;
+      (element.custom as Slot<CardProps>).show(card!, { event, color, icon, selected, match });
+    }
+  }
+
+  private elementFor(key: string): CardElement {
+    const existing = this.elements.get(key);
+    if (existing) return existing;
+    const doc = this.list.ownerDocument;
+    const span = (className: string, parent: HTMLElement) => {
+      const node = doc.createElement('span');
+      node.className = className;
+      parent.append(node);
+      return node;
+    };
+    const item = doc.createElement('li');
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'cg-event';
+    button.tabIndex = -1;
+    item.append(button);
+    const stem = span('cg-stem', button);
+    const card = span('cg-card', button);
+    const picture = doc.createElement('img');
+    picture.className = 'cg-picture';
+    // The details have its description, and the card's own name says what the event is.
+    picture.alt = '';
+    picture.draggable = false;
+    picture.loading = 'lazy';
+    picture.hidden = true;
+    picture.addEventListener('error', () => (picture.hidden = true));
+    card.append(picture);
+    const text = span('cg-text', card);
+    const heading = span('cg-title', text);
+    const mark = span('cg-mark', heading);
+    const title = span('', heading);
+    // Keeps the title and the date apart for anything that reads the text.
+    text.append(' ');
+    const date = span('cg-date', text);
+    text.append(' ');
+    const more = span('cg-more', text);
+    this.list.append(item);
+    const created: CardElement = {
+      item,
+      button,
+      stem,
+      card,
+      mark,
+      title,
+      date,
+      more,
+      picture,
+      custom: null,
+      events: [],
+      dateLabel: '',
+      found: 0,
+      shows: null,
+      search: null,
+    };
+    this.elements.set(key, created);
+    return created;
+  }
+}
+
+/** Names what matters most in a merged card, in the order it happened. */
+function mainTitles({ events, importance }: Level, members: readonly number[]): string {
+  return [...members]
+    .sort((a, b) => importance[b]! - importance[a]! || a - b)
+    .slice(0, NAMED)
+    .sort((a, b) => a - b)
+    .map((index) => events[index]!.title)
+    .join(' · ');
+}
+
+/** The address of the image for an event's card, if it has one. */
+function pictureOf({ definition: { images } }: TimelineEvent, doc: Document): string | null {
+  const first = Array.isArray(images) ? images[0] : undefined;
+  return safeUrl(first?.thumbnail ?? first?.src, doc, 'image');
+}
