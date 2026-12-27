@@ -51,14 +51,35 @@ An imprecise date is an object. It is drawn as a bar with soft edges, and `label
 
 ## The rest of the timeline
 
-| Field       | What it is                                                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `view`      | How the timeline looks when it opens, described below.                                                                  |
-| `calendar`  | A custom calendar, described below.                                                                                     |
-| `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color" }`.                       |
-| `gaps`      | Empty times to shorten, as `{ "start", "end" }`. See [Shortening empty time](#shortening-empty-time).                   |
-| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon" }`. A tag that isn't listed uses its id as its name. |
-| `tagGroups` | Groups of tags, as `{ "id", "label" }`. The timeline can be split into tracks by any group.                             |
+| Field       | What it is                                                                                                                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `view`      | How the timeline looks when it opens, described below.                                                                                                                                                |
+| `calendar`  | A custom calendar, described below.                                                                                                                                                                   |
+| `eras`      | Named periods, drawn as bands behind the events, as `{ "title", "start", "end", "id", "color", "parts" }`. Groups of events follow them. See [Eras and groups](#eras-and-groups).                     |
+| `gaps`      | Empty times to shorten, as `{ "start", "end" }`. See [Shortening empty time](#shortening-empty-time).                                                                                                 |
+| `tags`      | Details of each tag, as `{ "id", "label", "group", "color", "icon", "many" }`. `many` is what to call several events with the tag, such as "rulers". A tag that isn't listed uses its id as its name. |
+| `tagGroups` | Groups of tags, as `{ "id", "label" }`. The timeline can be split into tracks by any group.                                                                                                           |
+
+### Eras and groups
+
+When there isn't room for every event, those in the same era go together, and a card never has events from two eras unless there is no room for a card for each era. A long era can have shorter ones inside it, one after the other:
+
+```json
+{
+  "title": "New Kingdom",
+  "start": "1550 BC",
+  "end": "1070 BC",
+  "parts": [
+    { "title": "Eighteenth Dynasty", "start": "1550 BC", "end": "1296 BC" },
+    { "title": "Nineteenth Dynasty", "start": "1295 BC", "end": "1187 BC" },
+    { "title": "Twentieth Dynasty", "start": "1186 BC", "end": "1070 BC" }
+  ]
+}
+```
+
+Opening the era then shows its parts. They are only used when every event in the era is in one of them. Where eras overlap, groups follow the one that starts first.
+
+A short era gets more room than it would to scale while the timeline is zoomed out, so that its card fits. The overview strip is always to scale.
 
 ### Shortening empty time
 

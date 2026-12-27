@@ -1,4 +1,4 @@
-import type { TimelineEvent, TimelineGap, TimelineModel } from './data.js';
+import type { TimelineEra, TimelineEvent, TimelineGap, TimelineModel } from './data.js';
 
 /**
  * What one view of the timeline shows: everything, or the events inside a
@@ -13,6 +13,8 @@ export interface Level {
   stretches: readonly LevelStretch[];
   /** Empty times that are drawn as short breaks. */
   gaps: readonly TimelineGap[];
+  /** The eras with events in them, without any that overlap an earlier one. */
+  chapters: readonly TimelineEra[];
   /** For each event, its place in a stretch, or null if it sits at its date. */
   slots: readonly ({ stretch: number; place: number } | null)[];
   /** How much each event matters when there isn't room for them all. */
@@ -65,6 +67,7 @@ export function focusLevel(
       end: dated.length ? start : 0,
       stretches: [{ time: -Infinity, before: true, count: shown.length }],
       gaps: [],
+      chapters: [],
       slots: shown.map((_, place) => ({ stretch: 0, place })),
       ordered: true,
       ...details(shown),
@@ -104,7 +107,28 @@ function buildLevel(
   const gaps = model.gaps
     .map((gap) => ({ start: Math.max(gap.start, start), end: Math.min(gap.end, end) }))
     .filter((gap) => gap.end > gap.start);
-  return { title, events: shown, start, end, stretches, gaps, slots, ordered, ...details(shown) };
+  const chapters = ordered ? [] : chaptersOf(model, events, start, end);
+  return {
+    ...{ title, events: shown, start, end, stretches, gaps, chapters, slots, ordered },
+    ...details(shown),
+  };
+}
+
+function chaptersOf(
+  model: TimelineModel,
+  events: readonly TimelineEvent[],
+  start: number,
+  end: number,
+): TimelineEra[] {
+  const chapters: TimelineEra[] = [];
+  let last = -Infinity;
+  for (const era of model.eras) {
+    if (era.start < Math.max(last, start) || era.end > end) continue;
+    if (!events.some(({ at }) => at >= era.start && at < era.end)) continue;
+    chapters.push(era);
+    last = era.end;
+  }
+  return chapters;
 }
 
 function details(events: readonly TimelineEvent[]) {
@@ -144,17 +168,25 @@ export class Axis {
   /** The gaps that are shorter than they would be to scale, and by how many pixels. */
   readonly breaks: { start: number; end: number; length: number; saved: number }[] = [];
   readonly length: number;
+  /** The eras that are longer than they would be to scale: where they would be, and by how much. */
+  private readonly longer: { from: number; to: number; extra: number }[] = [];
 
   constructor(
     readonly level: Level,
     /** Pixels per second. */
     readonly scale: number,
     private readonly step: number,
+    /** The least room that an era gets. Zooming in soon gives them more, and then this does nothing. */
+    least = 0,
   ) {
     this.stretchLengths = level.stretches.map((stretch) => stretch.count * step);
     for (const { start, end } of level.gaps) {
       const saved = (end - start) * scale - GAP_LENGTH;
       if (saved > 0) this.breaks.push({ start, end, length: GAP_LENGTH, saved });
+    }
+    for (const { start, end } of least > 0 ? level.chapters : []) {
+      const [from, to] = [this.shortened(start), this.shortened(end)];
+      if (to - from < least) this.longer.push({ from, to, extra: least - (to - from) });
     }
     let used = 0;
     level.stretches.forEach((stretch, i) => {
@@ -166,7 +198,7 @@ export class Axis {
 
   /** Where a time falls. With `closing`, a stretch right before that time is left out. */
   at(time: number, closing = false): number {
-    let position = this.shortened(time);
+    let position = this.placed(time);
     if (time < this.level.start) return position;
     // A plain loop, because this runs for every event on every frame of a zoom.
     const { stretches, end } = this.level;
@@ -205,7 +237,7 @@ export class Axis {
       if (position < start + length) return { stretch: i, part: (position - start) / length };
       used += length;
     }
-    return { time: this.unshortened(position - used) };
+    return { time: this.unshortened(this.unplaced(position - used)) };
   }
 
   positionOf(point: Point): number {
@@ -223,7 +255,30 @@ export class Axis {
 
   private dated(time: number): number {
     const { start, end } = this.level;
-    return this.shortened(Math.min(Math.max(time, start), end));
+    return this.placed(Math.min(Math.max(time, start), end));
+  }
+
+  /** The distance to a time, with the short eras made longer. */
+  private placed(time: number): number {
+    const position = this.shortened(time);
+    let more = 0;
+    for (const { from, to, extra } of this.longer) {
+      if (position <= from) break;
+      more += position >= to ? extra : (extra * (position - from)) / (to - from);
+    }
+    return position + more;
+  }
+
+  private unplaced(position: number): number {
+    let more = 0;
+    for (const { from, to, extra } of this.longer) {
+      const past = position - more - from;
+      if (past <= 0) break;
+      const length = to - from + extra;
+      if (past < length) return from + (past / length) * (to - from);
+      more += extra;
+    }
+    return position - more;
   }
 
   /** The distance to a time, without the undated stretches. */

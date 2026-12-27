@@ -68,6 +68,14 @@ export interface EraDefinition {
   end: DateValue;
   id?: string;
   color?: string;
+  /** Shorter eras inside it, one after the other. They only decide how events are grouped. */
+  parts?: EraPartDefinition[];
+}
+
+export interface EraPartDefinition {
+  title: string;
+  start: DateValue;
+  end: DateValue;
 }
 
 /** Everything between two dates, which stay outside it. No event can happen in between. */
@@ -82,6 +90,8 @@ export interface TagDefinition {
   group?: string;
   color?: string;
   icon?: string;
+  /** What to call several events that all have it, such as "rulers". */
+  many?: string;
 }
 
 export interface TagGroupDefinition {
@@ -154,6 +164,16 @@ export interface TimelineEra {
   endEarliest: number;
   dateLabel: string;
   definition: EraDefinition;
+  /** In order. */
+  parts: EraPart[];
+}
+
+/** A shorter era inside another. */
+export interface EraPart {
+  title: string;
+  start: number;
+  end: number;
+  dateLabel: string;
 }
 
 export interface TimelineTag {
@@ -164,6 +184,7 @@ export interface TimelineTag {
   /** What the timeline suggests. The theme can say otherwise. */
   color?: string | undefined;
   icon?: string | undefined;
+  many?: string | undefined;
 }
 
 /** A place between dates where undated events go. */
@@ -223,9 +244,10 @@ const KNOWN_KEYS = {
     ...['title', 'date', 'position', 'end', 'id', 'summary', 'description', 'images', 'links'],
     ...['tags', 'importance', 'color', 'icon', 'data'],
   ],
-  era: ['title', 'start', 'end', 'id', 'color'],
+  era: ['title', 'start', 'end', 'id', 'color', 'parts'],
+  part: ['title', 'start', 'end'],
   gap: ['start', 'end'],
-  tag: ['id', 'label', 'group', 'color', 'icon'],
+  tag: ['id', 'label', 'group', 'color', 'icon', 'many'],
   tagGroup: ['id', 'label'],
   view: ['start', 'end', 'splitBy', 'tags', 'hide'],
 };
@@ -442,7 +464,27 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     requireText(era.title, `${path}.title`);
     const id = takeId(era.id, spareId(`era#${i + 1}`), path);
     const span = readSpan(era.start, era.end, `${path}.start`, `${path}.end`);
-    if (span) eras.push({ ...span, id, title: era.title, definition: era });
+    if (!span) return;
+    const parts: EraPart[] = [];
+    list(era.parts, `${path}.parts`).forEach((part, n) => {
+      const partPath = `${path}.parts[${n}]`;
+      if (!isObject(part)) {
+        problem(partPath, 'must be an object.');
+        return;
+      }
+      checkKeys(part, KNOWN_KEYS.part, partPath);
+      requireText(part.title, `${partPath}.title`);
+      const times = readSpan(part.start, part.end, `${partPath}.start`, `${partPath}.end`);
+      if (!times) return;
+      const { start, end, dateLabel } = times;
+      if (start < span.start || end > span.end) problem(partPath, `must be inside "${era.title}".`);
+      if (parts.some((other) => other.start < end && start < other.end)) {
+        problem(partPath, 'overlaps another part of the same era.');
+      }
+      parts.push({ title: part.title, start, end, dateLabel });
+    });
+    parts.sort((a, b) => a.start - b.start);
+    eras.push({ ...span, id, title: era.title, definition: era, parts });
   });
   eras.sort((a, b) => a.start - b.start);
 
@@ -486,8 +528,8 @@ export function parseTimeline(input: TimelineDefinition): TimelineModel {
     if (tags.has(tag.id)) problem(`${path}.id`, `repeats "${tag.id}".`);
     const group = tag.group ?? null;
     if (group !== null && !groupLabels.has(group)) groupLabels.set(group, group);
-    const { id, label = id, color, icon } = tag;
-    tags.set(id, { id, label, group, color, icon });
+    const { id, label = id, color, icon, many } = tag;
+    tags.set(id, { id, label, group, color, icon, many });
   });
   // Tags that events use don't have to be described.
   for (const event of [...dated, ...undated.map((entry) => entry.event)]) {

@@ -36,7 +36,7 @@ const timelines: {
   display?: Display;
   components?: Components;
 }[] = [
-  { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis', display: 'events' },
+  { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis' },
   { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: 'parchment' },
   { id: 'world-war-2', label: 'World War 2', data: worldWar2, theme: 'dispatch' },
   {

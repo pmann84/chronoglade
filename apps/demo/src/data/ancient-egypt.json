@@ -9949,47 +9949,89 @@
     {
       "title": "Early Dynastic",
       "start": "3100 BC",
-      "end": "2687 BC"
+      "end": "2687 BC",
+      "parts": [
+        { "title": "First Dynasty", "start": "3100 BC", "end": "2891 BC" },
+        { "title": "Second Dynasty", "start": "2890 BC", "end": "2687 BC" }
+      ]
     },
     {
       "title": "Old Kingdom",
       "start": "2686 BC",
-      "end": "2182 BC"
+      "end": "2182 BC",
+      "parts": [
+        { "title": "Third Dynasty", "start": "2686 BC", "end": "2614 BC" },
+        { "title": "Fourth Dynasty", "start": "2613 BC", "end": "2495 BC" },
+        { "title": "Fifth Dynasty", "start": "2494 BC", "end": "2346 BC" },
+        { "title": "Sixth Dynasty", "start": "2345 BC", "end": "2182 BC" }
+      ]
     },
     {
       "title": "First Intermediate Period",
       "start": "2181 BC",
-      "end": "2056 BC"
+      "end": "2056 BC",
+      "parts": [
+        { "title": "Seventh and Eighth Dynasties", "start": "2181 BC", "end": "2161 BC" },
+        { "title": "Ninth to Eleventh Dynasties", "start": "2160 BC", "end": "2056 BC" }
+      ]
     },
     {
       "title": "Middle Kingdom",
       "start": "2055 BC",
-      "end": "1803 BC"
+      "end": "1803 BC",
+      "parts": [
+        { "title": "Eleventh Dynasty", "start": "2055 BC", "end": "1982 BC" },
+        { "title": "Twelfth Dynasty", "start": "1981 BC", "end": "1803 BC" }
+      ]
     },
     {
       "title": "Second Intermediate Period",
       "start": "1802 BC",
-      "end": "1551 BC"
+      "end": "1551 BC",
+      "parts": [
+        { "title": "Thirteenth to Fifteenth Dynasties", "start": "1802 BC", "end": "1651 BC" },
+        { "title": "Fifteenth to Seventeenth Dynasties", "start": "1650 BC", "end": "1551 BC" }
+      ]
     },
     {
       "title": "New Kingdom",
       "start": "1550 BC",
-      "end": "1070 BC"
+      "end": "1070 BC",
+      "parts": [
+        { "title": "Eighteenth Dynasty", "start": "1550 BC", "end": "1296 BC" },
+        { "title": "Nineteenth Dynasty", "start": "1295 BC", "end": "1187 BC" },
+        { "title": "Twentieth Dynasty", "start": "1186 BC", "end": "1070 BC" }
+      ]
     },
     {
       "title": "Third Intermediate Period",
       "start": "1069 BC",
-      "end": "665 BC"
+      "end": "665 BC",
+      "parts": [
+        { "title": "Twenty-first Dynasty", "start": "1069 BC", "end": "946 BC" },
+        { "title": "Twenty-second and Twenty-third Dynasties", "start": "945 BC", "end": "748 BC" },
+        { "title": "Twenty-third to Twenty-fifth Dynasties", "start": "747 BC", "end": "665 BC" }
+      ]
     },
     {
       "title": "Late Period",
       "start": "664 BC",
-      "end": "333 BC"
+      "end": "333 BC",
+      "parts": [
+        { "title": "Twenty-sixth Dynasty", "start": "664 BC", "end": "526 BC" },
+        { "title": "Twenty-seventh Dynasty", "start": "525 BC", "end": "405 BC" },
+        { "title": "Twenty-eighth to Thirtieth Dynasties", "start": "404 BC", "end": "344 BC" },
+        { "title": "Second Persian rule", "start": "343 BC", "end": "333 BC" }
+      ]
     },
     {
       "title": "Ptolemaic Period",
       "start": "332 BC",
-      "end": "31 BC"
+      "end": "31 BC",
+      "parts": [
+        { "title": "Macedonian kings", "start": "332 BC", "end": "306 BC" },
+        { "title": "The Ptolemies", "start": "305 BC", "end": "31 BC" }
+      ]
     },
     {
       "title": "Roman Egypt",
@@ -10007,6 +10049,7 @@
     {
       "id": "rulers",
       "label": "Rulers",
+      "many": "rulers",
       "group": "subjects",
       "color": "#a87b00",
       "icon": "👑"

@@ -175,6 +175,20 @@ const CSS = `
   .cg-merged .cg-text { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; align-content: center; align-items: baseline; }
   .cg-merged .cg-more { display: -webkit-box; grid-column: 1 / 3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
 }
+/* How much more there is goes in a strip along the foot of the card. */
+.chronoglade .cg-strip .cg-card { padding: 0; }
+.cg-strip .cg-text > * { padding-inline: 13px; }
+.chronoglade .cg-strip .cg-text { display: flex; flex-flow: column nowrap; justify-content: center; gap: 0; }
+.cg-strip .cg-title { -webkit-line-clamp: 1; margin-top: auto; }
+.cg-strip .cg-date { margin-bottom: auto; }
+.chronoglade .cg-strip .cg-more { display: block; flex: none; border-top: 1px solid var(--cg-hairline); background: color-mix(in srgb, var(--cg-accent) 8%, transparent); line-height: 23px; white-space: nowrap; }
+.cg-strip.cg-colored .cg-text > * { padding-left: 21px; }
+.cg-strip.cg-colored .cg-card::before { inset-block: 8px 31px; }
+/* Too low for the strip. */
+@container cg-card (max-height: 56px) {
+  .chronoglade .cg-strip .cg-more { display: none; }
+  .cg-strip.cg-colored .cg-card::before { inset-block: 9px; }
+}
 /* Too low for two lines and the date. */
 @container cg-card (max-height: 3.3em) {
   .cg-text { flex-wrap: nowrap; }

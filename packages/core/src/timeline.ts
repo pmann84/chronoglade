@@ -1064,10 +1064,15 @@ export class Timeline {
       this.clickBeside(event);
       return;
     }
-    this.current.selected = id;
+    // A merged card opens the event it leads with, or else its events. The strip at its foot always does.
+    const strip = (event.target as Element).closest('.cg-more');
+    const lead = strip ? null : (event.target as Element).closest<HTMLElement>('[data-main]');
+    const main = lead?.dataset['main'];
+    this.current.selected = main ?? id;
     this.current.selectedTrack = target!.dataset['track'] ?? '';
     // A bar belongs to one event, even if that event's card is merged.
     if (target!.classList.contains('cg-span')) this.openEvent(id);
+    else if (main !== undefined) this.openEvent(main);
     else this.openSelected();
   };
 
@@ -1174,7 +1179,7 @@ export class Timeline {
     this.settle();
     const { level, viewport, camera, fitted, selected, selectedTrack, visits } = this.current;
     const events = card.members.map((index) => level.events[index]!);
-    const title = rangeOf(this.model.calendar, events);
+    const title = card.chapter?.title ?? rangeOf(this.model.calendar, events);
     const [first, last] = [card.members[0]!, card.members[card.members.length - 1]!];
     if (viewport.spread(first, last)) {
       const ids = new Set(events.map((event) => event.id));
