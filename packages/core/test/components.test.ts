@@ -38,7 +38,11 @@ it('draws cards with the app’s own functions, only when something changes', ()
   const mergedCard = vi.fn((element: HTMLElement, { events, matches }: MergedCardProps) => {
     element.textContent = `${events.length} / ${matches}`;
   });
-  const timeline = createTimeline(document.body, { data, components: { card, mergedCard } });
+  const timeline = createTimeline(document.body, {
+    data,
+    components: { card, mergedCard },
+    eventsOnSearch: false,
+  });
   const alpha = () => document.querySelector<HTMLElement>('[data-event="a"] .cg-card')!;
   const calls = () => card.mock.calls.filter(([, { event }]) => event.id === 'a').length;
   expect(alpha().textContent).toBe('Alpha');

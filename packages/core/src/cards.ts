@@ -1,18 +1,22 @@
 import type { Level } from './axis.js';
+import { chooseCards, rankEvents } from './choose.js';
 import { Slot, type CardProps, type MergedCardProps } from './components.js';
 import type { TimelineEvent } from './data.js';
 import { rangeOf } from './dates.js';
 import { add, setText } from './dom.js';
 import { setBox } from './draw.js';
 import { placeCards, type Placed } from './layout.js';
-import type { Places } from './places.js';
+import type { Places, TrackPlace } from './places.js';
 import { OFFSCREEN, type OpenLevel, type Scene } from './scene.js';
+import type { Track } from './tags.js';
 import { safeUrl } from './text.js';
 import { paint, setIcon, type Look } from './theme.js';
 
 /** A card, and the index of the track it is in. */
 export interface TrackCard extends Placed {
   track: number;
+  /** How many events at the same place have no card, because no zoom could make room. */
+  also: number;
 }
 
 interface CardElement {
@@ -40,6 +44,8 @@ interface CardElement {
   search: unknown;
 }
 
+/** Without groups there are fewer cards, so that it is easy to see where each one belongs. */
+const MOST_LAYERS = 2;
 /** How many of its events a merged card names. */
 const NAMED = 3;
 /** The card starts this far before its event, so the stem doesn't sit on its corner. */
@@ -56,6 +62,8 @@ export class Cards {
   placed: readonly TrackCard[] = [];
   /** What `placed` was worked out from. */
   private placedKey: unknown[] = [];
+  /** The order in which the events of each track get cards. It holds at every zoom. */
+  private readonly ranks = new WeakMap<Track, number[]>();
   private readonly list: HTMLElement;
   private readonly elements = new Map<string, CardElement>();
 
@@ -142,6 +150,7 @@ export class Cards {
         setText(title, merged ? `${events.length} events` : events[0]!.title);
         element.dateLabel = merged ? rangeOf(model.calendar, events) : events[0]!.dateLabel;
         let line = element.dateLabel;
+        if (placed.also > 0) line += `, and ${placed.also} more`;
         if (merged && found > 0) line = `${found} ${found === 1 ? 'match' : 'matches'}`;
         setText(date, line);
         const about = merged ? mainTitles(level, placed.members) : events[0]!.definition.summary;
@@ -197,12 +206,15 @@ export class Cards {
   }
 
   /** Gives every event a card. Panning keeps the zoom, so this is only needed after a zoom. */
-  private place({ axis, look, horizontal, open }: Scene, places: Places) {
+  private place(scene: Scene, places: Places) {
+    const { axis, look, horizontal, open, display, matches } = scene;
     const { level, camera, viewport, tracks } = open;
     const key = [
       viewport,
       camera.scale,
       tracks,
+      display,
+      ...(display === 'events' ? [matches, open.selected] : []),
       ...places.tracks.flatMap((place) => [place.layers, place.sides]),
     ];
     if (
@@ -212,6 +224,10 @@ export class Cards {
       return;
     }
     this.placedKey = key;
+    if (display === 'events') {
+      this.placed = places.tracks.flatMap((place, index) => this.choose(scene, place, index));
+      return;
+    }
     this.placed = places.tracks.flatMap(({ track, layers, sides }, index) => {
       const { members } = track;
       const cards = placeCards(
@@ -225,9 +241,49 @@ export class Cards {
       return cards.map((card) => ({
         ...card,
         track: index,
+        also: 0,
         members: card.members.map((i) => members[i]!),
       }));
     });
+  }
+
+  /** Gives cards to the events that matter most in one track. */
+  private choose(scene: Scene, place: TrackPlace, index: number): TrackCard[] {
+    const { axis, look, horizontal, open, matches } = scene;
+    const { level, viewport, selected } = open;
+    const { track, sides } = place;
+    const { members } = track;
+    const layers = Math.min(place.layers, MOST_LAYERS);
+    const size = cardLength(look, horizontal);
+    let order = this.ranks.get(track);
+    if (!order) {
+      order = rankEvents(
+        members.map((i) => level.importance[i]!),
+        size,
+        (zoom) => {
+          const at = viewport.axis(viewport.fit.scale * 2 ** zoom);
+          return members.map((i) => at.eventAt(i));
+        },
+      );
+      this.ranks.set(track, order);
+    }
+    if (matches) {
+      const found = (i: number) => matches.has(level.events[members[i]!]!.id);
+      order = [...order.filter(found), ...order.filter((i) => !found(i))];
+    }
+    const at = members.map((i) => axis.eventAt(i));
+    let cards = chooseCards({ at, order, size, layers, sides });
+    // The selected event always has a card. When it has one anyway, nothing moves.
+    const chosen = members.findIndex((i) => level.events[i]!.id === selected);
+    if (chosen >= 0 && !cards.some((card) => card.members[0] === chosen)) {
+      order = [chosen, ...order.filter((i) => i !== chosen)];
+      cards = chooseCards({ at, order, size, layers, sides });
+    }
+    return cards.map((card) => ({
+      ...card,
+      track: index,
+      members: card.members.map((i) => members[i]!),
+    }));
   }
 
   /** Hands a card over to the app's own component, if it has one. */

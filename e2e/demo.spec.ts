@@ -413,19 +413,19 @@ test('searches, and moves between the matches', async ({ page }) => {
   await page.keyboard.press('/');
   const box = page.getByRole('searchbox');
   await expect(box).toBeFocused();
-  // The search bar takes some room, so count the cards once it is there.
-  await page.waitForTimeout(300);
-  const cards = await page.locator('.cg-event').count();
+  await expect(page.locator('.cg-merged').first()).toBeAttached();
   await box.fill('miriel');
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 match');
-  await expect(page.locator('.cg-event')).toHaveCount(cards);
-  await expect(page.locator('.cg-match')).toHaveCount(1);
+  // The groups give way to single events while searching.
+  await expect(page.locator('.cg-merged')).toHaveCount(0);
+  await expect(page.locator('.cg-event.cg-match')).toHaveCount(1);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 of 1');
-  await expect(page.locator('.cg-match.cg-selected')).toHaveCount(1);
+  await expect(page.locator('.cg-event.cg-match.cg-selected')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expect(box).toBeHidden();
-  await expect(page.locator('.cg-match')).toHaveCount(0);
+  await expect(page.locator('.cg-event.cg-match')).toHaveCount(0);
+  await expect(page.locator('.cg-merged').first()).toBeAttached();
 });
 
 test('filters by tag', async ({ page }) => {
@@ -737,3 +737,47 @@ for (const height of [262, 340]) {
     await expect(details(page)).toBeInViewport({ ratio: 1 });
   });
 }
+
+test('shows Egypt without groups, and more cards closer in', async ({ page }) => {
+  await choose(page, 'Timeline', 'ancient-egypt');
+  const events = page.locator('.cg-event');
+  await expect(page.locator('.cg-event', { hasText: 'The Great Pyramid of Giza' })).toHaveCount(1);
+  await expect(page.locator('.cg-merged')).toHaveCount(0);
+  await expect(page.locator('.cg-event', { hasText: 'Horemheb' })).toHaveCount(0);
+
+  // Searching finds events that had no card.
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('searchbox').fill('Horemheb');
+  await expect(events.filter({ hasText: 'Horemheb' }).first()).toHaveClass(/cg-match/);
+  await page.getByRole('button', { name: 'Close search' }).click();
+
+  // The button brings the groups back.
+  const button = page.getByRole('button', { name: 'Group events' });
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(page.locator('.cg-merged').first()).toBeAttached();
+});
+
+test('never cuts the name of an era short, and zooms to it', async ({ page }) => {
+  await choose(page, 'Timeline', 'ancient-egypt');
+  const cut = () =>
+    page
+      .locator('.cg-era > span:visible')
+      .evaluateAll((names) =>
+        names
+          .filter(
+            (name) => name.scrollWidth > name.clientWidth || name.scrollHeight > name.clientHeight,
+          )
+          .map((name) => name.textContent),
+      );
+  expect(await cut()).toEqual([]);
+  const box = (await stage(page).boundingBox())!;
+  const middle =
+    (await page.locator('.chronoglade').getAttribute('data-direction')) === 'horizontal'
+      ? { x: box.x + box.width / 2, y: box.y + 8 }
+      : { x: box.x + 8, y: box.y + box.height / 2 };
+  await page.mouse.click(middle.x, middle.y);
+  await expect(page.locator('.cg-era > span:visible')).toContainText([/Period|Kingdom/]);
+  expect(await cut()).toEqual([]);
+  await expect(details(page)).toBeHidden();
+});

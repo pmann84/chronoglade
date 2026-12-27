@@ -2,6 +2,7 @@ import {
   Timeline,
   type Components,
   type Direction,
+  type Display,
   type Theme,
   type TimelineDefinition,
 } from 'chronoglade-react';
@@ -32,9 +33,10 @@ const timelines: {
   label: string;
   data: TimelineDefinition;
   theme: string;
+  display?: Display;
   components?: Components;
 }[] = [
-  { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis' },
+  { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis', display: 'events' },
   { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: 'parchment' },
   { id: 'world-war-2', label: 'World War 2', data: worldWar2, theme: 'dispatch' },
   {
@@ -100,6 +102,7 @@ export function App() {
       theme={theme}
       components={timeline.components}
       direction={direction}
+      display={timeline.display}
       embedded={inPage}
       reading={reading}
       onStateChange={(state) => setReading(state.reading)}

@@ -111,7 +111,14 @@ it('keeps the focus on a view option when it is changed', () => {
 
 it('turns off built-in controls', () => {
   const onEventOpen = vi.fn();
-  const controls = { search: false, options: false, zoom: false, overview: false, details: false };
+  const controls = {
+    search: false,
+    options: false,
+    zoom: false,
+    display: false,
+    overview: false,
+    details: false,
+  };
   const timeline = createTimeline(document.body, { data, controls, onEventOpen });
   const visible = [...document.querySelectorAll<HTMLElement>('.cg-bar button')];
   expect(visible.every((button) => button.hidden)).toBe(true);
