@@ -12,6 +12,10 @@ export interface CardProps extends Mark {
 /** What a custom card for merged events gets. */
 export interface MergedCardProps {
   events: readonly TimelineEvent[];
+  /** The name of the era, when the card stands for all of one. */
+  title: string | null;
+  /** The event that matters most, or null when none stands out. */
+  main: TimelineEvent | null;
   /** When they happened, such as "June 1944 – August 1944". */
   dateLabel: string;
   /** The colour that all of them share, or null. */

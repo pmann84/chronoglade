@@ -23,13 +23,22 @@ export interface Frame {
 }
 
 const SHORTEST_VIEW = 10;
+/** The least room for an era, as a share of a card's, where cards can go beside each other. */
+const LEAST_ERA = 0.4;
+/** The share of the screen that goes to making eras longer, at most. */
+const MOST_LONGER = { single: 0.94, beside: 0.5 };
 
 /** Works out where the camera can go for one level on one size of screen. */
 export class Viewport {
   readonly fit: Camera;
-  /** The axis when everything fits. The overview strip is a smaller copy of it. */
+  /** The axis when everything fits and is to scale. The overview strip is a smaller copy of it. */
   readonly fitAxis: Axis;
+  /** The room before the first event and after the last one, when they fill the screen. */
+  private readonly before: number;
+  private readonly after: number;
   private readonly step: number;
+  /** The least room for an era. */
+  private readonly least: number;
   private readonly minScale: number;
   private readonly maxScale: number;
   private latest: Axis | null = null;
@@ -42,6 +51,8 @@ export class Viewport {
     const before = Math.max(16, length * 0.05);
     // Cards run on past their event, so the end needs more room than the start.
     const after = Math.max(before, Math.min(cardLength, length * 0.25));
+    this.before = before;
+    this.after = after;
     const room = Math.max(length - before - after, 1);
     const count = level.stretches.reduce((sum, stretch) => sum + stretch.count, 0);
     // Undated events never take more than half the screen unless there is nothing else.
@@ -49,14 +60,21 @@ export class Viewport {
     const most = single && level.ordered ? cardLength : cardLength / 2;
     this.step = count ? Math.min(most, (level.ordered ? room : length / 2) / count) : most;
 
+    let toScale = 1;
     if (level.ordered) {
       this.minScale = this.maxScale = 1;
+      this.least = 0;
     } else {
       const span = level.end - level.start;
-      this.minScale = scaleToFit(level, Math.max(room - count * this.step, 1));
+      const dated = Math.max(room - count * this.step, 1);
+      const share = dated * MOST_LONGER[single ? 'single' : 'beside'];
+      const wanted = single ? cardLength : cardLength * LEAST_ERA;
+      this.least = Math.min(wanted, share / Math.max(level.chapters.length, 1));
+      toScale = scaleToFit(level, dated);
+      this.minScale = this.largest(toScale, room);
       this.maxScale = Math.max(length / Math.min(SHORTEST_VIEW, span), this.minScale);
     }
-    this.fitAxis = new Axis(level, this.minScale, this.step);
+    this.fitAxis = new Axis(level, toScale, this.step);
     const total = this.fitAxis.length;
     this.fit = {
       scale: this.minScale,
@@ -64,8 +82,22 @@ export class Viewport {
     };
   }
 
+  /** The furthest in that everything still fits, which is further out than to scale when eras are longer. */
+  private largest(toScale: number, room: number): number {
+    const lengthAt = (scale: number) => new Axis(this.level, scale, this.step, this.least).length;
+    if (lengthAt(toScale) <= room + 0.5) return toScale;
+    let [low, high] = [toScale / 1000, toScale];
+    for (let i = 0; i < 40; i++) {
+      const middle = Math.sqrt(low * high);
+      if (lengthAt(middle) <= room) low = middle;
+      else high = middle;
+    }
+    return low;
+  }
+
   axis(scale: number): Axis {
-    if (this.latest?.scale !== scale) this.latest = new Axis(this.level, scale, this.step);
+    if (this.latest?.scale !== scale)
+      this.latest = new Axis(this.level, scale, this.step, this.least);
     return this.latest;
   }
 
@@ -91,12 +123,27 @@ export class Viewport {
   show({ start, end }: View): Camera {
     const dated = { ...this.level, stretches: [] };
     const lengthAt = (scale: number) => {
-      const axis = new Axis(dated, scale, this.step);
+      const axis = new Axis(dated, scale, this.step, this.least);
       return axis.at(end) - axis.at(start);
     };
     const near = this.clamp({ scale: this.solve(lengthAt), left: 0 });
     const spare = (this.frame.length - lengthAt(near.scale)) / 2;
     return this.clamp({ scale: near.scale, left: this.axis(near.scale).at(start) - spare });
+  }
+
+  /**
+   * The camera that fills the screen with the events from `first` to `last`, by index.
+   * Returns null if they stay too close together to tell apart, however far in it goes.
+   */
+  spread(first: number, last: number): Camera | null {
+    const lengthAt = (scale: number) => {
+      const axis = new Axis(this.level, scale, this.step, this.least);
+      return axis.eventAt(last) - axis.eventAt(first);
+    };
+    const { length, cardLength } = this.frame;
+    const scale = this.solve(lengthAt, Math.max(length - this.before - this.after, 1));
+    if (lengthAt(scale) <= cardLength) return null;
+    return this.clamp({ scale, left: this.axis(scale).eventAt(first) - this.before });
   }
 
   /** Where the edges of the screen fall, as distances along {@link fitAxis}. */
@@ -118,7 +165,7 @@ export class Viewport {
     const start = this.fitAxis.pointAt(from);
     const end = this.fitAxis.pointAt(to);
     const lengthAt = (scale: number) => {
-      const axis = new Axis(this.level, scale, this.step);
+      const axis = new Axis(this.level, scale, this.step, this.least);
       return axis.positionOf(end) - axis.positionOf(start);
     };
     // Undated stretches don't grow, so zooming can't make one fill the screen.
@@ -127,15 +174,15 @@ export class Viewport {
     return this.clamp({ scale, left: this.axis(scale).positionOf(start) });
   }
 
-  /** Finds the zoom that makes something fill the screen, given its length at each zoom. */
-  private solve(lengthAt: (scale: number) => number): number {
+  /** Finds the zoom that gives something a length, by default the screen's, from its length at each zoom. */
+  private solve(lengthAt: (scale: number) => number, length = this.frame.length): number {
     let low = this.minScale * 0.7;
     let high = this.maxScale;
     // Halves the gap between two zooms until they meet. It is in steps because the
     // stretches keep their size while everything around them grows.
     for (let i = 0; i < 50; i++) {
       const middle = Math.sqrt(low * high);
-      if (lengthAt(middle) < this.frame.length) low = middle;
+      if (lengthAt(middle) < length) low = middle;
       else high = middle;
     }
     return high;

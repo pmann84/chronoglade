@@ -2,12 +2,12 @@
 
 You can replace four parts of a timeline with your own. The timeline still decides where they go, how big they are and which events merge.
 
-| Name         | What it replaces                    | Props                                                 |
-| ------------ | ----------------------------------- | ----------------------------------------------------- |
-| `card`       | The card for one event              | `event`, `color`, `icon`, `selected`, `match`         |
-| `mergedCard` | The card for several merged events  | `events`, `dateLabel`, `color`, `selected`, `matches` |
-| `era`        | The band behind an era              | `era`, `color`                                        |
-| `details`    | The details, under an event's title | `event`, `color`, `icon`, `tags`                      |
+| Name         | What it replaces                    | Props                                                                  |
+| ------------ | ----------------------------------- | ---------------------------------------------------------------------- |
+| `card`       | The card for one event              | `event`, `color`, `icon`, `selected`, `match`                          |
+| `mergedCard` | The card for several merged events  | `events`, `title`, `main`, `dateLabel`, `color`, `selected`, `matches` |
+| `era`        | The band behind an era              | `era`, `color`                                                         |
+| `details`    | The details, under an event's title | `event`, `color`, `icon`, `tags`                                       |
 
 - `match` says whether the event matches the search, and `matches` says how many do. Both are `null` when nobody is searching.
 - `color` and `icon` come from the theme or the data. They are `null` if neither has one.

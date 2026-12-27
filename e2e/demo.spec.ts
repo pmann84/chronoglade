@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const range = (page: Page) => page.locator('.cg-range');
 /** Where everything is along the line, which changes with every move and zoom. */
@@ -19,12 +19,28 @@ async function choose(
   await list.selectOption(value);
 }
 
+const group = (page: Page) => page.getByRole('button', { name: 'Group events' });
+
+/** Opens a merged card. Tapping the event that it leads with would open that event instead. */
+async function openCard(card: Locator) {
+  const strip = card.locator('.cg-more');
+  await ((await strip.isVisible()) ? strip : card).click();
+  // The new cards are drawn in the next frame.
+  await card
+    .page()
+    .evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+}
+
 /** Opens merged cards until every event in view has its own card. A phone may start with none. */
 async function openMerged(page: Page) {
+  // Otherwise the cards are still moving when the next one is opened.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const merged = page.locator('.cg-merged .cg-card');
   for (let depth = 0; (await merged.count()) > 0; depth++) {
     expect(depth).toBeLessThan(10);
-    await merged.first().click();
+    await openCard(merged.first());
   }
 }
 
@@ -81,13 +97,12 @@ test('shortens empty time to a break in the line', async ({ page }) => {
 });
 
 test('keeps events after a break off the card before it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   // The first break is between the years 1 and 1050 of the Trees.
-  const names = await page
-    .locator('.cg-event')
-    .evaluateAll((cards) => cards.map((card) => card.getAttribute('aria-label')!));
-  expect(names.filter((name) => /, 1 YT(,| – 1 YT)/.test(name))).not.toEqual([]);
-  expect(names.filter((name) => name.includes(', 1 YT – '))).toEqual([]);
-  expect(names.filter((name) => name.includes(', 1050 YT'))).toHaveLength(1);
+  await openCard(page.locator('.cg-chapter', { hasText: 'Years of the Trees' }));
+  await expect(page.getByRole('button', { name: /, 1 YT(,| – 1 YT)/ }).first()).toBeAttached();
+  await expect(page.getByRole('button', { name: /, 1 YT – 1\d{3} YT/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /, 1050 YT/ })).toHaveCount(1);
 });
 
 test('finishes a move when something interrupts it', async ({ page }) => {
@@ -242,8 +257,9 @@ test('works in a plain page without React', async ({ page }) => {
 test('keeps the selected event on screen while zooming in to its day', async ({ page }) => {
   // Each zoom then happens at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // Down a phone there is one column of cards, and this event is in a merged one.
+  // Among groups, this event is in a merged card.
   await choose(page, 'Direction', 'horizontal');
+  await group(page).click();
   const card = page.locator('.cg-event', { hasText: 'Sauron forges the One Ring' });
   await card.locator('.cg-card').click();
   await page.getByRole('button', { name: 'Close details' }).click();
@@ -260,7 +276,8 @@ test('keeps the selected event on screen while zooming in to its day', async ({ 
 test('leaves a card where it is when it is selected', async ({ page, isMobile }) => {
   // A details panel covers part of the timeline, and may move a card clear of it.
   if (isMobile) await openMerged(page);
-  const names = isMobile ? ['The Music'] : ['The Music', 'The Elves awake', 'Sauron forges'];
+  else await group(page).click();
+  const names = isMobile ? ['The Music'] : ['The Music', 'Sauron forges'];
   for (const name of names) {
     const card = page.locator('.cg-event:not(.cg-merged)', { hasText: name }).first();
     const before = await card.locator('.cg-card').boundingBox();
@@ -285,11 +302,9 @@ test('gives cards nearly the whole width down a phone', async ({ page, isMobile 
   expect(boxes[0]!.width).toBeGreaterThan(screen.width * 0.6);
   expect(boxes[0]!.left + boxes[0]!.width).toBeLessThan(screen.x + screen.width);
 
-  // Merged cards say what is in them, and even events without dates come apart in the end.
+  // Merged cards say how much is in them, and even events without dates come apart in the end.
   const merged = page.locator('.cg-merged .cg-card');
-  await expect(merged.first().locator('.cg-more')).toHaveText(
-    'The Music of the Ainur · The Valar enter the world',
-  );
+  await expect(merged.first().locator('.cg-more')).toHaveText('+ 1 more, Undated');
   await openMerged(page);
   await cards.first().click();
   await page.waitForTimeout(400);
@@ -298,24 +313,39 @@ test('gives cards nearly the whole width down a phone', async ({ page, isMobile 
 });
 
 test('opens merged cards inside each other and comes back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   // It has enough events for merged cards inside merged cards on any size of screen.
   await choose(page, 'Timeline', 'stress-test');
   const merged = page.locator('.cg-merged .cg-card');
   const top = await range(page).textContent();
-  await merged.last().click();
+  await openCard(merged.last());
   const trail = page.getByRole('navigation', { name: 'Focused view' });
   await expect(trail.getByRole('listitem')).toHaveCount(2);
+  // The first one can be partly off screen.
   const second = await range(page).textContent();
-  await merged.first().click();
+  await openCard(merged.nth(1));
   await expect(trail.getByRole('listitem')).toHaveCount(3);
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(trail.getByRole('listitem')).toHaveCount(2);
   await expect(range(page)).toHaveText(second!);
-  await merged.first().click();
+  await openCard(merged.nth(1));
   await page.getByRole('button', { name: 'Back to top' }).click();
   await expect(trail).toBeHidden();
   await expect(range(page)).toHaveText(top!);
+});
+
+test('offers the way back to a merged card once it is off screen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await choose(page, 'Timeline', 'stress-test');
+  await openCard(page.locator('.cg-merged .cg-card').last());
+  const opened = await range(page).textContent();
+  await stage(page).focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeHidden();
+  await page.getByRole('button', { name: /^Return to/ }).click();
+  await expect(range(page)).toHaveText(opened!);
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
 });
 
 test('goes in and out of a merged card with the keyboard', async ({ page }) => {
@@ -332,12 +362,13 @@ test('goes in and out of a merged card with the keyboard', async ({ page }) => {
 });
 
 test('every event can be reached by opening merged cards', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await choose(page, 'Timeline', 'stress-test');
   // Always choosing the first merged card must end, not go round for ever.
   const merged = page.locator('.cg-merged .cg-card');
   let depth = 0;
   while ((await merged.count()) > 0) {
-    await merged.first().click();
+    await openCard(merged.first());
     expect(++depth).toBeLessThan(15);
   }
   expect(depth).toBeGreaterThan(1);
@@ -348,7 +379,7 @@ test('folds the choices away on a phone without moving the timeline', async ({
   isMobile,
 }) => {
   test.skip(!isMobile, 'wider screens always show them');
-  const button = page.getByRole('button', { name: 'Middle-earth' });
+  const button = page.locator('header').getByRole('button', { name: 'Middle-earth' });
   const direction = page.getByRole('combobox', { name: 'Direction' });
   const before = await stage(page).boundingBox();
   expect(before!.y).toBeLessThan(60);
@@ -375,8 +406,8 @@ test('folds the choices away on a phone without moving the timeline', async ({
 });
 
 test('steps through events in the details panel, and keeps the card in sight', async ({ page }) => {
-  // Down a phone there is one column of cards, and this event is in a merged one.
-  await choose(page, 'Direction', 'horizontal');
+  // Among groups, this event is in a merged card.
+  await group(page).click();
   await page.locator('.cg-event', { hasText: 'Sauron forges' }).locator('.cg-card').click();
   const heading = details(page).getByRole('heading');
   await expect(heading).toHaveText('Sauron forges the One Ring');
@@ -553,8 +584,9 @@ test('shows ancient Egypt, with where each date comes from', async ({ page }) =>
 
 test('shows the app’s own cards', async ({ page }) => {
   await choose(page, 'Timeline', 'apollo-11');
-  // Down a phone there is one column of cards, and this event is in a merged one.
+  // Among groups, this event is in a merged card.
   await choose(page, 'Direction', 'horizontal');
+  await group(page).click();
   const card = page.locator('.cg-event', { hasText: 'Eagle lands' });
   await expect(card.locator('.mission time')).toHaveText(/^T\+102:45/);
   await expect(card).toHaveAccessibleName(/^Eagle lands on the Moon, 20 July 1969, 20:17/);
@@ -740,6 +772,7 @@ for (const height of [262, 340]) {
 
 test('shows Egypt without groups, and more cards closer in', async ({ page }) => {
   await choose(page, 'Timeline', 'ancient-egypt');
+  await group(page).click();
   const events = page.locator('.cg-event');
   await expect(page.locator('.cg-event', { hasText: 'The Great Pyramid of Giza' })).toHaveCount(1);
   await expect(page.locator('.cg-merged')).toHaveCount(0);
@@ -760,6 +793,7 @@ test('shows Egypt without groups, and more cards closer in', async ({ page }) =>
 
 test('never cuts the name of an era short, and zooms to it', async ({ page }) => {
   await choose(page, 'Timeline', 'ancient-egypt');
+  await group(page).click();
   const cut = () =>
     page
       .locator('.cg-era > span:visible')
@@ -780,4 +814,19 @@ test('never cuts the name of an era short, and zooms to it', async ({ page }) =>
   await expect(page.locator('.cg-era > span:visible')).toContainText([/Period|Kingdom/]);
   expect(await cut()).toEqual([]);
   await expect(details(page)).toBeHidden();
+});
+
+test('goes from a period to a dynasty to its rulers', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await choose(page, 'Timeline', 'ancient-egypt');
+  const period = (name: string) =>
+    page.locator('.cg-chapter', { has: page.getByText(name, { exact: true }) });
+  await expect(page.locator('.cg-chapter')).toHaveCount(11);
+  await period('New Kingdom').locator('.cg-title').click();
+  await period('Nineteenth Dynasty').locator('.cg-title').click();
+  await expect(page.locator('.cg-card', { hasText: 'Seti I' }).first()).toBeVisible();
+  const trail = page.getByRole('navigation', { name: 'Focused view' });
+  await expect(trail.getByRole('listitem').last()).toHaveText('Nineteenth Dynasty');
+  await page.getByRole('button', { name: 'Back to top' }).click();
+  await expect(page.locator('.cg-chapter')).toHaveCount(11);
 });

@@ -26,7 +26,7 @@ interface Entry {
 }
 
 /** The furthest that a card is moved along from its event, in pixels. */
-const MOST_SHIFT = 90;
+export const MOST_SHIFT = 90;
 
 /**
  * Gives every event a place on a card, so that no two cards in a layer overlap.
