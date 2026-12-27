@@ -37,7 +37,10 @@ test.beforeEach(async ({ page }) => {
     }),
   );
   await page.goto('/');
-  await expect(stage(page)).toBeVisible();
+  await expect(stage(page)).toHaveAccessibleName(/^Ancient Egypt,/);
+  // The demo opens on Egypt. Most tests use this one, which has breaks and its own calendar.
+  await choose(page, 'Timeline', 'middle-earth');
+  await expect(stage(page)).toHaveAccessibleName(/^The history of Middle-earth,/);
 });
 
 test('zooms with the buttons and goes back to everything', async ({ page }) => {

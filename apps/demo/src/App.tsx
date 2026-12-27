@@ -26,6 +26,7 @@ const themes: { id: string; label: string; theme: Theme }[] = [
   { id: 'night', label: 'Night', theme: night },
 ];
 
+/** The demo opens on the first one. */
 const timelines: {
   id: string;
   label: string;
@@ -33,8 +34,8 @@ const timelines: {
   theme: string;
   components?: Components;
 }[] = [
-  { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: 'parchment' },
   { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: 'lapis' },
+  { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: 'parchment' },
   { id: 'world-war-2', label: 'World War 2', data: worldWar2, theme: 'dispatch' },
   {
     id: 'apollo-11',
