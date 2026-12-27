@@ -95,7 +95,7 @@ export class TagFilters {
     this.parent.replaceChildren();
     this.boxes.clear();
     const groups = [
-      ...model.tagGroups.map((group) => ({ ...group, key: group.id as string | null })),
+      ...model.tagGroups.map((group) => ({ ...group, key: group.id })),
       { id: null, key: null, label: model.tagGroups.length > 0 ? 'Other tags' : 'Tags' },
     ];
     for (const { key, label } of groups) {
@@ -176,7 +176,9 @@ export class Options {
     addButton(top, 'Close view options', close, () => actions.onClose());
     this.content = add(this.element, 'div', 'cg-options-body');
     this.splitPlace = add(this.content, 'div');
-    this.tagFilters = new TagFilters(add(this.content, 'div'), actions.onHidden);
+    this.tagFilters = new TagFilters(add(this.content, 'div'), (hidden) =>
+      actions.onHidden(hidden),
+    );
     this.partPlace = add(this.content, 'div');
     this.read = addButton(this.content, READ, READ, () => actions.onRead());
     this.element.addEventListener('keydown', (event) => {

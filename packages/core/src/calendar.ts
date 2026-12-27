@@ -365,7 +365,7 @@ class EpochCalendar implements Calendar {
         if (unitEnd < from || thisStart > to) return;
         if (clockStep === null && dayStep === undefined) {
           if (m === 0) add(thisStart, yearLabel, true);
-          else if (month.number !== null && (month.number - 1) % monthStep! === 0) {
+          else if (month.number !== null && (month.number - 1) % (monthStep ?? 1) === 0) {
             add(thisStart, month.short, false);
           }
           return;

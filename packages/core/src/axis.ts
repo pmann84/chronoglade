@@ -229,8 +229,7 @@ export class Axis {
   /** The distance to a time, without the undated stretches. */
   private shortened(time: number): number {
     let position = (time - this.level.start) * this.scale;
-    for (let i = 0; i < this.breaks.length; i++) {
-      const { start, end, saved } = this.breaks[i]!;
+    for (const { start, end, saved } of this.breaks) {
       if (time <= start) break;
       position -= time >= end ? saved : (saved * (time - start)) / (end - start);
     }

@@ -5,7 +5,7 @@ const LIFTOFF = Date.parse('1969-07-16T13:32Z');
 /** Shows the time before or after liftoff, as mission control counted it, instead of the date. */
 export function MissionCard({ event, icon, selected, match }: CardProps) {
   const { date } = event.definition;
-  const time = Date.parse(`${String(date)}Z`) - LIFTOFF;
+  const time = Date.parse(`${typeof date === 'string' ? date : ''}Z`) - LIFTOFF;
   const minutes = Math.floor(Math.abs(time) / 60_000);
   const clock = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
   const image = event.definition.images?.[0];

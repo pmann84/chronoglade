@@ -63,7 +63,9 @@ export class Slot<Props extends object> {
     if (last && keys.every((key) => last[key] === props[key])) return;
     this.finish();
     this.last = props;
-    this.cleanUp = render(this.element, props) || undefined;
+    const cleanUp: unknown = render(this.element, props);
+    // Without types, a short arrow function can return anything.
+    this.cleanUp = typeof cleanUp === 'function' ? (cleanUp as () => void) : undefined;
   }
 
   clear(): void {
