@@ -11,7 +11,7 @@ import {
 import { Viewport } from '../src/viewport.js';
 
 const chapter = (title: string, from: number, to: number, parts: Chapter[] = []): Chapter => ({
-  ...{ title, dateLabel: title, from, to, parts },
+  ...{ id: null, title, dateLabel: title, from, to, parts },
 });
 const spread = (count: number, from: number, to: number) =>
   Array.from({ length: count }, (_, i) => from + ((to - from) * i) / count);

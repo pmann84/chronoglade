@@ -9,6 +9,8 @@ import type { Camera, View, Viewport } from './viewport.js';
 /** A merged card that was opened by zooming in on its events. */
 export interface Visit {
   title: string;
+  /** The dates of the era it stands for, if it is one. */
+  dates?: string | undefined;
   ids: ReadonlySet<string>;
   /** Its first and last events, by index. */
   first: number;

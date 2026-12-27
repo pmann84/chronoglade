@@ -23,7 +23,7 @@ const CSS = `
   overflow: clip;
   /* Keeps the cards from covering menus that the page opens over the timeline. */
   isolation: isolate;
-  background: var(--cg-background);
+  background: var(--cg-image, none) var(--cg-background);
   color: var(--cg-text);
   font: 14px/1.3 var(--cg-font);
 }
@@ -42,7 +42,12 @@ const CSS = `
 }
 .cg-stage.cg-dragging { cursor: grabbing; }
 .cg-stage:focus-visible { outline: 3px solid var(--cg-accent); outline-offset: -3px; }
-.cg-line { position: absolute; background: var(--cg-line); }
+.cg-line { position: absolute; background: var(--cg-line-color, var(--cg-line)); box-shadow: 0 0 0 1px var(--cg-line-edge, transparent); }
+.cg-line.cg-curved { background: none; box-shadow: none; }
+.cg-line svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--cg-line-color, var(--cg-line)); }
+.cg-line .cg-edge { stroke: var(--cg-line-edge, transparent); }
+/* Over a picture, a patch of plain colour behind the text would show. */
+.cg-textured :is(.cg-tick, .cg-stretch) span { background: none; }
 .cg-tick { position: absolute; z-index: 1; top: 0; left: 0; color: var(--cg-muted); font-size: 12px; white-space: nowrap; }
 .cg-tick::before { content: ''; position: absolute; background: var(--cg-line); }
 .cg-tick span, .cg-stretch span { padding: 1px 5px; border-radius: 99px; background: var(--cg-background); }
@@ -133,6 +138,8 @@ const CSS = `
   border-radius: 50%;
   background: var(--cg-color, var(--cg-accent));
 }
+/* Above the lines to the cards, which would show inside. */
+.cg-rings .cg-dot:not(.cg-small) { z-index: 1; pointer-events: none; width: 13px; height: 13px; margin: -6.5px; border: 3px solid var(--cg-color, var(--cg-accent)); background: var(--cg-surface); }
 /* An event without a card. */
 .cg-dot.cg-small { width: 5px; height: 5px; margin: -2.5px; border: 0; }
 .cg-dot.cg-match { background: var(--cg-match); box-shadow: 0 0 0 2px var(--cg-match); }
@@ -156,7 +163,7 @@ const CSS = `
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-family: var(--cg-title-font, inherit);
-  font-weight: 600;
+  font-weight: var(--cg-title-weight, 600);
   line-height: 1.2;
 }
 /* A line that doesn't fit wraps into a second column, which is out of sight. */
@@ -175,6 +182,26 @@ const CSS = `
   .cg-merged .cg-text { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; align-content: center; align-items: baseline; }
   .cg-merged .cg-more { display: -webkit-box; grid-column: 1 / 3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
 }
+/* What the theme has for an era. It takes the colour of the card's text, unless it is an image. */
+.cg-symbol { position: absolute; inset: 0 8px 0 auto; display: flex; align-items: center; justify-content: center; width: 34px; color: var(--cg-color, inherit); font-size: 28px; line-height: 1; }
+.cg-symbol img { display: block; max-width: 34px; height: min(36px, 80%); object-fit: contain; }
+.cg-strip .cg-symbol { bottom: 24px; }
+.chronoglade .cg-symbol:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 46px; }
+/* Drawn for the card, so it is shown as it is, without cutting anything off. */
+.cg-picture.cg-art { background: none; object-fit: contain; object-position: right; }
+.cg-plain-groups .cg-merged .cg-card { background: var(--cg-surface); }
+.cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-card { border-color: transparent; border-bottom-color: var(--cg-hairline); border-radius: 0; background: none; box-shadow: none; }
+.chronoglade.cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-text > * { padding-left: 0; }
+.chronoglade.cg-plain-groups[data-direction='vertical'] .cg-symbol { right: 0; }
+.chronoglade.cg-plain-groups[data-direction='vertical'] .cg-symbol:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 34px; }
+.cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-card::before { content: none; }
+.cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-more { border: 0; background: none; color: var(--cg-muted); line-height: 18px; }
+.cg-plain-groups .cg-chapter .cg-title { font-size: 1.2em; }
+.cg-plain-groups .cg-chapter.cg-long .cg-title { font-size: 1em; }
+/* The rows say which era it is. */
+.cg-plain-groups .cg-era { background: none; }
+.cg-plain-groups[data-direction='vertical'][data-display='groups'] .cg-era.cg-unnamed::before { content: none; }
+.cg-plain-groups[data-direction='vertical'] .cg-chapter.cg-selected .cg-card { border-color: var(--cg-accent); border-radius: var(--cg-corners); }
 /* How much more there is goes in a strip along the foot of the card. */
 .chronoglade .cg-strip .cg-card { padding: 0; }
 .cg-strip .cg-text > * { padding-inline: 13px; }
@@ -187,6 +214,7 @@ const CSS = `
 /* Too low for the strip. */
 @container cg-card (max-height: 56px) {
   .chronoglade .cg-strip .cg-more { display: none; }
+  .cg-strip .cg-symbol { bottom: 0; }
   .cg-strip.cg-colored .cg-card::before { inset-block: 9px; }
 }
 /* Too low for two lines and the date. */
@@ -238,6 +266,20 @@ const CSS = `
 .cg-trail li + li::before { content: '›'; padding: 0 6px; }
 /* Deep inside merged cards, a phone has no room for every step. */
 .cg-narrow .cg-trail li:not(:first-child, :last-child) { position: absolute; clip-path: inset(50%); }
+.cg-heading { min-width: 0; }
+.cg-heading-image img { display: block; width: auto; max-width: 100%; height: 34px; }
+.cg-heading-name { display: block; font: 400 28px/1.15 var(--cg-title-font, inherit); }
+.cg-heading-dates { color: var(--cg-muted); }
+.cg-headed ol { position: absolute; clip-path: inset(50%); }
+.cg-headed { flex-wrap: wrap; }
+.cg-headed .cg-heading { display: flex; flex: 1 0 100%; flex-wrap: wrap; order: 1; gap: 0 12px; align-items: baseline; padding: 0 6px 4px; }
+/* Beside the buttons, which are never wider than this. */
+.cg-narrow .cg-heading-name { font-size: 24px; }
+.cg-narrow .cg-heading-image { position: absolute; top: 15px; right: 14px; left: 172px; }
+.cg-narrow .cg-heading-image img { margin: 0 auto; }
+.chronoglade:not(.cg-narrow) .cg-headed .cg-heading { order: 0; flex: 1; gap: 4px 16px; align-items: center; padding: 0 12px; }
+.cg-short .cg-heading-image, .cg-short .cg-heading-dates { display: none; }
+.cg-textured > .cg-trail { border-color: transparent; background: none; }
 .cg-trail li[aria-current] { color: var(--cg-text); font-weight: 600; }
 .cg-bar {
   display: flex;
@@ -277,6 +319,27 @@ const CSS = `
   border-radius: 50%;
   background: var(--cg-match);
 }
+.cg-textured.cg-short > .cg-bar { border-color: transparent; background: none; }
+/* On a bar of its own, with the background all around it. */
+.cg-floating:not(.cg-reading, .cg-short) > .cg-bar {
+  align-self: center;
+  gap: 2px;
+  max-width: calc(100% - 16px);
+  margin: 8px;
+  padding: 5px 6px 5px 16px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--cg-bar, var(--cg-text));
+  color: var(--cg-bar-text, var(--cg-background));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+}
+.cg-floating:not(.cg-reading, .cg-short) > .cg-bar .cg-range { margin-right: 8px; color: inherit; font-weight: 600; }
+.chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button { background: none; color: inherit; }
+.chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button:is(:hover, [aria-expanded='true'], [aria-pressed='true']) { border-color: transparent; background: color-mix(in srgb, currentColor 20%, transparent); }
+.cg-floating > .cg-bar button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+.cg-textured .cg-overview { border-color: transparent !important; background: none; }
+.cg-floating.cg-narrow:not(.cg-reading) > .cg-bar { padding-left: 14px; }
+.cg-floating.cg-narrow:not(.cg-reading, .cg-short) > .cg-bar .cg-range { margin-right: 0; font-size: 13px; }
 /* Zooming out gets to the same place. */
 .cg-narrow .cg-bar { gap: 4px; }
 .cg-slim .cg-bar:has(.cg-display:not([hidden])) .cg-fit { display: none; }
@@ -291,6 +354,8 @@ const CSS = `
 .cg-overview-era { --cg-era-tint: var(--cg-accent); fill: var(--cg-era, var(--cg-era-tint)); opacity: 0.18; }
 .cg-overview-era[data-tint='1'] { --cg-era-tint: #a8792c; }
 .cg-marks { fill: none; stroke: var(--cg-accent); stroke-width: 2; }
+.cg-overview svg:has(.cg-area) .cg-overview-era { opacity: 0; }
+.cg-marks.cg-area { fill: var(--cg-line); stroke: none; opacity: 0.55; }
 .cg-marks.cg-faded { opacity: 0.3; }
 .cg-marks.cg-faded + .cg-marks { stroke: var(--cg-match); }
 .cg-window {
@@ -357,7 +422,7 @@ const CSS = `
 .cg-details-count { color: var(--cg-muted); font-size: 13px; }
 .cg-details-expand, .cg-options-top button { margin-left: auto; }
 .cg-details-body, .cg-options-body { flex: 1; min-height: 0; padding: 8px 18px 18px; overflow-y: auto; overscroll-behavior: contain; }
-.cg-details h2, .cg-options h2 { margin: 0; font-family: var(--cg-title-font, inherit); font-size: 20px; line-height: 1.25; }
+.cg-details h2, .cg-options h2 { margin: 0; font-family: var(--cg-title-font, inherit); font-size: 20px; font-weight: var(--cg-title-weight, 700); line-height: 1.25; }
 .cg-options h2 { padding-left: 8px; font-size: 15px; }
 .cg-details h2:focus { outline: none; }
 .cg-details p { margin: 10px 0 0; line-height: 1.5; }
