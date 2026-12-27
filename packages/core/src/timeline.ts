@@ -7,7 +7,7 @@ import { coveredBy, datesInView, rangeOf, type Covered } from './dates.js';
 import { Details } from './details.js';
 import { add, addButton, icon } from './dom.js';
 import { connectPointer, touchAction } from './input.js';
-import type { TimelineControls, TimelineOptions, TimelineState } from './options.js';
+import type { Display, TimelineControls, TimelineOptions, TimelineState } from './options.js';
 import { Overview } from './overview.js';
 import { Options, READ, SearchBar } from './panels.js';
 import { ERA_ROW, needsOneColumn, needsOneSide, placeEras, placeTracks } from './places.js';
@@ -21,8 +21,14 @@ import { Look, removeTheme } from './theme.js';
 import { Viewport, type Camera, type View } from './viewport.js';
 
 const ZOOM_STEP = 1.6;
+/** How near to a dot a tap on the line has to be, in pixels. */
+const TAP_REACH = 22;
+/** How far in a tap on several dots zooms. */
+const TAP_ZOOM = 3;
 /** Below this width, panels open from the bottom instead of the side. */
 const NARROW = 600;
+/** Below this width, there isn't room for every button. */
+const SLIM = 380;
 /** With less height than this, such as on a phone on its side, the buttons go beside the timeline. */
 const SHORT = 340;
 /** The least width that leaves room for the buttons there. */
@@ -56,6 +62,7 @@ export class Timeline {
   private readonly optionsPanel: Options;
   private readonly buttons: Record<'search' | 'options', HTMLButtonElement>;
   private readonly zoomButtons: HTMLButtonElement[];
+  private readonly displayButton: HTMLButtonElement;
   private readonly range: HTMLElement;
   private readonly announcer: HTMLElement;
 
@@ -72,6 +79,12 @@ export class Timeline {
   private hidden = new Set<string>();
   private off = new Set<Part>();
   private splitBy: string | null = null;
+  private display: Display;
+  /** Whether a search or a filter switched to events, so that clearing it switches back. */
+  private switched = false;
+  private looking = false;
+  /** The filter that the data starts with, which nobody has chosen. */
+  private openingFilter = '';
   private reading = false;
   /** The id of the event in the details panel. */
   private opened: string | null = null;
@@ -92,6 +105,7 @@ export class Timeline {
     this.covered = coveredBy(this.model);
     this.look = new Look(this.model, options.theme);
     this.options = { ...options };
+    this.display = options.display ?? 'groups';
 
     this.index = new SearchIndex(this.model);
     this.applyOpening();
@@ -171,6 +185,11 @@ export class Timeline {
       options: addButton(controls, 'View options', sliders, () => this.toggleOptions()),
     };
     for (const button of Object.values(this.buttons)) button.setAttribute('aria-expanded', 'false');
+    const stack = icon(doc, 'M4 8h12v8H4zM6 5h8');
+    this.displayButton = addButton(controls, 'Group events', stack, () => {
+      this.setDisplay(this.display === 'groups' ? 'events' : 'groups');
+    });
+    this.displayButton.classList.add('cg-display');
     const control = (label: string, content: string | Node, action: () => void) =>
       addButton(controls, label, content, () => {
         action();
@@ -181,6 +200,7 @@ export class Timeline {
       control('Zoom out', icon(doc, 'M4 10h12'), () => this.zoomBy(1 / ZOOM_STEP)),
       control('Fit everything', 'Fit', () => this.fit()),
     ];
+    this.zoomButtons[2]!.classList.add('cg-fit');
     this.announcer = add(this.root, 'div', 'cg-hidden');
     this.announcer.setAttribute('role', 'status');
     addStyles(this.root);
@@ -248,6 +268,7 @@ export class Timeline {
       this.look = new Look(model ?? this.model, next.theme);
       if (!this.reading) this.look.apply(this.root);
       this.cards.clear();
+      this.backdrop.forgetNames();
     }
     if (next.components !== this.options.components) {
       this.cards.clear();
@@ -255,12 +276,14 @@ export class Timeline {
     }
     // Only a change counts, so that other updates don't undo what someone has chosen.
     const reading = next.reading === this.options.reading ? this.reading : next.reading === true;
+    const display = next.display === this.options.display ? null : (next.display ?? 'groups');
     this.options = next;
     if (model) {
       this.stop();
       this.replaceModel(model);
     }
     if (reading !== this.reading) this.switchReading(reading);
+    if (display !== null && display !== this.display) this.changeDisplay(display);
     this.syncControls();
     this.refreshDetails();
     this.resize();
@@ -278,6 +301,7 @@ export class Timeline {
           : this.model.tags.map((tag) => tag.id).filter((id) => !this.hidden.has(id)),
       splitBy: this.splitBy,
       hide: [...this.off],
+      display: this.display,
       reading: this.reading,
       open: this.opened,
     };
@@ -290,6 +314,7 @@ export class Timeline {
   search(query: string): void {
     this.query = query;
     this.matches = this.index.find(query, this.model.events);
+    this.switchForSearch();
     this.render();
     this.reportState();
   }
@@ -328,6 +353,15 @@ export class Timeline {
     this.cards.clear();
     this.syncOptions();
     this.render();
+    this.reportState();
+  }
+
+  /** Shows merged cards for groups of events, or only the events that there is room for. */
+  setDisplay(display: Display): void {
+    if (display === this.display) return;
+    const label = display === 'groups' ? 'Events are grouped' : 'Events are not grouped';
+    this.changeDisplay(display);
+    this.announce(label);
     this.reportState();
   }
 
@@ -433,8 +467,9 @@ export class Timeline {
       if (!this.current.level.events.some((event) => event.id === id)) this.backToTop();
     }
     this.current.selected = id;
+    // It may need a card first, when only some events have one.
+    if (this.reading || this.display === 'events') this.render();
     if (this.reading) {
-      this.render();
       if (id !== null) this.reader.goTo(id, false);
       return;
     }
@@ -496,6 +531,7 @@ export class Timeline {
     const short = height > 0 && height < SHORT && width >= SHORT_WIDTH;
     this.root.classList.toggle('cg-short', short);
     this.root.classList.toggle('cg-narrow', width < NARROW && !short);
+    this.root.classList.toggle('cg-slim', width < SLIM && !short);
   }
 
   private viewportFor(level: Level): Viewport {
@@ -583,6 +619,7 @@ export class Timeline {
   private applyOpening() {
     const { tags, splitBy, hide } = this.model.opening;
     this.hidden = tags === null ? new Set() : hideAllBut(this.model, tags);
+    this.openingFilter = keyOf(this.hidden);
     this.splitBy = splitBy;
     this.off = new Set(hide);
   }
@@ -591,6 +628,7 @@ export class Timeline {
     this.stop();
     this.hidden = hidden;
     this.reopenLevels();
+    this.switchForSearch();
     this.syncOptions();
     this.refreshDetails();
     this.render();
@@ -608,9 +646,12 @@ export class Timeline {
     this.index = new SearchIndex(model);
     this.matches = this.index.find(this.query, model.events);
     const known = new Set(model.tags.flatMap((tag) => [tag.id, withoutTag(tag.group)]));
+    const untouched = keyOf(this.hidden) === this.openingFilter;
     this.hidden = new Set([...this.hidden].filter((id) => known.has(id)));
+    if (untouched) this.openingFilter = keyOf(this.hidden);
     if (!model.tagGroups.some((group) => group.id === this.splitBy)) this.splitBy = null;
     this.reopenLevels();
+    this.switchForSearch();
   }
 
   /** Works out every open level again, after the data or the filters change. */
@@ -688,7 +729,53 @@ export class Timeline {
     if (this.buttons.options.hidden) this.toggleOptions(false, false);
     if (this.buttons.search.hidden) this.searchBar.element.hidden = true;
     if (!this.isOn('details') && this.opened !== null) this.close();
+    this.syncDisplay();
     this.syncOverview();
+  }
+
+  /** Finding something is easier without groups, so a search or a filter does without them. */
+  private switchForSearch() {
+    if (this.options.eventsOnSearch === false) return;
+    const looking =
+      this.matches !== null || (this.hidden.size > 0 && keyOf(this.hidden) !== this.openingFilter);
+    if (looking === this.looking) return;
+    this.looking = looking;
+    if (looking && this.display === 'groups') {
+      this.changeDisplay('events');
+      this.switched = true;
+    } else if (!looking && this.switched) {
+      this.changeDisplay('groups');
+    }
+  }
+
+  private changeDisplay(display: Display) {
+    this.settle();
+    this.stop();
+    this.switched = false;
+    if (this.depth > 0) this.leaveCards();
+    this.display = display;
+    this.syncDisplay();
+    this.cards.clear();
+    this.render();
+  }
+
+  /** Goes back to the whole timeline, but keeps the stretch of time that is on screen. */
+  private leaveCards() {
+    const { level, selected } = this.current;
+    const { view } = this;
+    const top = this.levels[0]!;
+    this.levels.length = 1;
+    if (!level.ordered) {
+      top.camera = top.viewport.show(view);
+      top.fitted = false;
+    }
+    if (selected !== null) top.selected = selected;
+    this.changeLevel();
+  }
+
+  private syncDisplay() {
+    this.displayButton.hidden = !this.isOn('display');
+    this.displayButton.setAttribute('aria-pressed', String(this.display === 'groups'));
   }
 
   private syncOverview() {
@@ -927,13 +1014,60 @@ export class Timeline {
   private readonly onClick = (event: MouseEvent) => {
     const target = (event.target as Element).closest<HTMLElement>('[data-event]');
     const id = target?.dataset['event'];
-    if (id === undefined) return;
+    if (id === undefined) {
+      this.clickBeside(event);
+      return;
+    }
     this.current.selected = id;
     this.current.selectedTrack = target!.dataset['track'] ?? '';
     // A bar belongs to one event, even if that event's card is merged.
     if (target!.classList.contains('cg-span')) this.openEvent(id);
     else this.openSelected();
   };
+
+  /** Handles a click that isn't on a card or a bar: on the name of an era, or on the line. */
+  private clickBeside(event: MouseEvent) {
+    const box = this.stage.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    const [along, across] = this.horizontal ? [x, y] : [y, x];
+    const { viewport, camera, level, tracks } = this.current;
+    const at = camera.left + along;
+    const row = Math.floor(across / ERA_ROW);
+    const { items } = placeEras(this.scene());
+    const place = items.find((item) => item.row === row && item.from <= at && item.to >= at);
+    if (place && !this.options.components?.era) {
+      this.animateTo(viewport.show({ start: place.era.start, end: place.era.end }));
+      this.announceRange();
+      return;
+    }
+    if (this.display !== 'events' || !this.places) return;
+    const axis = viewport.axis(camera.scale);
+    const start = this.places.start;
+    const index = this.places.tracks.findIndex(
+      ({ from, lineAt }) =>
+        across >= start + from && Math.abs(start + lineAt - across) <= TAP_REACH,
+    );
+    if (index < 0) return;
+    const { id, members } = tracks[index]!;
+    const near = members.filter((i) => Math.abs(axis.eventAt(i) - at) <= TAP_REACH);
+    if (near.length === 0) return;
+    const closest = near.reduce((a, b) =>
+      Math.abs(axis.eventAt(b) - at) < Math.abs(axis.eventAt(a) - at) ? b : a,
+    );
+    const zoomed = viewport.zoom(camera, TAP_ZOOM, along);
+    const next = viewport.axis(zoomed.scale);
+    // Zooming tells dots apart, unless they are at the same time or have no date.
+    const apart =
+      next.eventAt(near[near.length - 1]!) - next.eventAt(near[0]!) >
+      axis.eventAt(near[near.length - 1]!) - axis.eventAt(near[0]!) + 1;
+    if (near.length > 1 && apart) {
+      this.animateTo(zoomed);
+      this.announceRange();
+      return;
+    }
+    this.current.selectedTrack = id;
+    this.openEvent(level.events[closest]!.id);
+  }
 
   private openSelected() {
     const card = this.cards.selected(this.current);
@@ -1153,8 +1287,8 @@ export class Timeline {
     this.places = places;
     this.across = places.across;
     this.root.classList.toggle('cg-split', scene.split);
-    this.backdrop.render(scene, eras.items, places);
     this.cards.render(scene, places);
+    this.backdrop.render(scene, eras.items, places, this.cards.placed);
 
     const label = this.rangeInView();
     this.range.textContent = label;
@@ -1171,7 +1305,7 @@ export class Timeline {
   }
 
   private scene(): Scene {
-    const { model, look, current: open, horizontal, oneColumn, off, matches, size } = this;
+    const { model, look, current: open, horizontal, oneColumn, off, matches, size, display } = this;
     return {
       model,
       look,
@@ -1180,6 +1314,7 @@ export class Timeline {
       axis: open.viewport.axis(open.camera.scale),
       dates: datesInView(this.covered, open.level, this.view),
       horizontal,
+      display,
       length: this.length,
       breadth: horizontal ? size.height : size.width,
       split: this.splitBy !== null,
@@ -1203,6 +1338,8 @@ export class Timeline {
     this.searchBar.sync(this.query, status, found.length > 0);
   }
 }
+
+const keyOf = (ids: ReadonlySet<string>) => JSON.stringify([...ids].sort());
 
 /** Adds a timeline to an element of the page. */
 export function createTimeline(container: HTMLElement, options: TimelineOptions): Timeline {

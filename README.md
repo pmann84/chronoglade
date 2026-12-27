@@ -7,7 +7,8 @@ A timeline component for the web that works at any scale, from a few minutes to 
 Chronoglade is at an early stage and isn't on npm yet. So far you can:
 
 - pan and zoom, left to right or top to bottom, with a mouse, a keyboard or touch
-- open merged cards, which stand in for events that would overlap
+- see the most important events first, with more appearing as you zoom in
+- or group events, and open merged cards, which stand in for events that would overlap
 - show spans, eras, imprecise dates and events with no date
 - shorten long times when nothing happens, with a break in the line
 - see the whole timeline in an overview strip, and drag its window to move or its ends to zoom
@@ -61,7 +62,9 @@ timeline.splitInto('theatre');
 timeline.show('eras', false);
 ```
 
-The controls are `zoom`, `search`, `options`, `tracks`, `overview`, `details` and `reading`. In React, use a `ref` to reach the same commands.
+The controls are `zoom`, `display`, `search`, `options`, `tracks`, `overview`, `details` and `reading`. In React, use a `ref` to reach the same commands.
+
+`display` says what to do with events that don't fit. With `groups`, the default, they merge into cards that open. With `events`, nothing merges: the most important events that fit get cards, the rest are dots on the line, and more get cards as you zoom in. A button lets people switch, and `timeline.setDisplay('events')` does the same from code. Searching or filtering switches to `events` until it is cleared. Set `eventsOnSearch: false` to stop that.
 
 Pass a `theme` to change the colours, fonts, icons and cards. [Themes](docs/themes.md) lists everything it can hold.
 

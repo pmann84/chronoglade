@@ -1,5 +1,6 @@
 import type { Tick } from './calendar.js';
 import { Slot, type EraProps } from './components.js';
+import type { TrackCard } from './cards.js';
 import { add, setText } from './dom.js';
 import { fade, setBox, translate } from './draw.js';
 import { BAR_ROW, bandOf, DOT_GAP, ERA_ROW, type EraPlace, type Places } from './places.js';
@@ -27,6 +28,7 @@ export class Backdrop {
   };
   /** Custom era bands, by era. */
   private readonly eraSlots = new Map<string, Slot<EraProps>>();
+  private readonly names = new Map<string, number>();
 
   constructor(stage: HTMLElement) {
     const layer = (parent: HTMLElement) => {
@@ -42,7 +44,13 @@ export class Backdrop {
     this.layers = { era, stretch, break: broken, tick, track, bar, dot };
   }
 
-  render(scene: Scene, eras: readonly EraPlace[], places: Places): void {
+  /** `cards` are the ones at this zoom, on screen or not. */
+  render(
+    scene: Scene,
+    eras: readonly EraPlace[],
+    places: Places,
+    cards: readonly TrackCard[],
+  ): void {
     const { horizontal, length, breadth } = scene;
     const { lineAt, start } = places;
     setBox(this.line, horizontal, 0, lineAt, length, LINE);
@@ -53,7 +61,27 @@ export class Backdrop {
     this.renderTicks(scene, places);
     this.renderTracks(scene, places);
     this.renderSpans(scene, places);
-    this.renderDots(scene, places);
+    this.renderDots(scene, places, cards);
+  }
+
+  /** Forgets how long the eras' names are, because the font may have changed. */
+  forgetNames(): void {
+    this.names.clear();
+  }
+
+  /** How much room an era's name takes along the line. Measuring is slow, so it is only done once. */
+  private nameLength(label: HTMLElement, horizontal: boolean): number {
+    const key = `${horizontal}:${label.textContent}`;
+    let length = this.names.get(key);
+    if (length === undefined) {
+      label.hidden = false;
+      label.style.width = label.style.height = 'max-content';
+      const { width, height } = label.getBoundingClientRect();
+      // A little more, because rounding down would cut the name short.
+      length = Math.ceil(horizontal ? width : height) + 1;
+      this.names.set(key, length);
+    }
+    return length;
   }
 
   /** Takes away the custom era bands, so that they are made again. */
@@ -111,6 +139,7 @@ export class Backdrop {
       setBox(node, horizontal, start, 0, end - start, breadth);
       node.dataset['tint'] = String(tint);
       paint(node, color, '--cg-era');
+      node.style.setProperty('--cg-row', `${row * ERA_ROW}px`);
       const soft = [axis.at(era.startLatest) - left, axis.at(era.endEarliest, true) - left];
       fade(node, horizontal, start, end, soft[0]!, soft[1]!);
       const label = node.firstElementChild as HTMLElement;
@@ -130,10 +159,13 @@ export class Backdrop {
         slot.show(custom, { era, color });
         return;
       }
-      label.hidden = row < 0 || visible < 30;
       setText(label, era.title);
-      const along = Math.max(-start, 0);
-      setBox(label, horizontal, along, Math.max(row, 0) * ERA_ROW, visible, ERA_ROW);
+      const room = this.nameLength(label, horizontal);
+      // A name that doesn't fit in its era is left out until there is room, not cut short.
+      label.hidden = row < 0 || room > to - from;
+      // At the end of its era, the name leaves with it.
+      const along = Math.min(Math.max(-start, 0), end - start - room);
+      setBox(label, horizontal, along, Math.max(row, 0) * ERA_ROW, room, ERA_ROW);
     });
     for (const [id, slot] of this.eraSlots) {
       if (seen.has(id)) continue;
@@ -226,24 +258,47 @@ export class Backdrop {
     });
   }
 
-  private renderDots(scene: Scene, places: Places) {
-    const { axis, horizontal, length, look } = scene;
+  private renderDots(scene: Scene, places: Places, cards: readonly TrackCard[]) {
+    const { axis, horizontal, length, look, display, matches } = scene;
     const { camera, level } = scene.open;
-    const spots: { at: number; lineAt: number; color: string | null }[] = [];
+    const spots: {
+      at: number;
+      lineAt: number;
+      color: string | null;
+      small: boolean;
+      match: boolean;
+    }[] = [];
+    const small = display === 'events';
     for (const { track, lineAt } of places.tracks) {
       const first = firstEventAfter(axis, camera.left - OFFSCREEN, track.members);
       let last = -Infinity;
       for (let i = first; i < track.members.length; i++) {
         const at = axis.eventAt(track.members[i]!) - camera.left;
         if (at > length + OFFSCREEN) break;
-        if (at - last < DOT_GAP) continue;
+        const event = level.events[track.members[i]!]!;
+        const match = small && matches?.has(event.id) === true;
+        if (at - last < DOT_GAP) {
+          // The dot that is there already stands for this event too.
+          if (match) spots[spots.length - 1]!.match = true;
+          continue;
+        }
         last = at;
-        spots.push({ at, lineAt, color: look.event(level.events[track.members[i]!]!).color });
+        spots.push({ at, lineAt, color: look.event(event).color, small, match });
       }
     }
+    // Bigger ones go on top, for the events that have a card.
+    for (const card of small ? cards : []) {
+      const at = card.at - camera.left;
+      if (at < -OFFSCREEN || at > length + OFFSCREEN) continue;
+      const { color } = look.event(level.events[card.members[0]!]!);
+      const { lineAt } = places.tracks[card.track]!;
+      spots.push({ at, lineAt, color, small: false, match: false });
+    }
     const nodes = this.pool('dot', spots.length);
-    spots.forEach(({ at, lineAt, color }, i) => {
+    spots.forEach(({ at, lineAt, color, small, match }, i) => {
       paint(nodes[i]!, color);
+      nodes[i]!.classList.toggle('cg-small', small);
+      nodes[i]!.classList.toggle('cg-match', match);
       nodes[i]!.style.transform = translate(horizontal, at, lineAt + LINE / 2);
     });
   }

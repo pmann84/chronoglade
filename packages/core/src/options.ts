@@ -6,6 +6,13 @@ import type { View } from './viewport.js';
 
 export type Direction = 'horizontal' | 'vertical';
 
+/**
+ * What happens to events that have no room for a card of their own. With
+ * "groups" they share a merged card. With "events" the most important ones get
+ * cards, and the rest are dots on the line until there is more room.
+ */
+export type Display = 'groups' | 'events';
+
 export interface TimelineOptions {
   data: TimelineDefinition;
   /** How it looks. Without one, it has the default theme. */
@@ -15,6 +22,16 @@ export interface TimelineOptions {
   /** Left to right ("horizontal", the default) or top to bottom ("vertical"). */
   direction?: Direction;
   /**
+   * How to start, "groups" (the default) or "events". People can switch this
+   * themselves, and `onStateChange` says when they do.
+   */
+  display?: Display;
+  /**
+   * Whether a search or a filter switches from groups to events, and back once
+   * it is cleared. It does unless this is false.
+   */
+  eventsOnSearch?: boolean;
+  /**
    * Shows the timeline as plain text, in a list that suits a screen reader.
    * People can switch this themselves, and `onStateChange` says when they do.
    */
@@ -23,7 +40,7 @@ export interface TimelineOptions {
   onEventOpen?: (event: TimelineEvent) => void;
   /** Called when the visible stretch of time changes, at most once a frame. */
   onViewChange?: (view: View) => void;
-  /** Called when the search, the filters, the tracks or the open event change. */
+  /** Called when the search, the filters, the tracks, the display or the open event change. */
   onStateChange?: (state: TimelineState) => void;
   /**
    * For a timeline partway down a longer page. Scrolling moves the page, and
@@ -45,6 +62,8 @@ export interface TimelineControls {
   /** The choice of tracks in that panel. */
   tracks?: boolean;
   overview?: boolean;
+  /** The switch between groups and events. */
+  display?: boolean;
   /** The switches between the timeline and a list that is easier to read out. */
   reading?: boolean;
   /** The panel that opens with an event. Turn it off to show your own from `onEventOpen`. */
@@ -60,6 +79,7 @@ export interface TimelineState {
   /** The id of the tag group that the timeline is split by. */
   splitBy: string | null;
   hide: Part[];
+  display: Display;
   /** Whether the timeline is shown as a list. */
   reading: boolean;
   /** The id of the event that is open in the details panel. */

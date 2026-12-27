@@ -1,5 +1,6 @@
 import type { Axis, Level } from './axis.js';
 import type { Components } from './components.js';
+import type { Display } from './options.js';
 import type { Part, TimelineEvent, TimelineModel } from './data.js';
 import type { Track } from './tags.js';
 import type { Look } from './theme.js';
@@ -31,6 +32,7 @@ export interface Scene {
   /** The stretch of time that is on screen and has dates. */
   dates: View;
   horizontal: boolean;
+  display: Display;
   /** The size of the stage along the direction of time, and across it. */
   length: number;
   breadth: number;

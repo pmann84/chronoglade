@@ -52,7 +52,8 @@ export interface TimelineProps extends Omit<TimelineOptions, 'components'> {
 export function Timeline({ className, style, ref, components, ...options }: TimelineProps) {
   const container = useRef<HTMLDivElement>(null);
   const timeline = useRef<CoreTimeline | null>(null);
-  const { data, theme, direction, controls, embedded, input, reading } = options;
+  const { data, theme, direction, display, eventsOnSearch, controls, embedded, input, reading } =
+    options;
   const { drag, pinch, wheel, keyboard } = input ?? {};
   const {
     zoom,
@@ -61,6 +62,7 @@ export function Timeline({ className, style, ref, components, ...options }: Time
     tracks,
     overview,
     details,
+    display: displaySwitch,
     reading: readingSwitch,
   } = controls ?? {};
 
@@ -106,6 +108,8 @@ export function Timeline({ className, style, ref, components, ...options }: Time
       data,
       theme,
       direction,
+      display,
+      eventsOnSearch,
       embedded,
       reading,
       input: { drag, pinch, wheel, keyboard },
@@ -116,6 +120,7 @@ export function Timeline({ className, style, ref, components, ...options }: Time
         tracks,
         overview,
         details,
+        display: displaySwitch,
         reading: readingSwitch,
       },
     });
@@ -124,6 +129,8 @@ export function Timeline({ className, style, ref, components, ...options }: Time
     data,
     theme,
     direction,
+    display,
+    eventsOnSearch,
     embedded,
     drag,
     pinch,
@@ -136,6 +143,7 @@ export function Timeline({ className, style, ref, components, ...options }: Time
     overview,
     details,
     reading,
+    displaySwitch,
     readingSwitch,
   ]);
 
