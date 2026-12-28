@@ -213,7 +213,7 @@ it('zooms to an era when its name is clicked', () => {
   expect(Math.abs((end - from) / year - 50)).toBeLessThan(2);
 });
 
-it('zooms in when several dots are clicked, and opens one by itself', () => {
+it('opens several dots that are clicked like a merged card, and opens one by itself', () => {
   const timeline = start();
   const line = parseFloat(document.querySelector<HTMLElement>('.cg-line')!.style.top);
   const span = () => timeline.view.end - timeline.view.start;
@@ -221,14 +221,39 @@ it('zooms in when several dots are clicked, and opens one by itself', () => {
   click(300, line + 90);
   expect(span()).toBe(before);
   click(300, line);
-  expect(span()).toBeCloseTo(before / 3, -3);
+  expect(span()).toBeLessThan(before / 3);
   expect(timeline.state.open).toBeNull();
+  // There is a way back out.
+  timeline.back();
+  expect(span()).toBeCloseTo(before, -3);
   timeline.showRange('1931', '1934');
   const dot = [...document.querySelectorAll<HTMLElement>('.cg-dot')]
     .map((node) => parseFloat(/translate\((-?[\d.]+)px/.exec(node.style.transform)![1]!))
     .find((x) => x > 100 && x < 900)!;
   click(dot + 5, line);
   expect(timeline.state.open).toMatch(/^e193/);
+});
+
+it('goes back to the view from before the details opened, unless someone has moved', () => {
+  // The panel covers all but the start of the timeline.
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(800);
+  const timeline = start();
+  timeline.showRange('1920', '1970');
+  const before = timeline.view;
+  timeline.open('e1950');
+  const moved = timeline.view;
+  expect(moved.start).toBeGreaterThan(before.start);
+  timeline.open('e1960');
+  expect(timeline.view.start).toBeGreaterThan(moved.start);
+  timeline.close();
+  expect(timeline.view.start).toBeCloseTo(before.start, -3);
+  expect(timeline.view.end).toBeCloseTo(before.end, -3);
+
+  timeline.open('e1950');
+  timeline.zoomBy(2);
+  const chosen = timeline.view;
+  timeline.close();
+  expect(timeline.view).toEqual(chosen);
 });
 
 it('goes back to groups when new data has none of the tags that were filtered', () => {

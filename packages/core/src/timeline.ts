@@ -1,6 +1,7 @@
 import { focusLevel, topLevel, type Level } from './axis.js';
 import { Backdrop } from './backdrop.js';
 import { CARD_OFFSET, Cards, cardLength as cardLengthOf, type TrackCard } from './cards.js';
+import type { Chapter } from './chapters.js';
 import { parseTimeline } from './data.js';
 import type { Part, TimelineEvent, TimelineModel } from './data.js';
 import { coveredBy, datesInView, rangeOf, type Covered } from './dates.js';
@@ -26,8 +27,6 @@ const ZOOM_STEP = 1.6;
 const VISIT_TIME = 420;
 /** How near to a dot a tap on the line has to be, in pixels. */
 const TAP_REACH = 22;
-/** How far in a tap on several dots zooms. */
-const TAP_ZOOM = 3;
 /** Below this width, panels open from the bottom instead of the side. */
 const NARROW = 600;
 /** Below this width, there isn't room for every button. */
@@ -115,6 +114,10 @@ export class Timeline {
   private openingFilter = '';
   private reading = false;
   /** The id of the event in the details panel. */
+  /** Where the view was before the details opened, and where they moved it to. */
+  private before:
+    (Pick<OpenLevel, 'camera' | 'fitted' | 'visits'> & { open: OpenLevel; shown: Camera }) | null =
+    null;
   private opened: string | null = null;
   private lastState = '';
   private frame = 0;
@@ -456,6 +459,18 @@ export class Timeline {
 
   /** Closes the details panel. */
   close(): void {
+    this.closeDetails();
+    const { before } = this;
+    this.before = null;
+    const { current } = this;
+    // Someone who has moved since then stays where they are.
+    if (before?.open !== current || before.visits !== current.visits) return;
+    const now = this.target ?? current.camera;
+    if (!sameView(now, before.shown) || sameView(now, before.camera)) return;
+    this.animateTo(before.fitted ? current.viewport.fit : before.camera);
+  }
+
+  private closeDetails() {
     if (this.opened === null) return;
     const focused = this.details.element.contains(this.stage.ownerDocument.activeElement);
     this.opened = null;
@@ -1213,15 +1228,9 @@ export class Timeline {
     const closest = near.reduce((a, b) =>
       Math.abs(axis.eventAt(b) - at) < Math.abs(axis.eventAt(a) - at) ? b : a,
     );
-    const zoomed = viewport.zoom(camera, TAP_ZOOM, along);
-    const next = viewport.axis(zoomed.scale);
-    // Zooming tells dots apart, unless they are at the same time or have no date.
-    const apart =
-      next.eventAt(near[near.length - 1]!) - next.eventAt(near[0]!) >
-      axis.eventAt(near[near.length - 1]!) - axis.eventAt(near[0]!) + 1;
-    if (near.length > 1 && apart) {
-      this.animateTo(zoomed);
-      this.announceRange();
+    // Several dots are opened like a merged card, so that Back leads out of them again.
+    if (near.length > 1) {
+      this.focusOn(near);
       return;
     }
     this.current.selectedTrack = id;
@@ -1232,10 +1241,15 @@ export class Timeline {
     const card = this.cards.selected(this.current);
     if (!card) return;
     if (card.members.length === 1) this.openEvent(this.current.level.events[card.members[0]!]!.id);
-    else this.focusOn(card);
+    else this.focusOn(card.members, card.chapter);
   }
 
   private openEvent(id: string, focus = true) {
+    const { current } = this;
+    const { camera, fitted, visits } = current;
+    // The next event in the same panel still goes back to where the first one was opened.
+    const before =
+      this.opened !== null && this.before ? this.before : { open: current, camera, fitted, visits };
     // Select it first, because that can lead to another level or change the filters.
     this.select(id);
     if (this.reading) {
@@ -1246,6 +1260,7 @@ export class Timeline {
       // The panel may cover it now.
       const card = this.cards.selected(this.current);
       if (card) this.reveal(card);
+      this.before = { ...before, shown: this.target ?? this.current.camera };
       if (focus) this.details.focus();
     } else if (focus) {
       this.cards.focus(this.current);
@@ -1268,7 +1283,7 @@ export class Timeline {
     const { events } = this.current.level;
     const index = events.findIndex((event) => event.id === this.opened);
     if (index < 0) {
-      this.close();
+      this.closeDetails();
       return;
     }
     const event = events[index]!;
@@ -1284,23 +1299,20 @@ export class Timeline {
   }
 
   /** Opens a merged card, by zooming in on its events until they come apart. */
-  private focusOn(card: TrackCard) {
+  private focusOn(members: readonly number[], chapter: Chapter | null = null) {
     this.settle();
     const { level, viewport, camera, fitted, selected, selectedTrack, visits } = this.current;
-    const events = card.members.map((index) => level.events[index]!);
-    const title = card.chapter?.title ?? rangeOf(this.model.calendar, events);
-    const [first, last] = [card.members[0]!, card.members[card.members.length - 1]!];
+    const events = members.map((index) => level.events[index]!);
+    const title = chapter?.title ?? rangeOf(this.model.calendar, events);
+    const [first, last] = [members[0]!, members[members.length - 1]!];
     if (viewport.spread(first, last)) {
       const ids = new Set(events.map((event) => event.id));
-      if (this.opened !== null && !ids.has(this.opened)) this.close();
+      if (this.opened !== null && !ids.has(this.opened)) this.closeDetails();
       const before = { camera, fitted, selected, selectedTrack };
       // It may be somewhere else than the ones that were opened before it.
       const around = visits.filter((visit) => events.some((event) => visit.ids.has(event.id)));
       this.current.selected = null;
-      this.setVisits([
-        ...around,
-        { title, dates: card.chapter?.dateLabel, ids, first, last, before },
-      ]);
+      this.setVisits([...around, { title, dates: chapter?.dateLabel, ids, first, last, before }]);
       this.returnToVisit();
       this.announce(`Zoomed in on ${events.length} events, ${title}`);
       return;
@@ -1583,6 +1595,8 @@ export class Timeline {
     this.searchBar.sync(this.query, status, found.length > 0);
   }
 }
+
+const sameView = (a: Camera, b: Camera) => a.left === b.left && a.scale === b.scale;
 
 const keyOf = (ids: ReadonlySet<string>) => JSON.stringify([...ids].sort());
 

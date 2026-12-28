@@ -30,6 +30,8 @@ const CSS = `
 .chronoglade *, .chronoglade *::before { box-sizing: border-box; }
 .cg-body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .chronoglade[data-direction='vertical'] .cg-body { flex-direction: row; }
+/* A layer of its own, so that a picture behind it isn't drawn again whenever something moves. */
+.cg-textured .cg-body { will-change: transform; }
 .cg-main { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .cg-stage {
   position: relative;
@@ -272,7 +274,8 @@ const CSS = `
 .cg-event.cg-match .cg-card { border-color: var(--cg-match); box-shadow: 0 0 0 2px var(--cg-match); }
 .cg-event.cg-match.cg-merged .cg-date { color: var(--cg-text); font-weight: 600; }
 .cg-span.cg-faded { opacity: 0.25; }
-.cg-event:hover .cg-card { border-color: var(--cg-accent); }
+/* On a touch screen it would stay after a tap, and look like something is on. */
+@media (hover: hover) { .cg-event:hover .cg-card { border-color: var(--cg-accent); } }
 
 .cg-event.cg-selected .cg-card { z-index: 3; border-color: var(--cg-accent); box-shadow: 0 0 0 1px var(--cg-accent), var(--cg-shadow); }
 .cg-event:focus-visible .cg-card { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
@@ -337,7 +340,7 @@ const CSS = `
   white-space: nowrap;
   cursor: pointer;
 }
-.chronoglade button:not(.cg-event):hover { background: color-mix(in srgb, var(--cg-text) 14%, var(--cg-surface)); }
+@media (hover: hover) { .chronoglade button:not(.cg-event):hover { background: color-mix(in srgb, var(--cg-text) 14%, var(--cg-surface)); } }
 .chronoglade button:disabled, .chronoglade button[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .cg-icon { display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chronoglade button:has(.cg-icon) { position: relative; padding: 0; }
@@ -368,7 +371,8 @@ const CSS = `
 }
 .cg-floating:not(.cg-reading, .cg-short) > .cg-bar .cg-range { margin-right: 8px; color: inherit; font-weight: 600; }
 .chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button { background: none; color: inherit; }
-.chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button:is(:hover, [aria-expanded='true'], [aria-pressed='true']) { border-color: transparent; background: color-mix(in srgb, currentColor 20%, transparent); }
+.chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button:is([aria-expanded='true'], [aria-pressed='true']) { border-color: transparent; background: color-mix(in srgb, currentColor 28%, transparent); }
+@media (hover: hover) { .chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button:not([aria-pressed='true']):hover { background: color-mix(in srgb, currentColor 14%, transparent); } }
 .cg-floating > .cg-bar button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
 /* A second line inside the edge. */
 .cg-double.cg-floating:not(.cg-reading, .cg-short) > .cg-bar, .chronoglade.cg-double :is(.cg-details, .cg-options) { border: 1px solid var(--cg-line); outline: 1px solid var(--cg-line); outline-offset: -5px; }
@@ -469,7 +473,7 @@ const CSS = `
 .cg-details-close { margin-left: 6px; }
 /* Small, because the text matters more, but as easy to tap as the others. */
 .chronoglade :is(.cg-details-top, .cg-options-top) button { min-width: 32px; width: 32px; height: 32px; background: none; color: var(--cg-muted); }
-.chronoglade :is(.cg-details-top, .cg-options-top) button:hover { background: color-mix(in srgb, var(--cg-text) 9%, transparent); color: var(--cg-text); }
+@media (hover: hover) { .chronoglade :is(.cg-details-top, .cg-options-top) button:hover { background: color-mix(in srgb, var(--cg-text) 9%, transparent); color: var(--cg-text); } }
 :is(.cg-details-top, .cg-options-top) button::after { content: ''; position: absolute; inset: -6px; }
 :is(.cg-details-top, .cg-options-top) .cg-icon { width: 18px; height: 18px; }
 .cg-details-count { color: var(--cg-muted); font-size: 13px; }

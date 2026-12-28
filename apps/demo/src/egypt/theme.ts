@@ -9,7 +9,7 @@ import crown from './crown.svg';
 import eye from './eye.svg';
 import falcon from './falcon.svg';
 import fish from './fish.svg';
-import grain from './grain.svg';
+import grain from './grain.webp';
 import horse from './horse.svg';
 import owl from './owl.svg';
 import pyramid from './pyramid.svg';
