@@ -30,6 +30,8 @@ export interface Grouping {
   leastSize: number;
   layers: number;
   sides: 1 | 2;
+  /** The length of the screen. */
+  room: number;
   /** Says which events have a break between them. */
   sections?: readonly number[] | undefined;
 }
@@ -52,6 +54,8 @@ interface Block {
 const LONG_FOR_PARTS = 1.5;
 const LONG_FOR_GROUPS = 2.5;
 const LONG_PART = 6;
+/** How much of the screen a chapter takes up when it has been opened, at least. */
+const OPENED = 0.6;
 
 /**
  * Groups events by the chapter they are in. A card never has events from two chapters.
@@ -89,8 +93,10 @@ const membersOf = ({ first, last }: Range) =>
   Array.from({ length: last - first }, (_, i) => first + i);
 
 function waysOf(grouping: Grouping, chapter: Chapter, range: Range): Block['ways'] {
-  const { at, size } = grouping;
+  const { at, size, room } = grouping;
   const long = chapter.to - chapter.from;
+  // Opening one has to show what is in it, however few cards the screen has room for.
+  const inGroups = long >= Math.min(size * LONG_FOR_GROUPS, room * OPENED);
   const parts = chapter.parts.map((part) => {
     const inside = membersOf(range).filter((i) => at[i]! >= part.from && at[i]! < part.to);
     return { part, first: inside[0] ?? 0, last: (inside[inside.length - 1] ?? -1) + 1 };
@@ -100,7 +106,7 @@ function waysOf(grouping: Grouping, chapter: Chapter, range: Range): Block['ways
   const divided =
     parts.length > 1 && covered === range.last - range.first && long >= size * LONG_FOR_PARTS;
   const used = parts.filter(({ first, last }) => last > first);
-  const isLong = ({ from, to }: Chapter) => to - from >= size * LONG_PART;
+  const isLong = ({ from, to }: Chapter) => to - from >= Math.min(size * LONG_PART, room * OPENED);
   const card = (part: Chapter, inside: Range): Section => {
     const unit = named(grouping, part, inside);
     return () => [unit];
@@ -119,8 +125,8 @@ function waysOf(grouping: Grouping, chapter: Chapter, range: Range): Block['ways
       divided && !used.some(({ part }) => isLong(part))
         ? used.map(({ part, ...inside }) => card(part, inside))
         : null,
-    () => (long >= size * LONG_FOR_GROUPS ? groups(grouping, range) : null),
-    () => (long >= size * LONG_FOR_GROUPS ? null : [card(chapter, range)]),
+    () => (inGroups ? groups(grouping, range) : null),
+    () => (inGroups ? null : [card(chapter, range)]),
   ];
 }
 

@@ -52,8 +52,20 @@ export interface TimelineProps extends Omit<TimelineOptions, 'components'> {
 export function Timeline({ className, style, ref, components, ...options }: TimelineProps) {
   const container = useRef<HTMLDivElement>(null);
   const timeline = useRef<CoreTimeline | null>(null);
-  const { data, theme, direction, display, eventsOnSearch, controls, embedded, input, reading } =
-    options;
+  const {
+    data,
+    theme,
+    direction,
+    layouts,
+    details: place,
+    detailsWidth,
+    display,
+    eventsOnSearch,
+    controls,
+    embedded,
+    input,
+    reading,
+  } = options;
   const { drag, pinch, wheel, keyboard } = input ?? {};
   const {
     zoom,
@@ -65,6 +77,9 @@ export function Timeline({ className, style, ref, components, ...options }: Time
     display: displaySwitch,
     reading: readingSwitch,
   } = controls ?? {};
+
+  // Often written in place, so what it says decides whether it has changed.
+  const layoutKey = JSON.stringify(layouts);
 
   // The timeline makes the elements, and these portals fill them. That way the
   // components are part of this tree, and can use its context.
@@ -108,6 +123,9 @@ export function Timeline({ className, style, ref, components, ...options }: Time
       data,
       theme,
       direction,
+      layouts: callbacks.current.layouts,
+      details: place,
+      detailsWidth,
       display,
       eventsOnSearch,
       embedded,
@@ -129,6 +147,9 @@ export function Timeline({ className, style, ref, components, ...options }: Time
     data,
     theme,
     direction,
+    layoutKey,
+    place,
+    detailsWidth,
     display,
     eventsOnSearch,
     embedded,

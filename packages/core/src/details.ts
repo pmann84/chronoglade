@@ -1,10 +1,11 @@
 import { Slot, type DetailsProps, type Render } from './components.js';
 import type { TimelineEvent } from './data.js';
 import { add, addButton, icon, setText } from './dom.js';
-import { addMark, type Mark } from './theme.js';
+import type { DetailsPlace } from './shape.js';
+import { addMark, paint, setIcon, type Mark } from './theme.js';
 import { addFormatted, addInline, addLink, safeUrl } from './text.js';
 
-export interface DetailsPlace {
+export interface DetailsContent {
   /** The event's number in the order, from 1. */
   number: number;
   total: number;
@@ -14,7 +15,7 @@ export interface DetailsPlace {
   custom: Render<DetailsProps> | undefined;
 }
 
-/** The panel that shows everything about one event. */
+/** Shows everything about one event, over the timeline, beside it or in front of it. */
 export class Details {
   readonly element: HTMLElement;
   private readonly heading: HTMLElement;
@@ -24,26 +25,51 @@ export class Details {
   private readonly previous: HTMLButtonElement;
   private readonly next: HTMLButtonElement;
   private readonly expander: HTMLButtonElement;
+  private readonly top: HTMLElement;
+  /** Fills a pane until an event is open. */
+  private readonly empty: HTMLElement;
+  private readonly introduction: Record<'image' | 'title' | 'about', HTMLElement>;
+  /** Covers the timeline behind a dialog. */
+  private readonly shade: HTMLElement;
+  private place: DetailsPlace = 'panel';
+  private open = false;
 
   constructor(
-    parent: Element,
+    /** Where a panel goes. */
+    private readonly inside: Element,
+    /** Where a pane or a dialog goes. */
+    private readonly root: Element,
     onStep: (by: 1 | -1) => void,
     onClose: () => void,
     /** Called when it goes back to its usual size. */
     private readonly onShrink: () => void,
   ) {
-    const doc = parent.ownerDocument;
-    this.element = add(parent, 'section', 'cg-details');
+    const doc = inside.ownerDocument;
+    this.shade = add(root, 'div', 'cg-shade');
+    this.shade.hidden = true;
+    this.shade.addEventListener('click', onClose);
+    this.element = add(inside, 'section', 'cg-details');
     this.element.hidden = true;
     this.element.setAttribute('aria-label', 'Event details');
+    this.empty = add(this.element, 'div', 'cg-details-empty');
+    this.empty.hidden = true;
+    this.introduction = {
+      image: add(this.empty, 'span', 'cg-heading-image'),
+      title: add(this.empty, 'p', 'cg-details-title'),
+      about: add(this.empty, 'p'),
+    };
+    add(this.empty, 'p', '', 'Choose an event to read about it here.');
     const top = add(this.element, 'div', 'cg-details-top');
+    this.top = top;
     this.previous = addButton(top, 'Previous event', icon(doc, 'M12 4l-6 6 6 6'), () => onStep(-1));
     this.count = add(top, 'span', 'cg-details-count');
     this.next = addButton(top, 'Next event', icon(doc, 'M8 4l6 6-6 6'), () => onStep(1));
     this.expander = addButton(top, '', '', () => this.expand(!this.expanded));
     this.expander.classList.add('cg-details-expand');
     this.expand(false);
-    addButton(top, 'Close details', icon(doc, 'M5 5l10 10M15 5L5 15'), onClose);
+    addButton(top, 'Close details', icon(doc, 'M5 5l10 10M15 5L5 15'), onClose).classList.add(
+      'cg-details-close',
+    );
     const scroller = add(this.element, 'div', 'cg-details-body');
     this.heading = add(scroller, 'h2');
     // It takes the focus when an event opens, so that a screen reader starts there.
@@ -78,18 +104,65 @@ export class Details {
   }
 
   get isOpen(): boolean {
-    return !this.element.hidden;
+    return this.open;
   }
 
-  show(event: TimelineEvent, { number, total, mark, tags, custom }: DetailsPlace): void {
-    this.element.hidden = false;
+  /** Says what the timeline is, for a pane without an event. */
+  introduce(title: string, about: string, image: string | null): void {
+    setText(this.introduction.title, title);
+    setText(this.introduction.about, about);
+    setIcon(this.introduction.image, image);
+  }
+
+  /** Moves the details to where the layout has them, with whatever is open. */
+  putIn(place: DetailsPlace, width: number): void {
+    (this.root as HTMLElement).style.setProperty('--cg-details-width', `${width}px`);
+    if (place === this.place) return;
+    this.place = place;
+    if (this.expanded) this.expand(false);
+    const active = this.element.ownerDocument.activeElement;
+    const focused = this.element.contains(active);
+    const { scrollTop } = this.scroller;
+    // The dialog's shade has to be under it.
+    (place === 'panel' ? this.inside : this.root).append(this.element);
+    // Previous and next are under the text in a pane, so the keyboard should reach them after it.
+    if (place === 'pane') this.element.append(this.top);
+    else this.element.prepend(this.top);
+    this.element.classList.toggle('cg-pane', place === 'pane');
+    this.element.classList.toggle('cg-dialog', place === 'dialog');
+    if (place === 'dialog') this.element.setAttribute('role', 'dialog');
+    else this.element.removeAttribute('role');
+    this.sync();
+    this.scroller.scrollTop = scrollTop;
+    if (focused) (active as HTMLElement).focus({ preventScroll: true });
+  }
+
+  private get scroller(): HTMLElement {
+    return this.body.parentElement!;
+  }
+
+  private sync(): void {
+    const { open, place } = this;
+    const blocked = open && place === 'dialog';
+    this.element.hidden = !open && place !== 'pane';
+    this.empty.hidden = open;
+    this.top.hidden = this.scroller.hidden = !open;
+    this.shade.hidden = !blocked;
+    for (const other of this.root.children) {
+      if (other !== this.element && other !== this.shade) other.toggleAttribute('inert', blocked);
+    }
+  }
+
+  show(event: TimelineEvent, { number, total, mark, tags, custom }: DetailsContent): void {
+    this.open = true;
+    this.sync();
     setText(this.heading, event.title);
     setText(this.count, `${number} of ${total}`);
     // Not disabled, because that would drop the focus on reaching either end.
     this.previous.setAttribute('aria-disabled', String(number <= 1));
     this.next.setAttribute('aria-disabled', String(number >= total));
 
-    this.body.parentElement!.scrollTop = 0;
+    this.scroller.scrollTop = 0;
     this.body.replaceChildren();
     this.custom.element.hidden = !custom;
     if (custom) {
@@ -102,7 +175,8 @@ export class Details {
   }
 
   hide(): void {
-    this.element.hidden = true;
+    this.open = false;
+    this.sync();
     this.expand(false);
     this.custom.clear();
   }
@@ -143,7 +217,9 @@ export function addContent(
     list.setAttribute('aria-label', 'Tags');
     for (const tag of tags) {
       const item = add(list, 'li');
-      addMark(item, tag);
+      // The label says which tag it is, so the colour only has to tint it.
+      if (tag.color) paint(item, tag.color);
+      addMark(item, { color: null, icon: tag.icon });
       item.append(tag.label);
     }
   }

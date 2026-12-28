@@ -836,7 +836,8 @@ test('never cuts the name of an era short, and zooms to it', async ({ page }) =>
   await page.mouse.click(middle.x, middle.y);
   await expect(page.locator('.cg-era > span:visible')).toContainText([/Period|Kingdom/]);
   expect(await cut()).toEqual([]);
-  await expect(details(page)).toBeHidden();
+  // That didn't open an event as well.
+  await expect(page.locator('.cg-details h2')).toBeHidden();
 });
 
 test('goes from a period to a dynasty to its rulers', async ({ page }) => {
@@ -852,4 +853,54 @@ test('goes from a period to a dynasty to its rulers', async ({ page }) => {
   await expect(trail.getByRole('listitem').last()).toHaveText('Nineteenth Dynasty');
   await page.getByRole('button', { name: 'Back to top' }).click();
   await expect(page.locator('.cg-chapter')).toHaveCount(11);
+});
+
+test('gives Egypt a layout for each size, and keeps the open event', async ({ page }) => {
+  await choose(page, 'Timeline', 'ancient-egypt');
+  const root = page.locator('.chronoglade');
+  const pane = page.locator('.cg-pane');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(root).toHaveAttribute('data-direction', 'horizontal');
+  await expect(pane).toContainText('481 events');
+  await page.getByRole('button', { name: 'Group events' }).click();
+  await page.locator('.cg-card', { hasText: 'Narmer' }).first().click();
+  await expect(pane.getByRole('heading')).toContainText('Narmer');
+
+  // Neither covers the other.
+  const beside = async () => {
+    const [left, right] = [(await stage(page).boundingBox())!, (await pane.boundingBox())!];
+    expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+  };
+  await beside();
+  await page.setViewportSize({ width: 820, height: 880 });
+  await expect(root).toHaveAttribute('data-direction', 'vertical');
+  await expect(pane.getByRole('heading')).toContainText('Narmer');
+  await beside();
+  await page.setViewportSize({ width: 740, height: 340 });
+  await expect(root).toHaveAttribute('data-direction', 'horizontal');
+  await expect(pane).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(root).toHaveAttribute('data-direction', 'vertical');
+  await expect(details(page).getByRole('heading')).toContainText('Narmer');
+  await expect(page.locator('.cg-card', { hasText: 'Narmer' }).first()).toBeInViewport();
+});
+
+test('fits every period and tidy details on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 675 });
+  await choose(page, 'Timeline', 'ancient-egypt');
+  await expect(page.locator('.cg-chapter')).toHaveCount(11);
+  const bottom = (await stage(page).boundingBox())!;
+  const last = (await page.locator('.cg-card').last().boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual(bottom.y + bottom.height);
+
+  await group(page).click();
+  await page.locator('.cg-card', { hasText: 'Cleopatra dies' }).first().click();
+  // One line, with its icon beside the name.
+  const tag = (await details(page).getByRole('listitem').last().boundingBox())!;
+  expect(tag.height).toBeLessThan(30);
+  // It looks small, but there is more to tap around it.
+  const close = (await page.getByRole('button', { name: 'Close details' }).boundingBox())!;
+  expect(close.height).toBeLessThan(36);
+  await page.mouse.click(close.x + close.width / 2, close.y - 4);
+  await expect(page.locator('.cg-details h2')).toBeHidden();
 });

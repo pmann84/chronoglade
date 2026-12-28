@@ -62,6 +62,9 @@ const MOST_LAYERS = 2;
 const NAMED = 3;
 /** The least height of a card for a whole era, in pixels. */
 const LEAST_HEIGHT = 44;
+/** The same without a card around it, and the space between two of those. */
+const LEAST_ROW = 40;
+const ROW_GAP = 2;
 /** The card starts this far before its event, so the stem doesn't sit on its corner. */
 export const CARD_OFFSET = 14;
 
@@ -215,7 +218,9 @@ export class Cards {
       const across =
         (placed.side === -1 ? -barRoom - look.card.gap - near - cardDepth : gap + near) - bend;
       const shift = placed.shown - placed.at;
-      setBox(card, horizontal, shift - CARD_OFFSET, across, placed.size - look.card.gap, cardDepth);
+      const row = look.plain && !horizontal && placed.chapter !== null;
+      const room = placed.size - (row ? ROW_GAP : look.card.gap);
+      setBox(card, horizontal, shift - CARD_OFFSET, across, room, cardDepth);
       const reach = placed.side === -1 ? across + cardDepth : across;
       setBox(stem, horizontal, 0, 0, 1, Math.hypot(reach, shift));
       // It starts at the event and leans towards a card that has moved along.
@@ -266,13 +271,24 @@ export class Cards {
     const size = cardLength(look, horizontal);
     const chapters = level.chapters.map((era) => chapterOf(era, axis));
     // Lower cards still have room for a name. Thinner ones don't.
-    const leastSize = horizontal ? size : Math.min(LEAST_HEIGHT + look.card.gap, size);
+    const least = look.plain ? LEAST_ROW + ROW_GAP : LEAST_HEIGHT + look.card.gap;
+    const leastSize = horizontal ? size : Math.min(least, size);
     this.placed = places.tracks.flatMap(({ track, layers, sides }, index) => {
       const { members } = track;
       const at = members.map((i) => axis.eventAt(i));
       const importance = members.map((i) => level.importance[i]!);
       const sections = axis.breaks.length > 0 ? members.map((i) => axis.sectionOf(i)) : undefined;
-      const grouping = { at, importance, chapters, size, leastSize, layers, sides, sections };
+      const grouping = {
+        at,
+        importance,
+        chapters,
+        size,
+        leastSize,
+        layers,
+        sides,
+        sections,
+        room: scene.length,
+      };
       const cards =
         (chapters.length > 0 ? placeChapters(grouping) : null) ??
         placeCards(at, importance, size, layers, sides, sections).map((card) => ({

@@ -1,6 +1,7 @@
 import type { Components } from './components.js';
 import type { Part, TimelineDefinition, TimelineEvent } from './data.js';
 import type { InputOptions } from './input.js';
+import type { DetailsPlace } from './shape.js';
 import type { Theme } from './theme.js';
 import type { View } from './viewport.js';
 
@@ -13,14 +14,43 @@ export type Direction = 'horizontal' | 'vertical';
  */
 export type Display = 'groups' | 'events';
 
-export interface TimelineOptions {
+/** How the parts of the timeline are arranged. */
+export interface Layout {
+  /** Left to right ("horizontal", the default) or top to bottom ("vertical"). */
+  direction?: Direction;
+  /**
+   * Where the details of an event go: in a "panel" that slides over the timeline (the default), in
+   * a "pane" that always stays beside it, or in a "dialog" in front of it. Where there isn't room
+   * for a pane, they go in a panel.
+   */
+  details?: DetailsPlace;
+  /** The width of a pane or a dialog, or of a panel at the side, from 240 to 900 pixels. */
+  detailsWidth?: number;
+}
+
+export interface LayoutChoice extends Layout {
+  /** What the timeline's own size must be, in pixels. Without this, the layout always fits. */
+  when?: {
+    minWidth?: number;
+    maxWidth?: number;
+    minHeight?: number;
+    maxHeight?: number;
+    /** Higher than it is wide, or not. */
+    shape?: 'tall' | 'wide';
+  };
+}
+
+export interface TimelineOptions extends Layout {
   data: TimelineDefinition;
   /** How it looks. Without one, it has the default theme. */
   theme?: Theme;
   /** Your own cards, era bands and details, in place of the built-in ones. */
   components?: Components;
-  /** Left to right ("horizontal", the default) or top to bottom ("vertical"). */
-  direction?: Direction;
+  /**
+   * Layouts for different sizes. The first one that fits is used, and what it leaves out comes from
+   * the options above. When the size changes, the place on the timeline and the open event stay.
+   */
+  layouts?: readonly LayoutChoice[];
   /**
    * How to start, "groups" (the default) or "events". People can switch this
    * themselves, and `onStateChange` says when they do.

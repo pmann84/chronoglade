@@ -3,15 +3,17 @@ import {
   type Components,
   type Direction,
   type Display,
+  type LayoutChoice,
   type Theme,
   type TimelineDefinition,
 } from 'chronoglade-react';
-import { useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import egypt from './data/ancient-egypt.json';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
 import worldWar2 from './data/world-war-2.json';
 import { stressTest } from './data/stress-test';
+import { layouts as egyptLayouts } from './egypt/layouts';
 import { egypt as egyptTheme } from './egypt/theme';
 import { MissionCard } from './mission-card';
 import dispatch from './themes/dispatch.json';
@@ -24,10 +26,17 @@ const timelines: {
   label: string;
   data: TimelineDefinition;
   theme: Theme;
+  layouts?: readonly LayoutChoice[];
   display?: Display;
   components?: Components;
 }[] = [
-  { id: 'ancient-egypt', label: 'Ancient Egypt', data: egypt, theme: egyptTheme },
+  {
+    id: 'ancient-egypt',
+    label: 'Ancient Egypt',
+    data: egypt,
+    theme: egyptTheme,
+    layouts: egyptLayouts,
+  },
   { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: parchment },
   { id: 'world-war-2', label: 'World War 2', data: worldWar2, theme: dispatch },
   {
@@ -45,12 +54,11 @@ const timelines: {
   },
 ];
 
-const portrait = window.matchMedia('(orientation: portrait)');
-
-function watchPortrait(onChange: () => void) {
-  portrait.addEventListener('change', onChange);
-  return () => portrait.removeEventListener('change', onChange);
-}
+/** For timelines without layouts of their own. */
+const usual: readonly LayoutChoice[] = [
+  { when: { maxWidth: 480 }, direction: 'vertical' },
+  { when: { shape: 'tall' }, direction: 'vertical' },
+];
 
 /** Gives the rest of the page the colours of the timeline's theme. */
 function pageStyle({ background, colors = {}, dark, fonts = {} }: Theme): CSSProperties {
@@ -80,12 +88,14 @@ export function App() {
     // The list that was in use is about to disappear.
     chooser.current?.focus();
   };
-  const isPortrait = useSyncExternalStore(watchPortrait, () => portrait.matches);
   // Shows the timeline partway down a page of text, instead of filling the screen.
   const [inPage, setInPage] = useState(false);
   // Follows the screen until someone picks a direction. Pages scroll up and down, so a timeline
   // in one goes left to right.
-  const direction = chosen ?? (isPortrait && !inPage ? 'vertical' : 'horizontal');
+  const direction = chosen ?? (inPage ? 'horizontal' : undefined);
+  const layouts = (timeline.layouts ?? usual).map((layout) =>
+    direction ? { ...layout, direction } : layout,
+  );
   // Carries over to the next timeline.
   const [reading, setReading] = useState(false);
   const view = (
@@ -95,6 +105,7 @@ export function App() {
       theme={theme}
       components={timeline.components}
       direction={direction}
+      layouts={inPage ? undefined : layouts}
       display={timeline.display}
       embedded={inPage}
       reading={reading}
@@ -144,12 +155,14 @@ export function App() {
           <label>
             Direction
             <select
-              value={direction}
+              value={chosen ?? 'auto'}
               onChange={(e) => {
-                setChosen(e.target.value as Direction);
+                const { value } = e.target;
+                setChosen(value === 'auto' ? null : (value as Direction));
                 fold();
               }}
             >
+              <option value="auto">To suit the screen</option>
               <option value="horizontal">Left to right</option>
               <option value="vertical">Top to bottom</option>
             </select>

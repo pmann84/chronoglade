@@ -184,7 +184,7 @@ const CSS = `
 }
 /* What the theme has for an era. It takes the colour of the card's text, unless it is an image. */
 .cg-symbol { position: absolute; inset: 0 8px 0 auto; display: flex; align-items: center; justify-content: center; width: 34px; color: var(--cg-color, inherit); font-size: 28px; line-height: 1; }
-.cg-symbol img { display: block; max-width: 34px; height: min(36px, 80%); object-fit: contain; }
+.cg-symbol img { display: block; max-width: 100%; height: min(36px, 80%); object-fit: contain; }
 .cg-strip .cg-symbol { bottom: 24px; }
 .chronoglade .cg-symbol:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 46px; }
 /* Drawn for the card, so it is shown as it is, without cutting anything off. */
@@ -198,6 +198,9 @@ const CSS = `
 .cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-more { border: 0; background: none; color: var(--cg-muted); line-height: 18px; }
 .cg-plain-groups .cg-chapter .cg-title { font-size: 1.2em; }
 .cg-plain-groups .cg-chapter.cg-long .cg-title { font-size: 1em; }
+.cg-slim.cg-plain-groups .cg-chapter.cg-long .cg-title { font-size: 0.93em; }
+.chronoglade.cg-slim.cg-plain-groups[data-direction='vertical'] .cg-symbol { width: 28px; }
+.chronoglade.cg-slim.cg-plain-groups[data-direction='vertical'] .cg-symbol:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 29px; }
 /* The rows say which era it is. */
 .cg-plain-groups .cg-era { background: none; }
 .cg-plain-groups[data-direction='vertical'][data-display='groups'] .cg-era.cg-unnamed::before { content: none; }
@@ -251,6 +254,7 @@ const CSS = `
 .cg-era.cg-custom { background: none; }
 .cg-era.cg-custom > div { position: absolute; overflow: hidden; }
 .cg-trail {
+  position: relative;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -274,10 +278,10 @@ const CSS = `
 .cg-headed { flex-wrap: wrap; }
 .cg-headed .cg-heading { display: flex; flex: 1 0 100%; flex-wrap: wrap; order: 1; gap: 0 12px; align-items: baseline; padding: 0 6px 4px; }
 /* Beside the buttons, which are never wider than this. */
-.cg-narrow .cg-heading-name { font-size: 24px; }
-.cg-narrow .cg-heading-image { position: absolute; top: 15px; right: 14px; left: 172px; }
-.cg-narrow .cg-heading-image img { margin: 0 auto; }
-.chronoglade:not(.cg-narrow) .cg-headed .cg-heading { order: 0; flex: 1; gap: 4px 16px; align-items: center; padding: 0 12px; }
+.cg-compact .cg-heading-name { font-size: 24px; }
+.cg-compact .cg-heading-image { position: absolute; top: 15px; right: 14px; left: 172px; }
+.cg-compact .cg-heading-image img { margin: 0 auto; }
+.chronoglade:not(.cg-compact) .cg-headed .cg-heading { order: 0; flex: 1; gap: 4px 16px; align-items: center; padding: 0 12px; }
 .cg-short .cg-heading-image, .cg-short .cg-heading-dates { display: none; }
 .cg-textured > .cg-trail { border-color: transparent; background: none; }
 .cg-trail li[aria-current] { color: var(--cg-text); font-weight: 600; }
@@ -289,6 +293,7 @@ const CSS = `
   border-top: 1px solid var(--cg-hairline);
   background: var(--cg-surface);
 }
+.cg-whole { white-space: nowrap; }
 .cg-range { flex: 1; min-width: 0; padding-inline: 4px; color: var(--cg-muted); font-size: 13px; }
 .chronoglade button:not(.cg-event) {
   min-width: 44px;
@@ -413,12 +418,19 @@ const CSS = `
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.1), 0 8px 28px rgb(0 0 0 / 0.18);
   overflow: clip;
 }
-.cg-details { top: 8px; right: 8px; bottom: 8px; width: 340px; }
+.cg-details { top: 8px; right: 8px; bottom: 8px; width: var(--cg-details-width, 340px); max-width: calc(100% - 16px); }
 .cg-options { right: 8px; bottom: 8px; width: 320px; max-height: calc(100% - 16px); z-index: 5; }
 .cg-narrow .cg-details { top: auto; right: 0; bottom: 0; left: 0; width: auto; height: 45%; margin: 0; }
 .cg-narrow .cg-options { right: 0; bottom: 0; left: 0; width: auto; max-height: 85%; }
 .cg-narrow :is(.cg-details, .cg-options) { border-width: 1px 0 0; border-radius: 20px 20px 0 0; }
-.cg-details-top, .cg-options-top { display: flex; flex: none; gap: 8px; align-items: center; padding: 10px 10px 4px; }
+.cg-details-top, .cg-options-top { display: flex; flex: none; gap: 12px; align-items: center; padding: 8px 12px 2px; }
+.cg-details-top { gap: 4px 6px; }
+.cg-details-close { margin-left: 6px; }
+/* Small, because the text matters more, but as easy to tap as the others. */
+.chronoglade :is(.cg-details-top, .cg-options-top) button { min-width: 32px; width: 32px; height: 32px; background: none; color: var(--cg-muted); }
+.chronoglade :is(.cg-details-top, .cg-options-top) button:hover { background: color-mix(in srgb, var(--cg-text) 9%, transparent); color: var(--cg-text); }
+:is(.cg-details-top, .cg-options-top) button::after { content: ''; position: absolute; inset: -6px; }
+:is(.cg-details-top, .cg-options-top) .cg-icon { width: 18px; height: 18px; }
 .cg-details-count { color: var(--cg-muted); font-size: 13px; }
 .cg-details-expand, .cg-options-top button { margin-left: auto; }
 .cg-details-body, .cg-options-body { flex: 1; min-height: 0; padding: 8px 18px 18px; overflow-y: auto; overscroll-behavior: contain; }
@@ -443,7 +455,8 @@ const CSS = `
 .cg-details a { position: relative; color: var(--cg-accent); }
 :is(.cg-details, .cg-reader) a .cg-icon { display: inline-block; width: 14px; height: 14px; margin: 0 0 0 4px; vertical-align: -1px; }
 .chronoglade .cg-details-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding: 0; list-style: none; }
-.cg-details-tags li { padding: 4px 11px; border: 1px solid transparent; background: color-mix(in srgb, var(--cg-text) 7%, var(--cg-surface)); border-radius: 99px; font-size: 12px; }
+.cg-details-tags li { display: flex; gap: 6px; align-items: center; padding: 3px 11px; border: 1px solid color-mix(in srgb, var(--cg-color, var(--cg-text)) 30%, transparent); background: color-mix(in srgb, var(--cg-color, var(--cg-text)) 9%, var(--cg-surface)); border-radius: 99px; font-size: 12px; line-height: 18px; }
+.cg-details-tags .cg-mark { display: flex; margin: 0; }
 .cg-options-split { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-bottom: 14px; font-weight: 600; }
 :is(.cg-options, .cg-reader-filters) fieldset { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
 :is(.cg-options, .cg-reader-filters) legend { float: left; padding: 0; font-weight: 600; line-height: 36px; }
@@ -454,6 +467,30 @@ const CSS = `
 .chronoglade button:not(.cg-event):focus-visible { outline: 3px solid var(--cg-accent); outline-offset: 2px; }
 /* Room to tap one link without the next. */
 .cg-details-links li { padding: 3px 0; }
+/* Always there, beside everything else. */
+.cg-paned { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-columns: minmax(0, 1fr) min(var(--cg-details-width), 50%); }
+.cg-paned > .cg-trail { grid-row: 1; }
+.cg-paned > .cg-body { grid-row: 2; }
+.cg-paned > .cg-search { grid-row: 3; }
+.cg-paned > .cg-bar { grid-row: 4; }
+.cg-paned.cg-floating > .cg-bar { justify-self: center; }
+.cg-details.cg-pane { position: relative; inset: auto; grid-row: 1 / 5; grid-column: 2; width: auto; max-width: none; margin: 8px; }
+.cg-pane :is(.cg-details-expand, .cg-details-close) { display: none; }
+.cg-pane .cg-details-top { padding: 8px 14px 12px; }
+.cg-pane .cg-details-body { display: flex; flex-direction: column; padding: 18px 22px; }
+.cg-pane .cg-details-body[hidden] { display: none; }
+.cg-pane h2 { font-size: 26px; }
+/* The first image goes above the title, from edge to edge. */
+.cg-pane .cg-details-body > div:not([hidden]):not(:last-child) { display: contents; }
+.cg-pane .cg-details-body > div:not(:last-child) > figure:first-of-type:not(.cg-broken) { order: -1; margin: -18px -22px 14px; }
+.cg-pane .cg-details-body > div:not(:last-child) > figure:first-of-type img { width: 100%; max-height: 42vh; border-radius: 0; object-fit: cover; object-position: 50% 25%; }
+.cg-pane .cg-details-body > div:not(:last-child) > figure:first-of-type figcaption { padding: 0 22px; }
+.cg-details-empty { margin: auto; padding: 24px; color: var(--cg-muted); text-align: center; }
+.cg-details-empty .cg-heading-image img { margin: 0 auto 18px; }
+.cg-details .cg-details-title { margin: 0; color: var(--cg-text); font: var(--cg-title-weight, 600) 26px/1.2 var(--cg-title-font, inherit); }
+.cg-details.cg-dialog { inset: 0; z-index: 8; width: calc(100% - 24px); max-width: var(--cg-details-width); height: fit-content; max-height: calc(100% - 24px); margin: auto; }
+.chronoglade .cg-dialog.cg-expanded { max-width: none; height: auto; margin: 0; }
+.cg-shade { position: absolute; inset: 0; z-index: 7; background: rgb(0 0 0 / 0.45); }
 /* Little height, so the buttons go beside the timeline. */
 .cg-short:not(.cg-reading) { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr) auto; }
 .cg-short:not(.cg-reading) > :is(.cg-trail, .cg-body, .cg-search) { grid-column: 1; }

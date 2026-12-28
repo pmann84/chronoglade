@@ -14,6 +14,7 @@ import { ERA_ROW, needsOneColumn, needsOneSide, placeEras, placeTracks } from '.
 import { scrollTo, type Places } from './places.js';
 import { Reader } from './reading.js';
 import type { OpenLevel, Scene, Visit } from './scene.js';
+import { checkLayouts, DETAILS_WIDTH, shapeFor, type Shape } from './shape.js';
 import { SearchIndex } from './search.js';
 import { addStyles } from './styles.js';
 import { hideAllBut, splitIntoTracks, tagFilter, withoutTag, type Track } from './tags.js';
@@ -35,6 +36,8 @@ const SLIM = 380;
 const SHORT = 340;
 /** The least width that leaves room for the buttons there. */
 const SHORT_WIDTH = 480;
+/** The longest pair of dates that are each kept on one line, in letters. */
+const MOST_WHOLE = 24;
 
 /** A timeline inside an element of the page. The element decides its size. */
 export class Timeline {
@@ -78,6 +81,11 @@ export class Timeline {
   private readonly announcer: HTMLElement;
 
   private size = { width: 0, height: 0 };
+  private shape: Shape = {
+    direction: 'horizontal',
+    details: 'panel',
+    detailsWidth: DETAILS_WIDTH,
+  };
   /** Where the tracks were last drawn. */
   private places: Places | null = null;
   /** How far the tracks are scrolled, across the direction of time. */
@@ -113,6 +121,7 @@ export class Timeline {
   constructor(container: HTMLElement, options: TimelineOptions) {
     // Check the data before touching the page, so that a mistake leaves it as it was.
     this.model = parseTimeline(options.data);
+    checkLayouts(options);
     this.covered = coveredBy(this.model);
     this.look = new Look(this.model, options.theme);
     this.options = { ...options };
@@ -174,6 +183,7 @@ export class Timeline {
     });
     this.details = new Details(
       main,
+      this.root,
       (by) => this.step(by),
       () => this.close(),
       () => {
@@ -291,6 +301,7 @@ export class Timeline {
   /** Changes any of the options. New data keeps the current view when it still makes sense. */
   update(changes: Partial<TimelineOptions>): void {
     const next = { ...this.options, ...changes };
+    checkLayouts(next);
     const model = next.data === this.options.data ? null : parseTimeline(next.data);
     if (model || next.theme !== this.options.theme) {
       this.look = new Look(model ?? this.model, next.theme);
@@ -550,7 +561,7 @@ export class Timeline {
   }
 
   private get horizontal() {
-    return this.options.direction !== 'vertical';
+    return this.shape.direction === 'horizontal';
   }
 
   /** The size of the stage in the direction that time runs. */
@@ -569,6 +580,20 @@ export class Timeline {
     this.root.classList.toggle('cg-short', short);
     this.root.classList.toggle('cg-narrow', width < NARROW && !short);
     this.root.classList.toggle('cg-slim', width < SLIM && !short);
+    const shape = shapeFor(this.options, width, height);
+    // Beside the timeline there would be too little room for either of them.
+    const room = !short && width >= NARROW;
+    if (shape.details === 'pane' && !room) shape.details = 'panel';
+    this.shape = shape;
+    const pane = shape.details === 'pane' && this.isOn('details') && !this.reading;
+    this.root.classList.toggle('cg-paned', pane);
+    const upright = pane && shape.direction === 'vertical';
+    this.root.classList.toggle('cg-compact', upright || (width < NARROW && !short));
+    // Without details there is nothing for a pane to hold.
+    this.details.putIn(
+      pane || shape.details !== 'pane' ? shape.details : 'panel',
+      shape.detailsWidth,
+    );
   }
 
   private viewportFor(level: Level): Viewport {
@@ -623,15 +648,22 @@ export class Timeline {
 
   private resize() {
     if (this.reading) {
+      this.arrange();
       this.render();
       return;
     }
     this.settle();
+    const before = this.shape;
     this.arrange();
     this.syncDirection();
     this.size = this.measure();
     for (const open of this.levels) this.refit(open, this.viewportFor(open.level));
     this.render();
+    const { direction, details } = this.shape;
+    if (this.opened === null || (direction === before.direction && details === before.details))
+      return;
+    const card = this.cards.selected(this.current);
+    if (card) this.reveal(card);
   }
 
   private syncDirection() {
@@ -944,6 +976,10 @@ export class Timeline {
   }
 
   private describe() {
+    const { events: all } = this.model;
+    const about = `${all.length} ${all.length === 1 ? 'event' : 'events'}`;
+    const dates = rangeOf(this.model.calendar, all);
+    this.details.introduce(this.model.title, `${about}, ${dates}`, this.look.heading);
     const { title, events } = this.current.level;
     const count = events.length;
     this.stage.setAttribute(
@@ -1082,7 +1118,7 @@ export class Timeline {
 
   private coveredLength(): number {
     // Nothing is in sight behind the bigger details, so what matters is where they go back to.
-    if (this.details.expanded) return 0;
+    if (this.details.expanded || this.shape.details !== 'panel') return 0;
     if (!this.details.isOpen || this.horizontal === this.root.classList.contains('cg-narrow'))
       return 0;
     const { offsetWidth, offsetHeight } = this.details.element;
@@ -1434,7 +1470,17 @@ export class Timeline {
 
     this.renderReturn(scene);
     const label = this.rangeInView();
-    this.range.textContent = label;
+    if (label !== this.range.textContent) {
+      // Two short dates break between them, not in the middle of one.
+      const [from, to] = label.split(/(?<=–) /);
+      this.range.replaceChildren();
+      if (to === undefined || label.length > MOST_WHOLE) this.range.textContent = label;
+      else {
+        add(this.range, 'span', 'cg-whole', from);
+        this.range.append(' ');
+        add(this.range, 'span', 'cg-whole', to);
+      }
+    }
     if (!this.overview.element.hidden) {
       const shown = this.off.has('eras') ? [] : this.model.eras;
       this.overview.render({ look: this.look, eras: shown, matches: this.matches, label });

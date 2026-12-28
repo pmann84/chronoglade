@@ -2,6 +2,8 @@ export { createTimeline, Timeline } from './timeline.js';
 export type {
   Direction,
   Display,
+  Layout,
+  LayoutChoice,
   TimelineControls,
   TimelineOptions,
   TimelineState,
@@ -50,4 +52,5 @@ export type {
 } from './components.js';
 export type { Mark, Style, Theme } from './theme.js';
 export type { InputOptions } from './input.js';
+export type { DetailsPlace } from './shape.js';
 export type { View } from './viewport.js';

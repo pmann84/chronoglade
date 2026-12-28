@@ -153,7 +153,7 @@ describe('shapes and artwork', () => {
     expect(element.querySelector('.cg-area')).not.toBeNull();
     timeline.update({ theme: {} });
     expect(root().className).not.toMatch(/cg-(textured|rings|plain-groups|floating)/);
-    expect(root().getAttribute('style') ?? '').not.toContain('--cg-');
+    expect(root().getAttribute('style') ?? '').toBe('--cg-details-width: 340px;');
     expect(element.querySelectorAll('.cg-line path')).toHaveLength(0);
     expect(element.querySelector('.cg-area')).toBeNull();
   });
