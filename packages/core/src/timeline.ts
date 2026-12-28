@@ -1086,7 +1086,7 @@ export class Timeline {
     const around = visits.filter(({ dates }) => dates !== undefined).length;
     let most = 0;
     let titles: string[] = [];
-    let place: EraPart | undefined;
+    let place: Pick<EraPart, 'title' | 'dateLabel'> | null = null;
     for (const era of level.chapters) {
       for (const part of whole ? [era] : era.parts) {
         const from = Math.max(axis.at(part.start), camera.left);
@@ -1097,7 +1097,11 @@ export class Timeline {
         titles = whole || around < 2 ? [part.title] : [era.title, part.title];
       }
     }
-    if (!place) return;
+    if (!place) {
+      // Between eras, or past the last one, there are only dates. The second line keeps its room.
+      place = { title: this.rangeInView(), dateLabel: '\u00a0' };
+      titles = [place.title];
+    }
     this.describeHeading(place);
     const items = [...this.trail.children].slice(-titles.length);
     items.forEach((item, i) => setText(item, titles[i]!));
