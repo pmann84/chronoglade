@@ -70,6 +70,8 @@ The controls are `zoom`, `display`, `search`, `options`, `tracks`, `overview`, `
 
 When time runs down the page, cards go on both sides of the line where there is room. `cards: 'one-side'` puts them all in one wide column after it, with the dates before it.
 
+`splitBy` gives each tag of a group a track of its own, and `trackNames: 'beside'` puts the names of the tracks in a column when time runs from left to right. `quickFilter` takes the id of a tag group too, and adds a row of buttons that each show the events with one tag. There is no room for the row on a phone held sideways, where the tags are still in the view options.
+
 One layout rarely suits both a phone and a computer, so `layouts` can list several. The timeline uses the first one that fits its own size, and switches when that changes, without losing its place or the open event:
 
 ```js
@@ -82,6 +84,8 @@ createTimeline(element, {
   ],
 });
 ```
+
+A layout can also have its own `cards`, `splitBy`, `trackNames` and `display`. Once someone picks the tracks or the display for themselves, a change of layout leaves that alone.
 
 `when` can have `minWidth`, `maxWidth`, `minHeight`, `maxHeight` and `shape` (`tall` or `wide`). A pane needs a timeline at least 600 pixels wide and 340 high. With less, a panel takes its place.
 

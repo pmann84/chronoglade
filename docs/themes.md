@@ -28,6 +28,7 @@ In React, pass it as the `theme` prop. Everything is optional, and whatever is l
 | `colors.line`        | Lines and borders.                                                                                                                                                             |
 | `colors.accent`      | Dots, bars, and whatever is selected or in focus.                                                                                                                              |
 | `colors.match`       | Whatever a search has found.                                                                                                                                                   |
+| `colors.overview`    | The marks in the strip that shows the whole timeline. The same as the accent colour if it is left out.                                                                         |
 | `colors.eras`        | A list of colours, taken in turn by eras that don't have their own.                                                                                                            |
 | `background`         | Goes over the background colour: anything CSS allows as a `background-image`, such as a gradient or `url(stone.png)`, or several with commas between them.                     |
 | `line.width`         | From 1 to 16 pixels. The default is 2.                                                                                                                                         |
@@ -35,7 +36,7 @@ In React, pass it as the `theme` prop. Everything is optional, and whatever is l
 | `line.edge`          | The colour of a thin edge along both sides of the line.                                                                                                                        |
 | `line.wave`          | Bends the line from side to side: `size` pixels each way (up to 12), once every `length` pixels (from 80 to 2000).                                                             |
 | `line.stripe`        | Dashes along the middle of the line: a `color`, a `width` (default 1), and a `dash` and `gap` in pixels (7 and 6).                                                             |
-| `dots`               | `"solid"` gives every event a dot. `"ring"` and `"diamond"` give each card one of those.                                                                                       |
+| `dots`               | `"solid"` gives every event a dot. `"ring"`, `"diamond"` and `"pin"` give each card one of those.                                                                              |
 | `frame`              | `"double"` adds a second line inside the edge of the panels and of the floating bar.                                                                                           |
 | `heading.image`      | An image to go with the name of an era that is open. The name then gets a bigger heading.                                                                                      |
 | `groups`             | `"plain"` puts whole eras straight on the background instead of on cards, when time runs down the page.                                                                        |
@@ -44,10 +45,13 @@ In React, pass it as the `theme` prop. Everything is optional, and whatever is l
 | `fonts.body`         | A CSS font family. Your page has to load any web fonts.                                                                                                                        |
 | `fonts.title`        | The font for titles. The same as `body` if it is left out.                                                                                                                     |
 | `fonts.titleWeight`  | How bold titles are, for a font that isn’t made in bold.                                                                                                                       |
+| `fonts.heading`      | For the biggest names: a whole era, an open one, and the title in the details. The same as `title` if it is left out.                                                          |
+| `fonts.dates`        | For dates. The same as `body` if it is left out.                                                                                                                               |
 | `cards.width`        | From 80 to 400 pixels. The default is 200. On a phone with time running down the page, cards fill the width.                                                                   |
 | `cards.height`       | From 44 to 200 pixels. The default is 66.                                                                                                                                      |
 | `cards.gap`          | The least space between cards, from 2 to 60 pixels.                                                                                                                            |
 | `cards.corners`      | How round cards are, from 0 to 40 pixels. The default is 14.                                                                                                                   |
+| `cards.color`        | Where a card has its event's colour: in a bar at the `"side"`, or along the `"top"`.                                                                                           |
 | `buttons.corners`    | How round buttons and fields are, from 0 to 40 pixels. The default is 22, which rounds them fully.                                                                             |
 | `buttons.floating`   | Set it to `true` to put the main buttons on a bar of their own, with space around it.                                                                                          |
 | `buttons.background` | The colour of that bar.                                                                                                                                                        |

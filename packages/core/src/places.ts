@@ -63,6 +63,8 @@ const MAX_BAR_ROWS = 3;
 /** Things closer together than this look the same as one. */
 export const DOT_GAP = 3;
 const TRACK_LABEL = 24;
+/** The same when its name is beside it. */
+const TRACK_TOP = 12;
 /** The least room for cards in a track. Beyond that, the tracks scroll. */
 const TRACK_CARD_WIDTH = 156;
 /** Cards are never lower than this, or thinner when time runs down the page. */
@@ -148,7 +150,7 @@ export function placeTracks(scene: Scene, gutter: number, across: number): Place
   const lineAt = gutter + 10;
   const start = lineAt + band;
   const room = Math.max(breadth - start, 0);
-  const before = horizontal ? TRACK_LABEL : 6;
+  const before = horizontal ? (scene.namesBeside ? TRACK_TOP : TRACK_LABEL) : 6;
   const spans = tracks.map((track) => placeSpans(scene, track));
   const least =
     (horizontal ? depth : Math.min(depth, TRACK_CARD_WIDTH)) + before + look.card.gap * 2;

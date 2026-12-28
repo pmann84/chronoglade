@@ -31,8 +31,10 @@ export class Backdrop {
   /** Custom era bands, by era. */
   private readonly eraSlots = new Map<string, Slot<EraProps>>();
   private readonly names = new Map<string, number>();
+  /** The names of the tracks, when they have a column of their own. */
+  readonly trackNames: HTMLElement;
 
-  constructor(stage: HTMLElement) {
+  constructor(private readonly stage: HTMLElement) {
     const layer = (parent: HTMLElement) => {
       const node = add(parent, 'div');
       node.setAttribute('aria-hidden', 'true');
@@ -43,6 +45,10 @@ export class Backdrop {
     const [stretch, broken, tick] = [layer(stage), layer(stage), layer(stage)];
     this.tracks = add(stage, 'div', 'cg-tracks');
     const [track, bar, dot] = [layer(this.tracks), layer(this.tracks), layer(this.tracks)];
+    // Outside the stage, so that the cards go under the names and not over them.
+    this.trackNames = add(stage.parentElement!, 'div', 'cg-track-names');
+    this.trackNames.setAttribute('aria-hidden', 'true');
+    this.trackNames.hidden = true;
     this.layers = { era, stretch, break: broken, tick, track, bar, dot };
   }
 
@@ -62,6 +68,7 @@ export class Backdrop {
     this.renderBreaks(scene, lineAt);
     this.renderTicks(scene, places);
     this.renderTracks(scene, places);
+    this.renderTrackNames(scene, places, this.stage.offsetTop);
     this.renderSpans(scene, places);
     this.renderDots(scene, places, cards);
   }
@@ -137,6 +144,21 @@ export class Backdrop {
       slot.element.remove();
     }
     this.eraSlots.clear();
+  }
+
+  /** Puts each name level with its track. The cards already say which track they are in. */
+  private renderTrackNames({ look, namesBeside }: Scene, { tracks, start }: Places, top: number) {
+    this.trackNames.hidden = !namesBeside;
+    if (!namesBeside) return;
+    this.trackNames.style.top = `${top + start}px`;
+    while (this.trackNames.childElementCount > tracks.length) this.trackNames.lastChild!.remove();
+    tracks.forEach(({ track, from, size }, i) => {
+      const name = this.trackNames.children[i] ?? add(this.trackNames, 'div');
+      (name as HTMLElement).style.top = `${from}px`;
+      (name as HTMLElement).style.height = `${size}px`;
+      paint(name as HTMLElement, look.tag(track.id).color);
+      setText(name, track.label);
+    });
   }
 
   private renderTracks({ horizontal, length, look, split }: Scene, places: Places) {

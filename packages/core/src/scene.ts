@@ -53,6 +53,8 @@ export interface Scene {
   breadth: number;
   /** Whether there is a track for each tag in a group. */
   split: boolean;
+  /** Whether the names of the tracks have a column of their own. */
+  namesBeside: boolean;
   /** Whether the cards share one wide column, because two would be too thin. */
   oneColumn: boolean;
   off: ReadonlySet<Part>;

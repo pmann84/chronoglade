@@ -930,3 +930,22 @@ test('gives Middle-earth one column of cards and a wide pane for reading', async
   await expect(details(page).locator('.cg-drawing img')).toBeVisible();
   expect((await details(page).boundingBox())!.width).toBeGreaterThan(600);
 });
+
+test('shows one theatre of World War 2 at a time', async ({ page, isMobile }) => {
+  await choose(page, 'Timeline', 'world-war-2');
+  const names = page.locator('.cg-track-names > div');
+  await expect(names).toHaveCount(isMobile ? 0 : 6);
+  const row = page.getByRole('group', { name: 'Theatres' });
+  const atlantic = row.getByRole('button', { name: 'Atlantic' });
+  await atlantic.click();
+  await expect(atlantic).toHaveAttribute('aria-pressed', 'true');
+  await expect(atlantic).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.cg-event', { hasText: 'Battle of the Atlantic' })).toHaveCount(1);
+  await expect(page.locator('.cg-event', { hasText: 'Kursk' })).toHaveCount(0);
+  await row.getByRole('button', { name: 'All' }).click();
+  await expect(names).toHaveCount(isMobile ? 0 : 6);
+  // The page itself never scrolls sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    page.viewportSize()!.width,
+  );
+});
