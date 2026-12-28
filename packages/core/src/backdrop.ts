@@ -3,12 +3,15 @@ import { Slot, type EraProps } from './components.js';
 import type { TrackCard } from './cards.js';
 import { add, addSvg, setText } from './dom.js';
 import { fade, setBox, translate } from './draw.js';
-import { BAR_ROW, bandOf, DOT_GAP, ERA_ROW, type EraPlace, type Places } from './places.js';
-import { firstEventAfter, LINE, OFFSCREEN, type Scene } from './scene.js';
+import { BAR_ROW, bandOf, ERA_ROW, type EraPlace, type Places } from './places.js';
+import { LINE, OFFSCREEN, type Scene } from './scene.js';
 import { isImage, paint, type Look } from './theme.js';
 
 type PoolKind = 'era' | 'stretch' | 'break' | 'tick' | 'track' | 'bar' | 'dot';
 
+/** Keeps two stretches of the line apart. */
+const COVER_GAP = 1.5;
+const LEAST_COVER = 4;
 const TICK_GAP = { horizontal: 96, vertical: 56 };
 
 /** Draws everything on the stage except the cards. Screen readers skip all of it. */
@@ -16,6 +19,8 @@ export class Backdrop {
   /** Holds what belongs to each track. The cards go in here too. */
   readonly tracks: HTMLElement;
   private readonly line: HTMLElement;
+  private readonly covers: SVGElement;
+  private readonly gaps: SVGElement;
   /** What the line was last drawn from, when it bends. */
   private curve = '';
   private readonly layers: Record<PoolKind, HTMLElement>;
@@ -44,7 +49,12 @@ export class Backdrop {
     this.line = add(stage, 'div', 'cg-line');
     const [stretch, broken, tick] = [layer(stage), layer(stage), layer(stage)];
     this.tracks = add(stage, 'div', 'cg-tracks');
-    const [track, bar, dot] = [layer(this.tracks), layer(this.tracks), layer(this.tracks)];
+    const [track, bar] = [layer(this.tracks), layer(this.tracks)];
+    this.covers = addSvg(this.tracks, 'svg');
+    this.covers.setAttribute('class', 'cg-covers');
+    this.covers.setAttribute('aria-hidden', 'true');
+    this.gaps = addSvg(this.covers, 'path', { class: 'cg-edge' });
+    const dot = layer(this.tracks);
     // Outside the stage, so that the cards go under the names and not over them.
     this.trackNames = add(stage.parentElement!, 'div', 'cg-track-names');
     this.trackNames.setAttribute('aria-hidden', 'true');
@@ -70,7 +80,7 @@ export class Backdrop {
     this.renderTracks(scene, places);
     this.renderTrackNames(scene, places, this.stage.offsetTop);
     this.renderSpans(scene, places);
-    this.renderDots(scene, places, cards);
+    this.renderCovers(scene, places, cards);
   }
 
   private renderLine({ horizontal, length, look }: Scene, lineAt: number) {
@@ -327,51 +337,64 @@ export class Backdrop {
     });
   }
 
-  private renderDots(scene: Scene, places: Places, cards: readonly TrackCard[]) {
-    const { axis, horizontal, length, look, display, matches } = scene;
+  /** Colours the stretch of the line that each card stands for, and marks where its main event is. */
+  private renderCovers(scene: Scene, places: Places, cards: readonly TrackCard[]) {
+    const { horizontal, length, look } = scene;
     const { camera, level } = scene.open;
-    const spots: {
-      at: number;
-      lineAt: number;
-      color: string | null;
-      small: boolean;
-      match: boolean;
-    }[] = [];
-    const small = display === 'events';
-    // In groups, the rings of the cards stand for every event.
-    for (const { track, lineAt } of small || !look.rings ? places.tracks : []) {
-      const first = firstEventAfter(axis, camera.left - OFFSCREEN, track.members);
-      let last = -Infinity;
-      for (let i = first; i < track.members.length; i++) {
-        const at = axis.eventAt(track.members[i]!) - camera.left;
-        if (at > length + OFFSCREEN) break;
-        const event = level.events[track.members[i]!]!;
-        const match = small && matches?.has(event.id) === true;
-        if (at - last < DOT_GAP) {
-          // The dot that is there already stands for this event too.
-          if (match) spots[spots.length - 1]!.match = true;
-          continue;
+    const covers: { path: string; color: string | null }[] = [];
+    let whole = '';
+    const dots: { at: number; lineAt: number; color: string | null }[] = [];
+    for (const card of cards) {
+      const [from, to] = [card.from - camera.left, card.to - camera.left];
+      if (to < -OFFSCREEN || from > length + OFFSCREEN) continue;
+      const lead = level.events[card.lead]!;
+      const color = (card.chapter && look.eraMark(card.chapter.id).color) ?? look.event(lead).color;
+      const lineAt = places.tracks[card.track]!.lineAt + LINE / 2;
+      if (card.members.length > 1) {
+        const start = Math.max(from + COVER_GAP, -OFFSCREEN);
+        const end = Math.min(to - COVER_GAP, length + OFFSCREEN);
+        if (end > start) {
+          covers.push({ path: pathAlong(scene, start, end, lineAt), color });
+          whole += pathAlong(scene, start - COVER_GAP, end + COVER_GAP, lineAt);
         }
-        last = at;
-        spots.push({ at, lineAt, color: look.event(event).color, small, match });
       }
+      // An era is the whole stretch, and not one place on it.
+      if (!card.chapter) dots.push({ at: card.at - camera.left, lineAt, color });
     }
-    // Bigger ones go on top, for the events that have a card.
-    for (const card of small || look.rings ? cards : []) {
-      const at = card.at - camera.left;
-      if (at < -OFFSCREEN || at > length + OFFSCREEN) continue;
-      const main = level.events[card.members[0]!]!;
-      const color = (card.chapter && look.eraMark(card.chapter.id).color) ?? look.event(main).color;
-      const { lineAt } = places.tracks[card.track]!;
-      spots.push({ at, lineAt, color, small: false, match: false });
-    }
-    const nodes = this.pool('dot', spots.length);
-    spots.forEach(({ at, lineAt, color, small, match }, i) => {
-      paint(nodes[i]!, color);
-      nodes[i]!.classList.toggle('cg-small', small);
-      nodes[i]!.classList.toggle('cg-match', match);
-      nodes[i]!.style.transform = translate(horizontal, at, lineAt + LINE / 2 + look.bend(at));
+    // The edges of a road stay in sight.
+    const width = Math.max(look.stripe ? look.line - 1 : look.line, LEAST_COVER);
+    // Shows between two stretches.
+    this.gaps.setAttribute('d', whole);
+    this.gaps.setAttribute('stroke-width', String(width));
+    while (this.covers.childElementCount > covers.length + 1) this.covers.lastChild!.remove();
+    covers.forEach(({ path, color }, i) => {
+      const node = (this.covers.children[i + 1] ?? addSvg(this.covers, 'path')) as SVGElement;
+      node.setAttribute('d', path);
+      node.setAttribute('stroke-width', String(width));
+      paint(node, color);
     });
+    const nodes = this.pool('dot', dots.length);
+    dots.forEach(({ at, lineAt, color }, i) => {
+      paint(nodes[i]!, color);
+      nodes[i]!.style.transform = translate(horizontal, at, lineAt + look.bend(at));
+    });
+  }
+}
+
+/** Follows the line, wherever that bends. */
+function pathAlong(
+  { horizontal, look }: Scene,
+  start: number,
+  end: number,
+  lineAt: number,
+): string {
+  const step = look.wave?.size ? 8 : Infinity;
+  let path = '';
+  for (let at = start; ; at = Math.min(at + step, end)) {
+    const across = (lineAt + look.bend(at)).toFixed(2);
+    const along = at.toFixed(2);
+    path += `${path ? 'L' : 'M'}${horizontal ? `${along} ${across}` : `${across} ${along}`}`;
+    if (at >= end) return path;
   }
 }
 

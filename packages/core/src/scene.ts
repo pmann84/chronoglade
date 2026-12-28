@@ -66,15 +66,3 @@ export interface Scene {
 export const OFFSCREEN = 40;
 /** The thickness of the line. */
 export const LINE = 2;
-
-/** Finds the first of some events, given by index, that is at or after a position. */
-export function firstEventAfter(axis: Axis, position: number, members: readonly number[]): number {
-  let low = 0;
-  let high = members.length;
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (axis.eventAt(members[middle]!) < position) low = middle + 1;
-    else high = middle;
-  }
-  return low;
-}

@@ -70,6 +70,10 @@ export interface Calendar {
    * more precisely than `finest`.
    */
   formatRange(start: number, end: number, finest?: Precision): string;
+  /** The same in fewer letters, and less precisely. `bare` leaves out the year, or the day. */
+  formatShort(start: number, end: number, finest?: Precision, bare?: boolean): string;
+  /** True when both are in the same year. */
+  sameYear(a: number, b: number): boolean;
   /** Marks for the axis, at least `minGap` seconds apart. */
   ticks(start: number, end: number, minGap: number): Tick[];
 }
@@ -292,6 +296,37 @@ class EpochCalendar implements Calendar {
     }
     const sameDay = p.month === q.month && p.dayOfMonth === q.dayOfMonth;
     return sameDay ? `${a} – ${this.clock(q.secondOfDay, precision === 'second')}` : `${a} – ${b}`;
+  }
+
+  sameYear(a: number, b: number): boolean {
+    const [p, q] = [this.locate(a), this.locate(b)];
+    return p.epoch === q.epoch && p.year === q.year;
+  }
+
+  formatShort(start: number, end: number, finest: Precision = 'second', bare = false): string {
+    // It can reach past the start of the calendar, where there are no dates.
+    const from = Math.max(start, this.epochs[0]!.start);
+    const [p, q] = [this.locate(from), this.locate(end)];
+    const [a, b] = [p.epoch.label(p.year), q.epoch.label(q.year)];
+    // Some days are between two months, and have a name of their own.
+    const inMonths = [p, q].every(({ month }) => month && month.number !== null);
+    if (end - from > 730 * this.day || finest === 'year' || !inMonths) {
+      return a === b ? a : `${a} – ${b}`;
+    }
+    const [m, n] = [p.month!, q.month!].map((month) => month.short || month.name);
+    const year = bare ? '' : ` ${b}`;
+    if (end - from > 90 * this.day || finest === 'month') {
+      if (a !== b) return `${m} ${a} – ${n} ${b}`;
+      return (m === n ? n! : `${m} – ${n}`) + year;
+    }
+    const day = `${q.dayOfMonth} ${n}${year}`;
+    if (a !== b) return `${p.dayOfMonth} ${m} ${a} – ${day}`;
+    if (m !== n) return `${p.dayOfMonth} ${m} – ${day}`;
+    if (p.dayOfMonth !== q.dayOfMonth) return `${p.dayOfMonth} – ${day}`;
+    if (finest === 'day') return day;
+    const [t, u] = [p, q].map(({ secondOfDay }) => this.clock(secondOfDay, false));
+    const times = t === u ? t! : `${t} – ${u}`;
+    return bare ? times : `${times}, ${day}`;
   }
 
   ticks(start: number, end: number, minGap: number): Tick[] {

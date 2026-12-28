@@ -43,6 +43,36 @@ h1 {
 .chooser {
   display: none;
 }
+.switch {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--corners, 22px) + 3px);
+  background: color-mix(in srgb, var(--text, #1d2a22) 12%, transparent);
+}
+.switch button {
+  height: 38px;
+  padding: 0 14px;
+  /* Shows in high contrast mode. */
+  border: 1px solid transparent;
+  border-radius: var(--corners, 22px);
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.switch button[aria-pressed='true'] {
+  background: var(--text, #1d2a22);
+  color: var(--page, #eef2ec);
+}
+@media (forced-colors: active) {
+  .switch button[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+}
 header label {
   position: relative;
   display: flex;
@@ -186,6 +216,7 @@ article p {
     position: relative;
     z-index: 2;
     flex-wrap: nowrap;
+    gap: 10px;
     padding: 4px 8px 4px 16px;
   }
   /* The name of the timeline is the title, and opens the choices. */
@@ -205,6 +236,14 @@ article p {
     background: none;
     color: inherit;
     font: var(--title-weight, 600) 21px/1.2 var(--title-font, inherit);
+  }
+  .switch {
+    margin-left: auto;
+  }
+  .switch button {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
   }
   .chooser span {
     overflow: hidden;

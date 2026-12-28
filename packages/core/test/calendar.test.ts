@@ -164,6 +164,29 @@ describe('ranges', () => {
   });
 });
 
+describe('short ranges', () => {
+  const short = (from: string, to: string, finest?: 'month' | 'day', bare?: boolean) =>
+    real.formatShort(real.parse(from).start, real.parse(to).start, finest, bare);
+
+  it('are only as precise as their length asks for', () => {
+    expect(short('1937-07-07', '1945-09-02')).toBe('1937 – 1945');
+    expect(short('1942-06', '1943-12')).toBe('Jun 1942 – Dec 1943');
+    expect(short('1942-01', '1942-12')).toBe('Jan – Dec 1942');
+    expect(short('1942-01-20', '1942-04-18')).toBe('20 Jan – 18 Apr 1942');
+    expect(short('1942-12-20', '1943-01-08')).toBe('20 Dec 1942 – 8 Jan 1943');
+    expect(short('1969-07-16', '1969-07-24')).toBe('16 – 24 Jul 1969');
+    expect(short('1969-07-20T20:05', '1969-07-20T21:10')).toBe('20:05 – 21:10, 20 Jul 1969');
+    expect(short('1944-06-03', '1944-06-20', 'month')).toBe('Jun 1944');
+    expect(short('1944-06-03', '1944-06-03', 'day')).toBe('3 Jun 1944');
+  });
+
+  it('can leave out what goes without saying', () => {
+    expect(short('1969-07-16', '1969-07-24', undefined, true)).toBe('16 – 24 Jul');
+    expect(short('1969-03', '1969-11', undefined, true)).toBe('Mar – Nov');
+    expect(short('1969-07-20T20:05', '1969-07-20T21:10', undefined, true)).toBe('20:05 – 21:10');
+  });
+});
+
 describe('axis marks', () => {
   const labels = (start: string, end: string, gap: number, calendar = real) =>
     calendar

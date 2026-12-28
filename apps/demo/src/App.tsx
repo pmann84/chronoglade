@@ -7,7 +7,7 @@ import {
   type Theme,
   type TimelineDefinition,
 } from 'chronoglade-react';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type CSSProperties } from 'react';
 import egypt from './data/ancient-egypt.json';
 import apollo from './data/apollo-11.json';
 import middleEarth from './data/middle-earth.json';
@@ -70,6 +70,11 @@ const timelines: {
   },
 ];
 
+const views: readonly { id: Display; label: string }[] = [
+  { id: 'groups', label: 'Periods' },
+  { id: 'events', label: 'Events' },
+];
+
 /** For timelines without layouts of their own. */
 const usual: readonly LayoutChoice[] = [
   { when: { maxWidth: 480 }, direction: 'vertical' },
@@ -115,9 +120,18 @@ export function App() {
   );
   // Carries over to the next timeline.
   const [reading, setReading] = useState(false);
+  // The page has its own switch beside the title. In a page, the timeline shows the one it has.
+  const handle = useRef<ComponentRef<typeof Timeline>>(null);
+  const [display, setDisplay] = useState<Display>('groups');
+  // The layout can choose one before anyone else does.
+  useEffect(() => {
+    if (handle.current) setDisplay(handle.current.state.display);
+  }, [timeline]);
+  const hasSwitch = !inPage && !reading && (timeline.data.eras?.length ?? 0) > 0;
   const view = (
     <Timeline
       key={timeline.id}
+      ref={handle}
       data={timeline.data}
       theme={theme}
       components={timeline.components}
@@ -127,7 +141,11 @@ export function App() {
       quickFilter={timeline.quickFilter}
       embedded={inPage}
       reading={reading}
-      onStateChange={(state) => setReading(state.reading)}
+      controls={{ display: inPage }}
+      onStateChange={(state) => {
+        setReading(state.reading);
+        setDisplay(state.display);
+      }}
     />
   );
 
@@ -153,6 +171,20 @@ export function App() {
         >
           <span>{timeline.label}</span>
         </button>
+        {hasSwitch && (
+          <div className="switch" role="group" aria-label="Show">
+            {views.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={id === display}
+                onClick={() => handle.current?.setDisplay(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div id="choices" className={choosing ? 'open' : undefined}>
           <label>
             Timeline

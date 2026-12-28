@@ -1,12 +1,12 @@
 import type { Axis, Level } from './axis.js';
 import { placeChapters, type Chapter } from './chapters.js';
-import { chooseCards, rankEvents } from './choose.js';
+import { chooseCards, rankEvents, shareOut } from './choose.js';
 import { Slot, type CardProps, type MergedCardProps } from './components.js';
 import type { TimelineEvent, TimelineModel } from './data.js';
 import { rangeOf } from './dates.js';
 import { add, setText } from './dom.js';
 import { setBox } from './draw.js';
-import { placeCards, type Placed } from './layout.js';
+import { CARD_OFFSET, type Placed } from './layout.js';
 import type { Places, TrackPlace } from './places.js';
 import { OFFSCREEN, type OpenLevel, type Scene } from './scene.js';
 import type { Track } from './tags.js';
@@ -16,12 +16,13 @@ import { paint, setIcon, type Look } from './theme.js';
 /** A card, and the index of the track it is in. */
 export interface TrackCard extends Placed {
   track: number;
-  /** How many events at the same place have no card, because no zoom could make room. */
-  also: number;
   /** The era it stands for, if it is all of one. */
   chapter: Chapter | null;
   /** The room it takes along the line, with the gap after it. */
   size: number;
+  /** The stretch of the line that it stands for. */
+  from: number;
+  to: number;
 }
 
 interface CardElement {
@@ -54,19 +55,19 @@ interface CardElement {
   search: unknown;
 }
 
-/** Without groups there are fewer cards, so that it is easy to see where each one belongs. */
 /** The longest name of an era, in letters, that gets the bigger size. */
 const LONG_NAME = 16;
+/** Without eras there are fewer cards, so that it is easy to see where each one belongs. */
 const MOST_LAYERS = 2;
+/** The most letters there is room for beside how many more events there are. */
+const MOST_DATES = 22;
 /** How many of its events a merged card names. */
 const NAMED = 3;
 /** The least height of a card for a whole era, in pixels. */
 const LEAST_HEIGHT = 44;
 /** The same without a card around it, and the space between two of those. */
-const LEAST_ROW = 40;
+const LEAST_ROW = 37;
 const ROW_GAP = 2;
-/** The card starts this far before its event, so the stem doesn't sit on its corner. */
-export const CARD_OFFSET = 14;
 
 /** The room a card needs along the line, with the gap after it. */
 export function cardLength({ card }: Look, horizontal: boolean): number {
@@ -125,7 +126,7 @@ export class Cards {
   }
 
   render(scene: Scene, places: Places): void {
-    const { horizontal, length, look, matches, model, open, components } = scene;
+    const { horizontal, length, look, matches, open, components } = scene;
     const { level, camera } = open;
     const along = cardLength(look, horizontal) - look.card.gap;
     this.place(scene, places);
@@ -155,43 +156,47 @@ export class Cards {
         const found = matches ? events.filter((event) => matches.has(event.id)).length : 0;
         element.events = events;
         element.found = found;
-        button.dataset['event'] = events[0]!.id;
+        const lead = level.events[placed.lead]!;
+        button.dataset['event'] = lead.id;
         button.dataset['track'] = place.track.id;
         button.classList.toggle('cg-merged', merged);
         button.classList.toggle('cg-match', found > 0);
         button.classList.toggle('cg-faded', matches !== null && found === 0);
-        const color = look.shared(events);
+        element.main = merged ? this.mainOf(placed, scene) : null;
+        const { main } = element;
+        // A card with a main event looks like that event's own, with the rest at its foot.
+        const face = placed.chapter ? null : merged ? main : lead;
+        const color = face ? look.event(face).color : look.shared(events);
         paint(button, color);
         button.classList.toggle('cg-colored', color !== null);
         const era = look.eraMark(placed.chapter?.id ?? null);
-        setIcon(mark, merged ? null : look.event(events[0]!).icon);
+        setIcon(mark, face ? look.event(face).icon : null);
         setIcon(element.symbol, merged ? (era.image ?? era.icon) : null);
         element.symbol.classList.toggle('cg-wide', era.image !== null);
         if (merged && era.color) paint(button, era.color);
-        element.dateLabel = merged
-          ? (placed.chapter?.dateLabel ?? rangeOf(model.calendar, events))
-          : events[0]!.dateLabel;
-        element.main = merged ? mainEvent(level, placed.members) : null;
+        element.dateLabel = merged ? datesOf(placed, scene, events) : lead.dateLabel;
         const words = merged
           ? describeMerged(element, placed, scene)
           : {
-              title: events[0]!.title,
-              line: element.dateLabel + (placed.also > 0 ? `, and ${placed.also} more` : ''),
-              more: events[0]!.definition.summary ?? '',
+              title: lead.title,
+              line: lead.dateLabel,
+              more: lead.definition.summary ?? '',
+              rest: '',
             };
         setText(title, words.title);
         setText(date, words.line);
-        setText(more, words.more);
+        setMore(more, words.more, words.rest);
         // Tapping the event it leads with opens that event. Anywhere else opens the card.
-        const leads = merged && element.main !== null && !placed.chapter;
-        if (leads) element.text.dataset['main'] = element.main!.id;
+        if (main && !placed.chapter) element.text.dataset['main'] = main.id;
         else delete element.text.dataset['main'];
         button.classList.toggle('cg-chapter', placed.chapter !== null);
         button.classList.toggle('cg-long', (placed.chapter?.title.length ?? 0) > LONG_NAME);
-        button.classList.toggle('cg-strip', element.main !== null);
-        const url = merged ? null : pictureOf(events[0]!, look, picture.ownerDocument);
+        button.classList.toggle('cg-strip', main !== null);
+        button.classList.toggle('cg-led', main !== null && !placed.chapter);
+        // Next to a picture there is no room to say how much more there is.
+        const url = face && !merged ? pictureOf(face, look, picture.ownerDocument) : null;
         picture.hidden = url === null;
-        picture.classList.toggle('cg-art', !merged && look.image(events[0]!) !== null);
+        picture.classList.toggle('cg-art', !merged && look.image(lead) !== null);
         if (url === null) picture.removeAttribute('src');
         else if (picture.src !== url) picture.src = url;
       }
@@ -223,10 +228,7 @@ export class Cards {
       const room = placed.size - (row ? ROW_GAP : look.card.gap);
       setBox(card, horizontal, shift - CARD_OFFSET, across, room, cardDepth);
       const reach = placed.side === -1 ? across + cardDepth : across;
-      setBox(stem, horizontal, 0, 0, 1, Math.hypot(reach, shift));
-      // It starts at the event and leans towards a card that has moved along.
-      const lean = horizontal ? Math.atan2(-shift, reach) : Math.atan2(shift, reach);
-      stem.style.transform = lean === 0 ? '' : `rotate(${lean}rad)`;
+      setBox(stem, horizontal, 0, Math.min(reach, 0), 1, Math.abs(reach));
     });
     for (const [key, { item, custom }] of this.elements) {
       if (seen.has(key)) continue;
@@ -242,8 +244,8 @@ export class Cards {
   }
 
   private keyOf(card: TrackCard, level: Level): string {
-    const first = level.events[card.members[0]!]!.id;
-    return `${card.members.length === 1 ? 'event' : 'merged'}:${card.track}:${first}`;
+    // It stays the same card when more events join it.
+    return `${card.chapter ? 'era' : 'event'}:${card.track}:${level.events[card.lead]!.id}`;
   }
 
   /** Gives every event a card. Panning keeps the zoom, so this is only needed after a zoom. */
@@ -274,77 +276,90 @@ export class Cards {
     // Lower cards still have room for a name. Thinner ones don't.
     const least = look.plain ? LEAST_ROW + ROW_GAP : LEAST_HEIGHT + look.card.gap;
     const leastSize = horizontal ? size : Math.min(least, size);
-    this.placed = places.tracks.flatMap(({ track, layers, sides }, index) => {
+    this.placed = places.tracks.flatMap(({ track, layers, sides }, index): TrackCard[] => {
       const { members } = track;
       const at = members.map((i) => axis.eventAt(i));
-      const importance = members.map((i) => level.importance[i]!);
-      const sections = axis.breaks.length > 0 ? members.map((i) => axis.sectionOf(i)) : undefined;
-      const grouping = {
-        at,
-        importance,
-        chapters,
-        size,
-        leastSize,
-        layers,
-        sides,
-        sections,
+      const cards = placeChapters({
+        ...{ at, chapters, size, leastSize, gap: look.card.gap, layers, sides },
+        order: this.rank(scene, track),
+        sections: sectionsOf(axis, members),
         room: scene.length,
-      };
-      const cards =
-        (chapters.length > 0 ? placeChapters(grouping) : null) ??
-        placeCards(at, importance, size, layers, sides, sections).map((card) => ({
-          ...card,
-          chapter: null,
-          size,
-        }));
+        start: startOf(open),
+      });
+      if (!cards) return this.choose(scene, places.tracks[index]!, index);
       return cards.map((card) => ({
         ...card,
         track: index,
-        also: 0,
+        lead: members[card.lead]!,
         members: card.members.map((i) => members[i]!),
       }));
     });
   }
 
-  /** Gives cards to the events that matter most in one track. */
-  private choose(scene: Scene, place: TrackPlace, index: number): TrackCard[] {
-    const { axis, look, horizontal, open, matches } = scene;
-    const { level, viewport, selected } = open;
-    const { track, sides } = place;
-    const { members } = track;
-    const layers = Math.min(place.layers, MOST_LAYERS);
-    const size = cardLength(look, horizontal);
+  /** The events of a track, starting with the one that should get a card first. */
+  private rank({ look, horizontal, open }: Scene, track: Track): number[] {
     let order = this.ranks.get(track);
     if (!order) {
+      const { level, viewport } = open;
       order = rankEvents(
-        members.map((i) => level.importance[i]!),
-        size,
+        track.members.map((i) => level.importance[i]!),
+        cardLength(look, horizontal),
+        look.card.gap,
         (zoom) => {
           const at = viewport.axis(viewport.fit.scale * 2 ** zoom);
-          return members.map((i) => at.eventAt(i));
+          return track.members.map((i) => at.eventAt(i));
         },
       );
       this.ranks.set(track, order);
     }
-    if (matches) {
-      const found = (i: number) => matches.has(level.events[members[i]!]!.id);
-      order = [...order.filter(found), ...order.filter((i) => !found(i))];
-    }
+    return order;
+  }
+
+  /** The event that a card leads with, if there is one that says more than how many there are. */
+  private mainOf({ members, lead }: TrackCard, { display, open: { level } }: Scene) {
+    const { importance, events } = level;
+    const stands = members.some((i) => importance[i]! < importance[lead]!);
+    return stands || display === 'events' ? events[lead]! : null;
+  }
+
+  /** Gives cards to the events that matter most in one track. The rest join the nearest one. */
+  private choose(scene: Scene, place: TrackPlace, index: number): TrackCard[] {
+    const { axis, look, horizontal, open, matches, display } = scene;
+    const { level, selected } = open;
+    const { track, sides } = place;
+    const { members } = track;
+    const layers = Math.min(place.layers, MOST_LAYERS);
+    const size = cardLength(look, horizontal);
+    const sections = sectionsOf(axis, members);
     const at = members.map((i) => axis.eventAt(i));
-    let cards = chooseCards({ at, order, size, layers, sides });
-    // The selected event always has a card. When it has one anyway, nothing moves.
-    const chosen = members.findIndex((i) => level.events[i]!.id === selected);
-    if (chosen >= 0 && !cards.some((card) => card.members[0] === chosen)) {
-      order = [chosen, ...order.filter((i) => i !== chosen)];
-      cards = chooseCards({ at, order, size, layers, sides });
+    // No card starts before the timeline does.
+    const starts = new Array<number>(layers * sides).fill(startOf(open));
+    const leadsIn = (order: readonly number[]) =>
+      chooseCards({ at, order, size, gap: look.card.gap, layers, sides, sections, starts });
+    let order = this.rank(scene, track);
+    let leads;
+    if (display === 'events') {
+      if (matches) {
+        const found = (i: number) => matches.has(level.events[members[i]!]!.id);
+        order = [...order.filter(found), ...order.filter((i) => !found(i))];
+      }
+      leads = leadsIn(order);
+      // The selected event always has a card. When it has one anyway, nothing moves.
+      const chosen = members.findIndex((i) => level.events[i]!.id === selected);
+      if (chosen >= 0 && !leads.some((lead) => lead.index === chosen))
+        leads = leadsIn([chosen, ...order.filter((i) => i !== chosen)]);
+    } else {
+      leads = leadsIn(order);
     }
-    return cards.map((card) => ({
-      ...card,
-      track: index,
-      chapter: null,
-      size,
-      members: card.members.map((i) => members[i]!),
-    }));
+    const shares = shareOut(leads, 0, members.length, at, sections);
+    return leads.map(({ index: lead, shown, side, layer }, i) => {
+      const { members: share, from, to } = shares[i]!;
+      return {
+        ...{ track: index, chapter: null, size, shown, side, layer, at: at[lead]!, from, to },
+        lead: members[lead]!,
+        members: share.map((n) => members[n]!),
+      };
+    });
   }
 
   /** Hands a card over to the app's own component, if it has one. */
@@ -453,38 +468,74 @@ function chapterOf(
     id: era.id ?? null,
     title: era.title,
     dateLabel: era.dateLabel,
+    start: era.start,
+    end: era.end,
     from: axis.at(era.start),
     to: axis.at(era.end, true),
     parts: (era.parts ?? []).map((part) => chapterOf(part, axis)),
   };
 }
 
-/** The event that matters most in a merged card, if they don't all matter as much. */
-function mainEvent({ events, importance }: Level, members: readonly number[]) {
-  const most = members.reduce((a, b) => (importance[b]! > importance[a]! ? b : a));
-  const stands = members.some((i) => importance[i]! < importance[most]!);
-  return stands ? events[most]! : null;
+/** Where the first card can go, a little after the start of the screen. */
+const startOf = ({ viewport }: OpenLevel) => CARD_OFFSET + 2 - viewport.before;
+
+/** Says which events have a break between them, if there are any breaks. */
+const sectionsOf = (axis: Axis, members: readonly number[]) =>
+  axis.breaks.length > 0 ? members.map((i) => axis.sectionOf(i)) : undefined;
+
+/** Says when the events of a merged card were. An era's own words for that can be too long. */
+function datesOf({ chapter }: TrackCard, scene: Scene, events: readonly TimelineEvent[]) {
+  const { calendar } = scene.model;
+  const { start, end } = scene.open.level;
+  if (chapter && chapter.dateLabel.length <= MOST_DATES) return chapter.dateLabel;
+  // The year goes without saying when nothing happens in another.
+  const bare = calendar.sameYear(start, end);
+  // An era finishes just before its end.
+  if (chapter) return calendar.formatShort(chapter.start, chapter.end - 1, 'day', bare);
+  return rangeOf(calendar, events, bare);
 }
 
 /** What a merged card says: its name or main event first, then how much more there is. */
 function describeMerged(
   { events, main, dateLabel, found }: CardElement,
   { chapter, members }: TrackCard,
-  { model, open }: Scene,
+  scene: Scene,
 ) {
+  const { model, open } = scene;
   const count = countOf(model, events);
-  const matches = found > 0 ? `${found} ${found === 1 ? 'match' : 'matches'}` : null;
+  // The card says it already when it leads with the only match.
+  const only = found === 1 && !chapter && main && scene.matches?.has(main.id);
+  const matches = found > 0 && !only ? `${found} ${found === 1 ? 'match' : 'matches'}` : null;
   if (!main) {
     const about = mainTitles(open.level, members);
     if (chapter)
-      return { title: chapter.title, line: matches ?? `${count}, ${dateLabel}`, more: about };
-    return { title: count, line: matches ?? dateLabel, more: about };
+      return {
+        title: chapter.title,
+        line: matches ?? `${count}, ${dateLabel}`,
+        more: about,
+        rest: '',
+      };
+    return { title: count, line: matches ?? dateLabel, more: about, rest: '' };
   }
   return {
     title: chapter?.title ?? main.title,
     line: matches ?? (chapter ? main.title : main.dateLabel),
-    more: `+ ${events.length - 1} more, ${dateLabel}`,
+    more: `+ ${events.length - 1} more`,
+    rest: dateLabel,
   };
+}
+
+/** Shows the last line of a card, with the `rest` at the other end of it. */
+function setMore(node: HTMLElement, text: string, rest: string) {
+  if (!rest) {
+    setText(node, text);
+    return;
+  }
+  node.replaceChildren();
+  add(node, 'b', '', text);
+  // Only for anything that reads the text.
+  add(node, 'span', 'cg-hidden', ', ');
+  add(node, 'span', 'cg-rest', rest);
 }
 
 /** Says how many events there are, with the name that a tag has for several of them. */

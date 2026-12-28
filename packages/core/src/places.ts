@@ -61,7 +61,7 @@ const MAX_ERA_ROWS = 3;
 export const BAR_ROW = 9;
 const MAX_BAR_ROWS = 3;
 /** Things closer together than this look the same as one. */
-export const DOT_GAP = 3;
+const DOT_GAP = 3;
 const TRACK_LABEL = 24;
 /** The same when its name is beside it. */
 const TRACK_TOP = 12;
