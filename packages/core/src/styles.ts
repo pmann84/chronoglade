@@ -295,8 +295,11 @@ const CSS = `
 }
 .cg-trail ol { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; margin: 0; padding: 0 4px; list-style: none; font-size: 13px; }
 .cg-trail .cg-return { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cg-away > :not(.cg-return) { display: none; }
+/* The name of the era on screen stays, because it follows the view. */
+.cg-away > button:not(.cg-return), .cg-away:not(.cg-in-era) > ol, .cg-away li:not(:last-child) { display: none; }
 .cg-away > .cg-return { display: block; }
+.cg-away.cg-in-era:not(.cg-headed) > .cg-return { max-width: 60%; }
+.cg-trail.cg-away li::before { content: none; }
 .cg-trail li { color: var(--cg-muted); }
 .cg-trail li + li::before { content: '›'; padding: 0 6px; }
 /* Deep inside merged cards, a phone has no room for every step. */
@@ -309,9 +312,11 @@ const CSS = `
 .cg-headed { flex-wrap: wrap; }
 .cg-headed .cg-heading { display: flex; flex: 1 0 100%; flex-wrap: wrap; order: 1; gap: 0 12px; align-items: baseline; padding: 0 6px 4px; }
 /* Beside the buttons, which are never wider than this. */
-.cg-compact .cg-heading-name { font-size: 24px; }
+/* Always two lines, so that nothing jumps when the name changes along the way. */
+.cg-compact .cg-heading-name { flex: 0 0 100%; overflow: hidden; font-size: 24px; text-overflow: ellipsis; white-space: nowrap; }
 .cg-compact .cg-trail .cg-heading-image { position: absolute; top: 15px; right: 14px; left: 172px; }
 .cg-compact .cg-trail .cg-heading-image img { margin: 0 auto; }
+.cg-compact .cg-trail.cg-away .cg-heading-image { display: none; }
 .chronoglade:not(.cg-compact) .cg-headed .cg-heading { order: 0; flex: 1; gap: 4px 16px; align-items: center; padding: 0 12px; }
 .cg-short .cg-heading-image, .cg-short .cg-heading-dates { display: none; }
 .cg-textured > .cg-trail { border-color: transparent; background: none; }
@@ -381,6 +386,7 @@ const CSS = `
 .cg-textured .cg-overview { border-color: transparent !important; background: none; }
 .cg-floating.cg-narrow:not(.cg-reading) > .cg-bar { padding-left: 14px; }
 .cg-floating.cg-narrow:not(.cg-reading, .cg-short) > .cg-bar .cg-range { margin-right: 0; font-size: 13px; }
+.chronoglade.cg-slim .cg-bar .cg-range.cg-long { font-size: 11px; }
 /* Zooming out gets to the same place. */
 .cg-narrow .cg-bar { gap: 4px; }
 .cg-slim .cg-bar:has(.cg-display:not([hidden])) .cg-fit { display: none; }

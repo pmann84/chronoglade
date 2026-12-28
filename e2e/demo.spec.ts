@@ -859,7 +859,7 @@ test('goes from a period to a dynasty to its rulers', async ({ page }) => {
   await expect(page.locator('.cg-chapter')).toHaveCount(11);
   await period('New Kingdom').locator('.cg-title').click();
   await period('Nineteenth Dynasty').locator('.cg-title').click();
-  await expect(page.locator('.cg-card', { hasText: 'Seti I' }).first()).toBeVisible();
+  await expect(page.locator('.cg-card', { hasText: 'Ramesses II' }).first()).toBeVisible();
   const trail = page.getByRole('navigation', { name: 'Focused view' });
   await expect(trail.getByRole('listitem').last()).toHaveText('Nineteenth Dynasty');
   await page.getByRole('button', { name: 'Back to top' }).click();
@@ -948,4 +948,21 @@ test('shows one theatre of World War 2 at a time', async ({ page, isMobile }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize()!.width,
   );
+});
+
+test('names the period on screen at the top, without moving the timeline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await choose(page, 'Timeline', 'ancient-egypt');
+  await page.locator('.cg-title', { hasText: 'First Intermediate' }).click();
+  const name = page.locator('.cg-heading-name');
+  await expect(name).toHaveText('First Intermediate Period');
+  const height = (await stage(page).boundingBox())!.height;
+  await stage(page).focus();
+  await page.keyboard.press('End');
+  await expect(name).not.toHaveText('First Intermediate Period');
+  const back = page.getByRole('button', { name: 'Return to First Intermediate Period' });
+  await expect(back).toBeInViewport({ ratio: 1 });
+  expect((await stage(page).boundingBox())!.height).toBe(height);
+  await back.click();
+  await expect(name).toHaveText('First Intermediate Period');
 });

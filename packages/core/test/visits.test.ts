@@ -129,3 +129,31 @@ it('spreads out events that no zoom can separate', () => {
   timeline.backToTop();
   expect(timeline.depth).toBe(0);
 });
+
+it('names the era on screen at the top, and still offers the way back to the one that was opened', () => {
+  const eras = [
+    { title: 'Early', start: '1800', end: '1859' },
+    { title: 'Middle', start: '1860', end: '1929' },
+    { title: 'Late', start: '1930', end: '1999' },
+  ];
+  const heading = { image: 'data:image/svg+xml,<svg/>' };
+  const timeline = start({ data: { title: 'Test', eras, events }, theme: { heading } });
+  const name = () => document.querySelector('.cg-heading-name')!.textContent;
+  const card = [...document.querySelectorAll<HTMLElement>('.cg-chapter')][1]!;
+  card.click();
+  expect(name()).toBe('Middle');
+  expect(titles()).toEqual(['Test', 'Middle']);
+  const { view } = timeline;
+
+  timeline.showRange('1920', '1980');
+  expect(name()).toBe('Late');
+  expect(document.querySelector('.cg-heading-dates')!.textContent).toBe('1930 – 1999');
+  expect(titles()).toEqual(['Test', 'Late']);
+
+  timeline.select('e1800');
+  expect(trail().classList).toContain('cg-away');
+  expect(name()).toBe('Early');
+  press('Return to Middle');
+  expect(name()).toBe('Middle');
+  expect(timeline.view).toEqual(view);
+});

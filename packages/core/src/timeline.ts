@@ -3,10 +3,10 @@ import { Backdrop } from './backdrop.js';
 import { CARD_OFFSET, Cards, cardLength as cardLengthOf, type TrackCard } from './cards.js';
 import type { Chapter } from './chapters.js';
 import { parseTimeline } from './data.js';
-import type { Part, TimelineEvent, TimelineModel } from './data.js';
+import type { EraPart, Part, TimelineEvent, TimelineModel } from './data.js';
 import { coveredBy, datesInView, rangeOf, type Covered } from './dates.js';
 import { Details } from './details.js';
-import { add, addButton, icon } from './dom.js';
+import { add, addButton, icon, setText } from './dom.js';
 import { connectPointer, touchAction } from './input.js';
 import type { Display, TimelineControls, TimelineOptions, TimelineState } from './options.js';
 import { Overview } from './overview.js';
@@ -36,7 +36,9 @@ const SHORT = 340;
 /** The least width that leaves room for the buttons there. */
 const SHORT_WIDTH = 480;
 /** The longest pair of dates that are each kept on one line, in letters. */
-const MOST_WHOLE = 24;
+const MOST_WHOLE = 32;
+/** The same without smaller letters, where there is little room. */
+const MOST_LARGE = 24;
 
 /** A timeline inside an element of the page. The element decides its size. */
 export class Timeline {
@@ -1058,18 +1060,47 @@ export class Timeline {
     );
   }
 
-  /** Shows the name of the era that is open in a heading, if the theme has something for one. */
-  private describeHeading() {
+  /** Shows the name of an era in a heading, if one is open and the theme has something for one. */
+  private describeHeading(place?: Pick<EraPart, 'title' | 'dateLabel'>) {
     const { visits } = this.current;
     const visit = visits[visits.length - 1];
     const { box, image, name, dates } = this.heading;
-    const shown = this.look.heading !== null && visit?.dates !== undefined;
+    const era = visit?.dates !== undefined;
+    const shown = this.look.heading !== null && era;
     this.trailBar.classList.toggle('cg-headed', shown);
+    this.trailBar.classList.toggle('cg-in-era', era);
     box.hidden = !shown;
     if (!shown) return;
     setIcon(image, this.look.heading);
-    name.textContent = visit.title;
-    dates.textContent = visit.dates ?? '';
+    setText(name, place?.title ?? visit.title);
+    setText(dates, place?.dateLabel ?? visit.dates ?? '');
+  }
+
+  /** Once an era is open, the name at the top is that of whichever era takes up most of the view. */
+  private followEras({ axis, length }: Scene) {
+    const { visits, camera, level } = this.current;
+    const visit = visits[visits.length - 1];
+    if (visit?.dates === undefined || this.target) return;
+    const isOpen = (era: EraPart) => era.title === visit.title && era.dateLabel === visit.dates;
+    const whole = level.chapters.some(isOpen);
+    const around = visits.filter(({ dates }) => dates !== undefined).length;
+    let most = 0;
+    let titles: string[] = [];
+    let place: EraPart | undefined;
+    for (const era of level.chapters) {
+      for (const part of whole ? [era] : era.parts) {
+        const from = Math.max(axis.at(part.start), camera.left);
+        const shown = Math.min(axis.at(part.end, true), camera.left + length) - from;
+        if (shown <= most) continue;
+        most = shown;
+        place = part;
+        titles = whole || around < 2 ? [part.title] : [era.title, part.title];
+      }
+    }
+    if (!place) return;
+    this.describeHeading(place);
+    const items = [...this.trail.children].slice(-titles.length);
+    items.forEach((item, i) => setText(item, titles[i]!));
   }
 
   private panBy(pixels: number, across = 0) {
@@ -1520,12 +1551,14 @@ export class Timeline {
     this.cards.render(scene, places);
     this.backdrop.render(scene, eras.items, places, this.cards.placed);
 
+    this.followEras(scene);
     this.renderReturn(scene);
     const label = this.rangeInView();
     if (label !== this.range.textContent) {
       // Two short dates break between them, not in the middle of one.
       const [from, to] = label.split(/(?<=–) /);
       this.range.replaceChildren();
+      this.range.classList.toggle('cg-long', label.length > MOST_LARGE);
       if (to === undefined || label.length > MOST_WHOLE) this.range.textContent = label;
       else {
         add(this.range, 'span', 'cg-whole', from);
