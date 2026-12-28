@@ -17,7 +17,7 @@ const spread = (count: number, from: number, to: number) =>
   Array.from({ length: count }, (_, i) => from + ((to - from) * i) / count);
 const grouping = (at: number[], chapters: Chapter[], more = {}) => ({
   ...{ at, importance: at.map(() => 0), chapters, size: 100, leastSize: 60 },
-  ...{ layers: 1, sides: 1 as const },
+  ...{ layers: 1, sides: 1 as const, room: 1000 },
   ...more,
 });
 
@@ -41,6 +41,16 @@ describe('groups by chapter', () => {
     const long = [chapter('One', 0, 1100), chapter('Two', 1100, 2200)];
     const cards = placeChapters(grouping(wide, [chapter('A', 0, 2200, long)]))!;
     expect(cards).toHaveLength(20);
+  });
+
+  it('shows what is in a chapter that fills the screen, even a small one', () => {
+    const at = spread(20, 0, 220);
+    const small = placeChapters(grouping(at, [chapter('A', 0, 220)], { room: 300 }))!;
+    expect(small.length).toBeGreaterThan(1);
+    expect(small.every((card) => card.chapter === null)).toBe(true);
+    const parts = [chapter('One', 0, 180), chapter('Two', 180, 220)];
+    const cards = placeChapters(grouping(at, [chapter('A', 0, 220, parts)], { room: 300 }))!;
+    expect(cards.map((card) => card.chapter?.title)).not.toContain('One');
   });
 
   it('leaves the parts out when some events are in none of them', () => {

@@ -158,6 +158,8 @@ export class Look {
   readonly heading: string | null;
   readonly area: boolean;
   readonly rings: boolean;
+  /** Whether whole eras go straight on the background, where the direction allows it. */
+  readonly plain: boolean;
   /** How far along the screen the bends in the line have moved, in pixels. */
   phase = 0;
   private seen = { left: 0, scale: 0 };
@@ -187,6 +189,7 @@ export class Look {
     this.heading = readIcon(theme.heading?.image);
     this.area = theme.overview === 'area';
     this.rings = theme.dots === 'ring';
+    this.plain = theme.groups === 'plain';
     this.card = {
       width: cards?.width ?? DEFAULT_CARD.width,
       height: cards?.height ?? DEFAULT_CARD.height,

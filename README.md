@@ -66,6 +66,23 @@ The controls are `zoom`, `display`, `search`, `options`, `tracks`, `overview`, `
 
 `display` says what to do with events that don't fit. With `groups`, the default, they merge into cards that lead with their main event, and opening one zooms in on it. With `events`, nothing merges: the most important events that fit get cards, the rest are dots on the line, and more get cards as you zoom in. A button lets people switch, and `timeline.setDisplay('events')` does the same from code. Searching or filtering switches to `events` until it is cleared. Set `eventsOnSearch: false` to stop that.
 
+`details` says where an event opens. A `panel`, the default, slides over the timeline: at the side, or from the bottom on a phone. A `pane` always stays beside the timeline, and a `dialog` opens in front of it. `detailsWidth` sets how wide they are. To show events some other way, turn off `controls.details` and use `onEventOpen`.
+
+One layout rarely suits both a phone and a computer, so `layouts` can list several. The timeline uses the first one that fits its own size, and switches when that changes, without losing its place or the open event:
+
+```js
+createTimeline(element, {
+  data,
+  layouts: [
+    { when: { maxWidth: 599 }, direction: 'vertical' },
+    { when: { shape: 'tall' }, direction: 'vertical', details: 'pane' },
+    { direction: 'horizontal', details: 'pane', detailsWidth: 400 },
+  ],
+});
+```
+
+`when` can have `minWidth`, `maxWidth`, `minHeight`, `maxHeight` and `shape` (`tall` or `wide`). A pane needs a timeline at least 600 pixels wide and 340 high. With less, a panel takes its place.
+
 Pass a `theme` to change the colours, fonts, icons and cards. [Themes](docs/themes.md) lists everything it can hold.
 
 For a timeline partway down a longer page, set `embedded`. Scrolling then moves the page, and zooming with the wheel needs Ctrl (Cmd on a Mac). On a touchscreen, swiping across the timeline scrolls the page, swiping along it moves the timeline, and pinching zooms. Embedded timelines work best left to right, because pages scroll up and down.
