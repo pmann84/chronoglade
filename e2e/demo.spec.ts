@@ -17,6 +17,9 @@ async function choose(page: Page, label: 'Timeline' | 'Direction' | 'Layout', va
 
 const group = (page: Page) => page.getByRole('button', { name: 'Group events' });
 
+/** What an open event says. On wide screens its pane is always there, so only this comes and goes. */
+const article = (page: Page) => details(page).locator('.cg-details-body');
+
 /** Opens a merged card. Tapping the event that it leads with would open that event instead. */
 async function openCard(card: Locator) {
   const strip = card.locator('.cg-more');
@@ -129,7 +132,7 @@ test('moves through events with the keyboard and opens one', async ({ page }) =>
   await expect(details(page).getByRole('heading')).toHaveText('The Music of the Ainur');
   await expect(details(page).getByRole('heading')).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(details(page)).toBeHidden();
+  await expect(article(page)).toBeHidden();
   await expect(page.locator('.cg-event:focus')).toHaveAccessibleName(/^The Music/);
   await page.keyboard.press('Escape');
   await expect(stage(page)).toBeFocused();
@@ -153,7 +156,7 @@ test('drags along the direction of time without opening an event', async ({ page
     await page.mouse.move(x - 150, y - 150, { steps: 5 });
     await page.mouse.up();
     await expect.poll(() => places(page)).not.toEqual(before);
-    await expect(details(page)).toBeHidden();
+    await expect(article(page)).toBeHidden();
   }
 });
 
@@ -258,7 +261,7 @@ test('keeps the selected event on screen while zooming in to its day', async ({ 
   await group(page).click();
   const card = page.locator('.cg-event', { hasText: 'Sauron forges the One Ring' });
   await card.locator('.cg-card').click();
-  await page.getByRole('button', { name: 'Close details' }).click();
+  await page.keyboard.press('Escape');
   await expect(card).toBeFocused();
   const day = /\d+ \S+ 1600 SA/;
   for (let i = 0; i < 60 && !day.test((await range(page).textContent())!); i++) {
@@ -278,9 +281,9 @@ test('leaves a card where it is when it is selected', async ({ page, isMobile })
     const card = page.locator('.cg-event:not(.cg-merged)', { hasText: name }).first();
     const before = await card.locator('.cg-card').boundingBox();
     await card.locator('.cg-card').click();
-    await expect(details(page)).toBeVisible();
+    await expect(article(page)).toBeVisible();
     expect(await card.locator('.cg-card').boundingBox()).toEqual(before);
-    await page.getByRole('button', { name: 'Close details' }).click();
+    await page.keyboard.press('Escape');
   }
 });
 
@@ -418,7 +421,12 @@ test('steps through events in the details panel, and keeps the card in sight', a
   expect(clear).toBe(true);
 });
 
-test('makes the details bigger, and keeps the card in sight afterwards', async ({ page }) => {
+test('makes the details bigger, and keeps the card in sight afterwards', async ({
+  page,
+  isMobile,
+}) => {
+  // Middle-earth has a pane beside it instead, on a wide screen.
+  if (!isMobile) await choose(page, 'Timeline', 'world-war-2');
   await openMerged(page);
   await page.locator('.cg-event .cg-card').first().click();
   const usual = (await details(page).boundingBox())!;
@@ -547,7 +555,7 @@ test('gives each timeline its own look', async ({ page }) => {
   const background = () =>
     root.evaluate((node) => getComputedStyle(node).getPropertyValue('--cg-background'));
   const before = await background();
-  await expect(page.locator('.cg-curved')).toHaveCount(0);
+  await expect(page.locator('.cg-line .cg-stripe')).toHaveCount(1);
   await choose(page, 'Timeline', 'ancient-egypt');
   await expect.poll(background).not.toBe(before);
   await expect(page.locator('.cg-line path')).toHaveCount(2);
@@ -556,6 +564,9 @@ test('gives each timeline its own look', async ({ page }) => {
     artwork.evaluateAll((all) => all.every((img) => (img as HTMLImageElement).naturalWidth > 0));
   await expect.poll(loaded).toBe(true);
   await choose(page, 'Timeline', 'middle-earth');
+  await expect(page.locator('.cg-line .cg-stripe')).toHaveCount(1);
+  await expect.poll(loaded).toBe(true);
+  await choose(page, 'Timeline', 'world-war-2');
   await expect(page.locator('.cg-line path')).toHaveCount(0);
   await expect(page.locator('.cg-symbol img')).toHaveCount(0);
 });
@@ -903,4 +914,19 @@ test('fits every period and tidy details on a small phone', async ({ page }) => 
   expect(close.height).toBeLessThan(36);
   await page.mouse.click(close.x + close.width / 2, close.y - 4);
   await expect(page.locator('.cg-details h2')).toBeHidden();
+});
+
+test('gives Middle-earth one column of cards and a wide pane for reading', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await choose(page, 'Timeline', 'middle-earth');
+  await group(page).click();
+  const cards = page.locator('.cg-event .cg-card');
+  const starts = await cards.evaluateAll((all) =>
+    all.map((card) => Math.round(card.getBoundingClientRect().left)),
+  );
+  expect(starts.length).toBeGreaterThan(4);
+  expect(new Set(starts).size).toBe(1);
+  await cards.filter({ hasText: 'The Ring is destroyed' }).click();
+  await expect(details(page).locator('.cg-drawing img')).toBeVisible();
+  expect((await details(page).boundingBox())!.width).toBeGreaterThan(600);
 });

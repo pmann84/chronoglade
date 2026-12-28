@@ -10,6 +10,8 @@ export interface DetailsContent {
   number: number;
   total: number;
   mark: Mark;
+  /** What the theme has for an event without a photo. */
+  image: string | null;
   tags: DetailsProps['tags'];
   /** Draws everything under the title, instead of what is built in. */
   custom: Render<DetailsProps> | undefined;
@@ -153,7 +155,7 @@ export class Details {
     }
   }
 
-  show(event: TimelineEvent, { number, total, mark, tags, custom }: DetailsContent): void {
+  show(event: TimelineEvent, { number, total, mark, image, tags, custom }: DetailsContent): void {
     this.open = true;
     this.sync();
     setText(this.heading, event.title);
@@ -171,6 +173,11 @@ export class Details {
     }
     this.custom.clear();
     add(this.body, 'p', 'cg-details-date', event.dateLabel);
+    if (image !== null && asList(event.definition.images).length === 0) {
+      const drawing = add(this.body, 'figure', 'cg-drawing');
+      drawing.setAttribute('aria-hidden', 'true');
+      setIcon(drawing, image);
+    }
     addContent(this.body, event, tags);
   }
 

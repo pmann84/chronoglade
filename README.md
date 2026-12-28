@@ -68,6 +68,8 @@ The controls are `zoom`, `display`, `search`, `options`, `tracks`, `overview`, `
 
 `details` says where an event opens. A `panel`, the default, slides over the timeline: at the side, or from the bottom on a phone. A `pane` always stays beside the timeline, and a `dialog` opens in front of it. `detailsWidth` sets how wide they are. To show events some other way, turn off `controls.details` and use `onEventOpen`.
 
+When time runs down the page, cards go on both sides of the line where there is room. `cards: 'one-side'` puts them all in one wide column after it, with the dates before it.
+
 One layout rarely suits both a phone and a computer, so `layouts` can list several. The timeline uses the first one that fits its own size, and switches when that changes, without losing its place or the open event:
 
 ```js

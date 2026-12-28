@@ -7,10 +7,12 @@ export interface Shape {
   direction: Direction;
   details: DetailsPlace;
   detailsWidth: number;
+  cards: 'both-sides' | 'one-side';
 }
 
 const PLACES: readonly unknown[] = ['panel', 'pane', 'dialog'];
 const DIRECTIONS: readonly unknown[] = ['horizontal', 'vertical'];
+const SIDES: readonly unknown[] = ['both-sides', 'one-side'];
 export const DETAILS_WIDTH = 340;
 const [NARROWEST, WIDEST] = [240, 900];
 
@@ -19,13 +21,16 @@ export function checkLayouts(options: TimelineOptions): void {
   const { layouts = [] } = options;
   if (!Array.isArray(layouts)) throw new TypeError('`layouts` must be a list.');
   const all: Layout[] = [options, ...(layouts as LayoutChoice[])];
-  all.forEach(({ direction, details, detailsWidth: width }, i) => {
+  all.forEach(({ direction, details, detailsWidth: width, cards }, i) => {
     const where = i === 0 ? '' : `layouts[${i - 1}].`;
     if (direction !== undefined && !DIRECTIONS.includes(direction)) {
       throw new RangeError(`\`${where}direction\` must be "horizontal" or "vertical".`);
     }
     if (details !== undefined && !PLACES.includes(details)) {
       throw new RangeError(`\`${where}details\` must be "panel", "pane" or "dialog".`);
+    }
+    if (cards !== undefined && !SIDES.includes(cards)) {
+      throw new RangeError(`\`${where}cards\` must be "both-sides" or "one-side".`);
     }
     if (width !== undefined && !(width >= NARROWEST && width <= WIDEST)) {
       throw new RangeError(
@@ -42,6 +47,7 @@ export function shapeFor(options: TimelineOptions, width: number, height: number
     direction: layout?.direction ?? options.direction ?? 'horizontal',
     details: layout?.details ?? options.details ?? 'panel',
     detailsWidth: layout?.detailsWidth ?? options.detailsWidth ?? DETAILS_WIDTH,
+    cards: layout?.cards ?? options.cards ?? 'both-sides',
   };
 }
 
