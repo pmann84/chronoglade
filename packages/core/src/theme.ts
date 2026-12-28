@@ -46,9 +46,13 @@ export interface Theme {
     edge?: string;
     /** Bends it from side to side, `size` pixels each way, once in every `length` pixels. */
     wave?: { size: number; length: number };
+    /** Dashes along the middle, `dash` pixels long with `gap` pixels between them. */
+    stripe?: { color: string; width?: number; dash?: number; gap?: number };
   };
-  /** Every event has a dot that is filled in, or each card has a ring. */
-  dots?: 'solid' | 'ring';
+  /** Every event has a dot that is filled in, or each card has a ring or a diamond. */
+  dots?: 'solid' | 'ring' | 'diamond';
+  /** The edge of the panels and of the floating bar. `"double"` adds a second line inside it. */
+  frame?: 'single' | 'double';
   /** What goes with the name of the group that is open. */
   heading?: {
     /** The address of an image, for above the name. */
@@ -90,15 +94,34 @@ export interface Theme {
   /** By tag id. These win over the timeline's own colours and icons. */
   tags?: Record<string, Style>;
   /** By event id. */
-  events?: Record<string, Style & { /** The address of an image for its card. */ image?: string }>;
-  /** By era id. The icon goes on the card for the whole era. */
-  eras?: Record<string, Style>;
+  events?: Record<
+    string,
+    Style & {
+      /** The address of an image for its card. The details have it too, if there are no photos. */
+      image?: string;
+    }
+  >;
+  /** By era id. */
+  eras?: Record<
+    string,
+    Style & {
+      /** The address of an image for the card for the whole era. It is wider than the icon. */
+      image?: string;
+    }
+  >;
 }
 
 /** Bends the line, as the theme says. */
 export interface Wave {
   size: number;
   length: number;
+}
+
+/** Dashes along the middle of the line. */
+export interface Stripe {
+  width: number;
+  dash: number;
+  gap: number;
 }
 
 export interface CardSize {
@@ -119,11 +142,19 @@ const PROPERTIES = [
     'image',
     'line-color',
     'line-edge',
+    'stripe',
   ],
   ...['bar', 'bar-text'],
 ].map((name) => `--cg-${name}`);
 /** Classes that change the shape of something, instead of a colour or a size. */
-const SHAPES = ['cg-textured', 'cg-rings', 'cg-plain-groups', 'cg-floating'];
+const SHAPES = [
+  'cg-textured',
+  'cg-rings',
+  'cg-diamonds',
+  'cg-plain-groups',
+  'cg-floating',
+  'cg-double',
+];
 const DEFAULT_LINE = 2;
 const DEFAULT_CARD: CardSize = { width: 200, height: 66, gap: 10 };
 /** Smaller cards can't hold a title and a date, and bigger ones don't fit on a phone. */
@@ -154,9 +185,12 @@ export class Look {
   readonly card: CardSize;
   /** The thickness of the line, in pixels. */
   readonly line: number;
+  /** Without bends, `size` is 0 and `length` is how often the stripe repeats. */
   readonly wave: Wave | null;
+  readonly stripe: Stripe | null;
   readonly heading: string | null;
   readonly area: boolean;
+  /** Whether each card has a mark on the line, instead of each event. */
   readonly rings: boolean;
   /** Whether whole eras go straight on the background, where the direction allows it. */
   readonly plain: boolean;
@@ -178,17 +212,24 @@ export class Look {
     }
     const round = theme.buttons?.corners;
     if (round !== undefined) checkRange('buttons.corners', round, ...LIMITS.corners);
-    const { width = DEFAULT_LINE, wave } = theme.line ?? {};
+    const { width = DEFAULT_LINE, wave, stripe } = theme.line ?? {};
     checkRange('line.width', width, 1, 16);
     if (wave) {
       checkRange('line.wave.size', wave.size, 0, 12);
       checkRange('line.wave.length', wave.length, 80, 2000);
     }
     this.line = width;
-    this.wave = wave ?? null;
+    this.stripe = stripe ? { width: 1, dash: 7, gap: 6, ...stripe } : null;
+    if (this.stripe) {
+      checkRange('line.stripe.width', this.stripe.width, 0.5, 16);
+      checkRange('line.stripe.dash', this.stripe.dash, 1, 200);
+      checkRange('line.stripe.gap', this.stripe.gap, 0, 200);
+    }
+    this.wave =
+      wave ?? (this.stripe ? { size: 0, length: this.stripe.dash + this.stripe.gap } : null);
     this.heading = readIcon(theme.heading?.image);
     this.area = theme.overview === 'area';
-    this.rings = theme.dots === 'ring';
+    this.rings = theme.dots === 'ring' || theme.dots === 'diamond';
     this.plain = theme.groups === 'plain';
     this.card = {
       width: cards?.width ?? DEFAULT_CARD.width,
@@ -228,10 +269,18 @@ export class Look {
     set('image', this.theme.background);
     set('line-color', readColor(this.theme.line?.color));
     set('line-edge', readColor(this.theme.line?.edge));
+    set('stripe', readColor(this.theme.line?.stripe?.color));
     set('bar', readColor(buttons?.background));
     set('bar-text', readColor(buttons?.text));
-    const { background, dots, groups } = this.theme;
-    const shapes = [Boolean(background), dots === 'ring', groups === 'plain', buttons?.floating];
+    const { background, dots, frame, groups } = this.theme;
+    const shapes = [
+      Boolean(background),
+      dots === 'ring',
+      dots === 'diamond',
+      groups === 'plain',
+      buttons?.floating,
+      frame === 'double',
+    ];
     SHAPES.forEach((name, i) => root.classList.toggle(name, shapes[i] === true));
     root.style.colorScheme = dark === undefined ? '' : dark ? 'dark' : 'light';
   }
@@ -269,9 +318,10 @@ export class Look {
   }
 
   /** What goes on the card for a whole era. */
-  eraMark(id: string | null): Mark {
+  eraMark(id: string | null): Mark & { image: string | null } {
     const style = id === null ? undefined : own(this.theme.eras, id);
-    return { color: readColor(style?.color), icon: readIcon(style?.icon) };
+    const image = readIcon(style?.image);
+    return { color: readColor(style?.color), icon: readIcon(style?.icon), image };
   }
 
   /** Moves the bends in the line along with everything else, but leaves them alone during a zoom. */

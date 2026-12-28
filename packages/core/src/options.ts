@@ -26,6 +26,11 @@ export interface Layout {
   details?: DetailsPlace;
   /** The width of a pane or a dialog, or of a panel at the side, from 240 to 900 pixels. */
   detailsWidth?: number;
+  /**
+   * Whether the cards of a timeline that goes from top to bottom are on "both-sides" of the line
+   * where there is room (the default), or in one wide column on "one-side" of it.
+   */
+  cards?: 'both-sides' | 'one-side';
 }
 
 export interface LayoutChoice extends Layout {

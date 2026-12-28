@@ -85,6 +85,7 @@ export class Timeline {
     direction: 'horizontal',
     details: 'panel',
     detailsWidth: DETAILS_WIDTH,
+    cards: 'both-sides',
   };
   /** Where the tracks were last drawn. */
   private places: Places | null = null;
@@ -579,7 +580,6 @@ export class Timeline {
     const short = height > 0 && height < SHORT && width >= SHORT_WIDTH;
     this.root.classList.toggle('cg-short', short);
     this.root.classList.toggle('cg-narrow', width < NARROW && !short);
-    this.root.classList.toggle('cg-slim', width < SLIM && !short);
     const shape = shapeFor(this.options, width, height);
     // Beside the timeline there would be too little room for either of them.
     const room = !short && width >= NARROW;
@@ -589,6 +589,8 @@ export class Timeline {
     this.root.classList.toggle('cg-paned', pane);
     const upright = pane && shape.direction === 'vertical';
     this.root.classList.toggle('cg-compact', upright || (width < NARROW && !short));
+    const beside = pane ? width - Math.min(shape.detailsWidth, width / 2) : width;
+    this.root.classList.toggle('cg-slim', beside < SLIM && !short);
     // Without details there is nothing for a pane to hold.
     this.details.putIn(
       pane || shape.details !== 'pane' ? shape.details : 'panel',
@@ -603,7 +605,8 @@ export class Timeline {
   }
 
   private get oneColumn() {
-    return !this.horizontal && this.splitBy === null && needsOneColumn(this.size.width, this.look);
+    if (this.horizontal || this.splitBy !== null) return false;
+    return this.shape.cards === 'one-side' || needsOneColumn(this.size.width, this.look);
   }
 
   /** True when there may be room for only one card at each point of the line. */
@@ -1238,6 +1241,7 @@ export class Timeline {
       number: index + 1,
       total: events.length,
       mark: this.look.event(event),
+      image: this.look.image(event),
       tags: event.tags.map((id) => ({ id, label: labels.get(id) ?? id, ...this.look.tag(id) })),
       custom: this.options.components?.details,
     });

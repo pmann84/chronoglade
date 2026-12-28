@@ -15,10 +15,11 @@ import worldWar2 from './data/world-war-2.json';
 import { stressTest } from './data/stress-test';
 import { layouts as egyptLayouts } from './egypt/layouts';
 import { egypt as egyptTheme } from './egypt/theme';
+import { layouts as middleEarthLayouts } from './middle-earth/layouts';
+import { middleEarth as middleEarthTheme } from './middle-earth/theme';
 import { MissionCard } from './mission-card';
 import dispatch from './themes/dispatch.json';
 import night from './themes/night.json';
-import parchment from './themes/parchment.json';
 
 /** The demo opens on the first one. */
 const timelines: {
@@ -37,7 +38,13 @@ const timelines: {
     theme: egyptTheme,
     layouts: egyptLayouts,
   },
-  { id: 'middle-earth', label: 'Middle-earth', data: middleEarth, theme: parchment },
+  {
+    id: 'middle-earth',
+    label: 'Middle-earth',
+    data: middleEarth,
+    theme: middleEarthTheme,
+    layouts: middleEarthLayouts,
+  },
   { id: 'world-war-2', label: 'World War 2', data: worldWar2, theme: dispatch },
   {
     id: 'apollo-11',
@@ -61,7 +68,7 @@ const usual: readonly LayoutChoice[] = [
 ];
 
 /** Gives the rest of the page the colours of the timeline's theme. */
-function pageStyle({ background, colors = {}, dark, fonts = {} }: Theme): CSSProperties {
+function pageStyle({ background, buttons, colors = {}, dark, fonts = {} }: Theme): CSSProperties {
   return {
     colorScheme: dark ? 'dark' : 'light',
     '--page': colors.background,
@@ -72,6 +79,7 @@ function pageStyle({ background, colors = {}, dark, fonts = {} }: Theme): CSSPro
     '--surface': colors.surface,
     '--text': colors.text,
     '--line': colors.line,
+    '--corners': buttons?.corners === undefined ? undefined : `${buttons.corners}px`,
   } as CSSProperties;
 }
 

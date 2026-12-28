@@ -68,7 +68,7 @@ const TRACK_CARD_WIDTH = 156;
 /** Cards are never lower than this, or thinner when time runs down the page. */
 const LEAST_DEPTH = 40;
 /** With cards on one side of a thin vertical timeline, they fill the room up to this width. */
-const MOST_FILL = 420;
+const MOST_FILL = 560;
 
 /** The room around the line for the date labels. */
 export function bandOf(horizontal: boolean): number {

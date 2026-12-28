@@ -162,8 +162,51 @@ describe('shapes and artwork', () => {
     const look = new Look(model, everything);
     expect(look.image(event('own'))).toBe('https://example.com/sun.svg');
     expect(look.image(event('none'))).toBeNull();
-    expect(look.eraMark('first')).toEqual({ color: 'red', icon: 'https://example.com/fish.svg' });
-    expect(look.eraMark(null)).toEqual({ color: null, icon: null });
+    expect(look.eraMark('first')).toEqual({
+      color: 'red',
+      icon: 'https://example.com/fish.svg',
+      image: null,
+    });
+    expect(look.eraMark(null)).toEqual({ color: null, icon: null, image: null });
+  });
+
+  it('draw a stripe that moves along with a straight line', () => {
+    const line = { width: 5, stripe: { color: 'red', dash: 8, gap: 4 } };
+    timeline.update({ theme: { line, dots: 'diamond', frame: 'double' } });
+    expect(root().className).toMatch(/cg-diamonds.*cg-double/);
+    expect(root().style.getPropertyValue('--cg-stripe')).toBe('red');
+    const stripe = element.querySelector('.cg-stripe')!;
+    expect(stripe.getAttribute('stroke-dasharray')).toBe('8 4');
+    // Straight, so every point is as far across as the first.
+    const across = [...stripe.getAttribute('d')!.matchAll(/[ML]\S+ (\S+?)(?=L|$)/g)];
+    expect(new Set(across.map(([, y]) => y)).size).toBe(1);
+    const look = new Look(model, { line });
+    look.follow(0, 1);
+    look.follow(30, 1);
+    expect(look.phase).toBe(6);
+    expect(look.bend(5)).toBeCloseTo(0);
+  });
+
+  it('fit a whole number of dashes in each bend', () => {
+    const stripe = { color: 'red', dash: 7, gap: 6 };
+    timeline.update({ theme: { line: { wave: { size: 4, length: 300 }, stripe } } });
+    const dashes = element.querySelector('.cg-stripe')!.getAttribute('stroke-dasharray')!;
+    const [dash, gap] = dashes.split(' ').map(Number);
+    expect((300 / (dash! + gap!)) % 1).toBeCloseTo(0);
+  });
+
+  it('show an event’s artwork in its details when it has no photos', () => {
+    timeline.open('own');
+    const drawing = element.querySelector('.cg-details .cg-drawing')!;
+    expect(drawing.getAttribute('aria-hidden')).toBe('true');
+    expect(drawing.querySelector('img')!.src).toBe('https://example.com/sun.svg');
+    timeline.open('none');
+    expect(element.querySelector('.cg-details .cg-drawing')).toBeNull();
+  });
+
+  it('use an era’s wider image instead of its icon', () => {
+    const first = { icon: '🐟', image: 'https://example.com/sea.svg' };
+    expect(new Look(model, { eras: { first } }).eraMark('first').image).toBe(first.image);
   });
 
   it('bend the line along with a pan, but not with a zoom', () => {
@@ -180,6 +223,9 @@ describe('shapes and artwork', () => {
     expect(() => new Look(model, { line: { width: 40 } })).toThrow('line.width');
     expect(() => new Look(model, { line: { wave: { size: 4, length: 1 } } })).toThrow(
       'wave.length',
+    );
+    expect(() => new Look(model, { line: { stripe: { color: 'red', dash: 0 } } })).toThrow(
+      'stripe.dash',
     );
   });
 });

@@ -10,8 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/alegreya": "^6.0.1",
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource/tenor-sans": "^6.0.0",
+    "@fontsource/uncial-antiqua": "^6.0.0",
     "chronoglade": "0.0.0",
     "chronoglade-react": "0.0.0"
   }

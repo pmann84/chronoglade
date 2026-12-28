@@ -37,15 +37,31 @@ const button = (label: string) =>
 it('takes the first layout that fits, and the options for the rest', () => {
   const options: TimelineOptions = { data, layouts, details: 'pane', detailsWidth: 300 };
   const at = (width: number, height: number) => shapeFor(options, width, height);
-  expect(at(400, 800)).toEqual({ direction: 'vertical', details: 'pane', detailsWidth: 300 });
+  expect(at(400, 800)).toEqual({
+    direction: 'vertical',
+    details: 'pane',
+    detailsWidth: 300,
+    cards: 'both-sides',
+  });
   expect(at(800, 900).direction).toBe('vertical');
-  expect(at(1300, 800)).toEqual({ direction: 'horizontal', details: 'dialog', detailsWidth: 500 });
+  expect(at(1300, 800)).toEqual({
+    direction: 'horizontal',
+    details: 'dialog',
+    detailsWidth: 500,
+    cards: 'both-sides',
+  });
   expect(at(1000, 250).details).toBe('panel');
-  expect(at(1000, 600)).toEqual({ direction: 'horizontal', details: 'pane', detailsWidth: 300 });
+  expect(at(1000, 600)).toEqual({
+    direction: 'horizontal',
+    details: 'pane',
+    detailsWidth: 300,
+    cards: 'both-sides',
+  });
   expect(shapeFor({ data }, 10, 10)).toEqual({
     direction: 'horizontal',
     details: 'panel',
     detailsWidth: 340,
+    cards: 'both-sides',
   });
 });
 
@@ -54,6 +70,7 @@ it('says which layout has a mistake, and leaves the page alone', () => {
   expect(make({ details: 'popup' })).toThrow('`details` must be');
   expect(make({ layouts: [{}, { direction: 'up' }] })).toThrow('`layouts[1].direction`');
   expect(make({ layouts: [{ detailsWidth: 20 }] })).toThrow('`layouts[0].detailsWidth`');
+  expect(make({ layouts: [{ cards: 'left' as 'one-side' }] })).toThrow('`layouts[0].cards`');
   expect(make({ layouts: {} })).toThrow('must be a list');
   expect(document.querySelector('.chronoglade')).toBeNull();
 });
@@ -120,4 +137,17 @@ it('uses a panel where there is no room for a pane', () => {
   createTimeline(document.body, { data, details: 'pane' });
   expect(root().classList.contains('cg-paned')).toBe(false);
   expect(details().hidden).toBe(true);
+});
+
+it('puts the cards on one side of the line when asked to', () => {
+  const timeline = createTimeline(document.body, { data, direction: 'vertical' });
+  const sides = () =>
+    new Set(
+      [...document.querySelectorAll<HTMLElement>('.cg-card')].map((card) => card.style.left[0]),
+    ).size;
+  expect(sides()).toBe(2);
+  timeline.update({ cards: 'one-side' });
+  expect(sides()).toBe(1);
+  timeline.update({ cards: 'both-sides' });
+  expect(sides()).toBe(2);
 });

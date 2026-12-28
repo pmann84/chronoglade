@@ -46,6 +46,8 @@ const CSS = `
 .cg-line.cg-curved { background: none; box-shadow: none; }
 .cg-line svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--cg-line-color, var(--cg-line)); }
 .cg-line .cg-edge { stroke: var(--cg-line-edge, transparent); }
+/* The class makes it win over the line's own colour. */
+.cg-line svg .cg-stripe { stroke: var(--cg-stripe, var(--cg-background)); }
 /* Over a picture, a patch of plain colour behind the text would show. */
 .cg-textured :is(.cg-tick, .cg-stretch) span { background: none; }
 .cg-tick { position: absolute; z-index: 1; top: 0; left: 0; color: var(--cg-muted); font-size: 12px; white-space: nowrap; }
@@ -140,6 +142,9 @@ const CSS = `
 }
 /* Above the lines to the cards, which would show inside. */
 .cg-rings .cg-dot:not(.cg-small) { z-index: 1; pointer-events: none; width: 13px; height: 13px; margin: -6.5px; border: 3px solid var(--cg-color, var(--cg-accent)); background: var(--cg-surface); }
+/* The mark is inside, because the dot's own transform puts it in place. */
+.cg-diamonds .cg-dot:not(.cg-small) { z-index: 1; pointer-events: none; width: 11px; height: 11px; margin: -5.5px; border: 0; border-radius: 0; background: none; }
+.cg-diamonds .cg-dot:not(.cg-small)::before { content: ''; display: block; height: 100%; transform: rotate(45deg); border: 1.5px solid var(--cg-text); background: var(--cg-color, var(--cg-accent)); box-shadow: 0 0 0 2px var(--cg-background); }
 /* An event without a card. */
 .cg-dot.cg-small { width: 5px; height: 5px; margin: -2.5px; border: 0; }
 .cg-dot.cg-match { background: var(--cg-match); box-shadow: 0 0 0 2px var(--cg-match); }
@@ -186,6 +191,9 @@ const CSS = `
 .cg-symbol { position: absolute; inset: 0 8px 0 auto; display: flex; align-items: center; justify-content: center; width: 34px; color: var(--cg-color, inherit); font-size: 28px; line-height: 1; }
 .cg-symbol img { display: block; max-width: 100%; height: min(36px, 80%); object-fit: contain; }
 .cg-strip .cg-symbol { bottom: 24px; }
+.cg-symbol.cg-wide { width: 72px; }
+.cg-symbol.cg-wide img { height: min(52px, 92%); }
+.chronoglade .cg-symbol.cg-wide:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 84px; }
 .chronoglade .cg-symbol:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 46px; }
 /* Drawn for the card, so it is shown as it is, without cutting anything off. */
 .cg-picture.cg-art { background: none; object-fit: contain; object-position: right; }
@@ -194,13 +202,16 @@ const CSS = `
 .chronoglade.cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-text > * { padding-left: 0; }
 .chronoglade.cg-plain-groups[data-direction='vertical'] .cg-symbol { right: 0; }
 .chronoglade.cg-plain-groups[data-direction='vertical'] .cg-symbol:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 34px; }
+.chronoglade.cg-plain-groups[data-direction='vertical'] .cg-symbol.cg-wide:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 78px; }
 .cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-card::before { content: none; }
 .cg-plain-groups[data-direction='vertical'] .cg-chapter .cg-more { border: 0; background: none; color: var(--cg-muted); line-height: 18px; }
 .cg-plain-groups .cg-chapter .cg-title { font-size: 1.2em; }
 .cg-plain-groups .cg-chapter.cg-long .cg-title { font-size: 1em; }
 .cg-slim.cg-plain-groups .cg-chapter.cg-long .cg-title { font-size: 0.93em; }
 .chronoglade.cg-slim.cg-plain-groups[data-direction='vertical'] .cg-symbol { width: 28px; }
+.chronoglade.cg-slim.cg-plain-groups[data-direction='vertical'] .cg-symbol.cg-wide { width: 56px; }
 .chronoglade.cg-slim.cg-plain-groups[data-direction='vertical'] .cg-symbol:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 29px; }
+.chronoglade.cg-slim.cg-plain-groups[data-direction='vertical'] .cg-symbol.cg-wide:not([hidden]) ~ .cg-text > :not(.cg-more) { padding-right: 60px; }
 /* The rows say which era it is. */
 .cg-plain-groups .cg-era { background: none; }
 .cg-plain-groups[data-direction='vertical'][data-display='groups'] .cg-era.cg-unnamed::before { content: none; }
@@ -279,8 +290,8 @@ const CSS = `
 .cg-headed .cg-heading { display: flex; flex: 1 0 100%; flex-wrap: wrap; order: 1; gap: 0 12px; align-items: baseline; padding: 0 6px 4px; }
 /* Beside the buttons, which are never wider than this. */
 .cg-compact .cg-heading-name { font-size: 24px; }
-.cg-compact .cg-heading-image { position: absolute; top: 15px; right: 14px; left: 172px; }
-.cg-compact .cg-heading-image img { margin: 0 auto; }
+.cg-compact .cg-trail .cg-heading-image { position: absolute; top: 15px; right: 14px; left: 172px; }
+.cg-compact .cg-trail .cg-heading-image img { margin: 0 auto; }
 .chronoglade:not(.cg-compact) .cg-headed .cg-heading { order: 0; flex: 1; gap: 4px 16px; align-items: center; padding: 0 12px; }
 .cg-short .cg-heading-image, .cg-short .cg-heading-dates { display: none; }
 .cg-textured > .cg-trail { border-color: transparent; background: none; }
@@ -333,7 +344,7 @@ const CSS = `
   margin: 8px;
   padding: 5px 6px 5px 16px;
   border: 0;
-  border-radius: 28px;
+  border-radius: calc(var(--cg-button-corners) + 6px);
   background: var(--cg-bar, var(--cg-text));
   color: var(--cg-bar-text, var(--cg-background));
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
@@ -342,6 +353,10 @@ const CSS = `
 .chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button { background: none; color: inherit; }
 .chronoglade.cg-floating:not(.cg-reading, .cg-short) > .cg-bar button:is(:hover, [aria-expanded='true'], [aria-pressed='true']) { border-color: transparent; background: color-mix(in srgb, currentColor 20%, transparent); }
 .cg-floating > .cg-bar button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+/* A second line inside the edge. */
+.cg-double.cg-floating:not(.cg-reading, .cg-short) > .cg-bar, .chronoglade.cg-double :is(.cg-details, .cg-options) { border: 1px solid var(--cg-line); outline: 1px solid var(--cg-line); outline-offset: -5px; }
+.chronoglade.cg-double :is(.cg-details, .cg-options) { border-radius: var(--cg-corners); }
+.cg-double .cg-details-top { padding-top: 12px; }
 .cg-textured .cg-overview { border-color: transparent !important; background: none; }
 .cg-floating.cg-narrow:not(.cg-reading) > .cg-bar { padding-left: 14px; }
 .cg-floating.cg-narrow:not(.cg-reading, .cg-short) > .cg-bar .cg-range { margin-right: 0; font-size: 13px; }
@@ -442,6 +457,7 @@ const CSS = `
 .cg-details figure, .cg-reader figure { margin: 12px 0 0; }
 .cg-details img { display: block; width: auto; max-width: 100%; max-height: 420px; border-radius: 12px; }
 .cg-details figcaption, .cg-reader figcaption { margin-top: 6px; color: var(--cg-muted); font-size: 12px; }
+.cg-details .cg-drawing img { width: auto; height: 96px; border-radius: 0; }
 .cg-broken img { max-height: none; font-style: italic; }
 /* Over everything but the buttons. The text stays narrow enough to read. */
 .chronoglade .cg-details.cg-expanded { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; height: auto; border-width: 1px; border-radius: 18px; }
@@ -486,8 +502,20 @@ const CSS = `
 .cg-pane .cg-details-body > div:not(:last-child) > figure:first-of-type img { width: 100%; max-height: 42vh; border-radius: 0; object-fit: cover; object-position: 50% 25%; }
 .cg-pane .cg-details-body > div:not(:last-child) > figure:first-of-type figcaption { padding: 0 22px; }
 .cg-details-empty { margin: auto; padding: 24px; color: var(--cg-muted); text-align: center; }
-.cg-details-empty .cg-heading-image img { margin: 0 auto 18px; }
+.cg-details-empty .cg-heading-image img { width: 320px; height: auto; max-height: 90px; margin: 0 auto 18px; }
 .cg-details .cg-details-title { margin: 0; color: var(--cg-text); font: var(--cg-title-weight, 600) 26px/1.2 var(--cg-title-font, inherit); }
+.cg-pane .cg-details-body > div:not(:last-child) > figure.cg-drawing:first-of-type { margin: 0 0 14px; }
+.cg-pane .cg-details-body > div:not(:last-child) > figure.cg-drawing:first-of-type img { width: auto; height: 150px; object-fit: contain; }
+/* A wide pane is for reading. */
+.cg-pane { container: cg-pane / inline-size; }
+@container cg-pane (min-width: 500px) {
+  .cg-pane .cg-details-body { padding: 34px 48px; font-size: 18px; }
+  .cg-pane h2 { font-size: 38px; }
+  .cg-pane .cg-details-body > div:not(:last-child) > figure:first-of-type:not(.cg-broken, .cg-drawing) { margin: -34px -48px 20px; }
+  .cg-pane .cg-details-body > div:not(:last-child) > figure:first-of-type figcaption { padding: 0 48px; }
+  .cg-pane .cg-details-top { padding: 12px 40px 16px; }
+  .cg-details .cg-details-title { font-size: 34px; }
+}
 .cg-details.cg-dialog { inset: 0; z-index: 8; width: calc(100% - 24px); max-width: var(--cg-details-width); height: fit-content; max-height: calc(100% - 24px); margin: auto; }
 .chronoglade .cg-dialog.cg-expanded { max-width: none; height: auto; margin: 0; }
 .cg-shade { position: absolute; inset: 0; z-index: 7; background: rgb(0 0 0 / 0.45); }

@@ -5,7 +5,7 @@ import { add, addSvg, setText } from './dom.js';
 import { fade, setBox, translate } from './draw.js';
 import { BAR_ROW, bandOf, DOT_GAP, ERA_ROW, type EraPlace, type Places } from './places.js';
 import { firstEventAfter, LINE, OFFSCREEN, type Scene } from './scene.js';
-import { isImage, paint, type Wave } from './theme.js';
+import { isImage, paint, type Look } from './theme.js';
 
 type PoolKind = 'era' | 'stretch' | 'break' | 'tick' | 'track' | 'bar' | 'dot';
 
@@ -67,25 +67,28 @@ export class Backdrop {
   }
 
   private renderLine({ horizontal, length, look }: Scene, lineAt: number) {
-    const { line: width, wave } = look;
+    const { line: width, wave, stripe } = look;
     setBox(this.line, horizontal, 0, lineAt - (width - LINE) / 2, length, width);
     const curve = wave
-      ? `${horizontal}:${Math.ceil(length)}:${width}:${wave.size}:${wave.length}`
+      ? [horizontal, Math.ceil(length), width, ...Object.values({ ...wave, ...stripe })].join(':')
       : '';
     if (curve !== this.curve) {
       this.curve = curve;
       this.line.classList.toggle('cg-curved', wave !== null);
       this.line.replaceChildren();
-      if (wave) this.drawCurve(horizontal, length, width, wave);
+      if (wave) this.drawCurve(horizontal, length, look);
     }
     const picture = this.line.firstElementChild as SVGElement | null;
     if (picture) picture.style.transform = translate(horizontal, -look.phase, 0);
   }
 
   /** Longer than the screen by one bend at each end, so that it can move along without a gap. */
-  private drawCurve(horizontal: boolean, room: number, width: number, { size, length }: Wave) {
+  private drawCurve(horizontal: boolean, room: number, { line: width, wave, stripe }: Look) {
+    const { size, length } = wave!;
     let path = '';
-    for (let along = -length; along <= room + length; along += 8) {
+    let end = -length;
+    for (let along = -length; along <= room + length + 8; along += 8) {
+      end = along;
       const across = (width / 2 + size * Math.sin((along / length) * 2 * Math.PI)).toFixed(2);
       path += `${path ? 'L' : 'M'}${horizontal ? `${along} ${across}` : `${across} ${along}`}`;
     }
@@ -93,6 +96,18 @@ export class Backdrop {
     // The edge is a wider line underneath.
     addSvg(picture, 'path', { d: path, class: 'cg-edge', 'stroke-width': width + 2 });
     addSvg(picture, 'path', { d: path, 'stroke-width': width });
+    if (!stripe) return;
+    // Every bend has the same number of dashes, so that they still meet when the line moves along.
+    const { dash, gap } = stripe;
+    const step = length / Math.max(Math.round(length / (dash + gap)), 1);
+    const long = (step * dash) / (dash + gap);
+    addSvg(picture, 'path', {
+      d: path,
+      class: 'cg-stripe',
+      'stroke-width': stripe.width,
+      pathLength: end + length,
+      'stroke-dasharray': `${long} ${step - long}`,
+    });
   }
 
   /** Forgets how long the eras' names are, because the font may have changed. */

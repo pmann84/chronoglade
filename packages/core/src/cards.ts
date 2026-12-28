@@ -56,7 +56,7 @@ interface CardElement {
 
 /** Without groups there are fewer cards, so that it is easy to see where each one belongs. */
 /** The longest name of an era, in letters, that gets the bigger size. */
-const LONG_NAME = 18;
+const LONG_NAME = 16;
 const MOST_LAYERS = 2;
 /** How many of its events a merged card names. */
 const NAMED = 3;
@@ -165,7 +165,8 @@ export class Cards {
         button.classList.toggle('cg-colored', color !== null);
         const era = look.eraMark(placed.chapter?.id ?? null);
         setIcon(mark, merged ? null : look.event(events[0]!).icon);
-        setIcon(element.symbol, merged ? era.icon : null);
+        setIcon(element.symbol, merged ? (era.image ?? era.icon) : null);
+        element.symbol.classList.toggle('cg-wide', era.image !== null);
         if (merged && era.color) paint(button, era.color);
         element.dateLabel = merged
           ? (placed.chapter?.dateLabel ?? rangeOf(model.calendar, events))

@@ -124,6 +124,7 @@
   },
   "events": [
     {
+      "id": "music-of-the-ainur",
       "title": "The Music of the Ainur",
       "position": "start",
       "importance": 4,
@@ -163,6 +164,7 @@
       "summary": "Melkor brings down the lamps that light the world, and the land and the seas change shape."
     },
     {
+      "id": "two-trees",
       "title": "The Two Trees of Valinor wake",
       "date": "1 YT",
       "summary": "Yavanna sings Telperion and Laurelin into being, and the count of time begins.",
@@ -215,6 +217,7 @@
       "summary": "Fëanor makes three jewels that hold the light of the Two Trees."
     },
     {
+      "id": "two-trees-destroyed",
       "title": "The Two Trees are destroyed",
       "date": "1495 YT",
       "summary": "Melkor and Ungoliant poison the Trees. The Silmarils are stolen and Finwë is killed.",
@@ -345,6 +348,7 @@
       "summary": "He and Elwing ask the Valar to help Elves and Men."
     },
     {
+      "id": "war-of-wrath",
       "title": "The War of Wrath",
       "date": "545 FA",
       "end": "587 FA",
@@ -372,6 +376,7 @@
       "summary": "Ships leave from here for the West until the end of the Third Age and beyond."
     },
     {
+      "id": "numenor",
       "title": "The Edain settle in Númenor",
       "date": "32 SA",
       "tags": ["men", "silmarillion", "appendices", "unfinished-tales"],
@@ -436,6 +441,7 @@
       "summary": "Sauron never touches these three."
     },
     {
+      "id": "one-ring",
       "title": "Sauron forges the One Ring",
       "date": "1600 SA",
       "summary": "He makes it in secret in Mount Doom, to rule the other Rings.",
@@ -501,6 +507,7 @@
       "summary": "He gives in to King Ar-Pharazôn without a fight, and soon becomes his adviser."
     },
     {
+      "id": "downfall-of-numenor",
       "title": "The Downfall of Númenor",
       "date": "3319 SA",
       "tags": ["men", "sauron", "silmarillion", "appendices"],
@@ -514,6 +521,7 @@
       "summary": "Ar-Pharazôn attacks Valinor. The sea swallows the island, and the shape of the world changes."
     },
     {
+      "id": "arnor-and-gondor",
       "title": "Arnor and Gondor are founded",
       "date": "3320 SA",
       "tags": ["men", "silmarillion", "appendices"],
@@ -643,6 +651,7 @@
       "summary": "It becomes known as Minas Morgul."
     },
     {
+      "id": "ring-found",
       "title": "Déagol finds the Ring and Sméagol kills him",
       "date": "2463 TA",
       "tags": ["hobbits", "ring", "fellowship", "appendices"],
@@ -733,6 +742,7 @@
       "summary": "He is the heir of Isildur. After his father dies, he grows up in Rivendell."
     },
     {
+      "id": "quest-of-erebor",
       "title": "The Quest of Erebor",
       "date": "2941 TA",
       "summary": "Bilbo finds the Ring, Smaug is killed, and the Battle of Five Armies is fought.",
@@ -864,6 +874,7 @@
       "summary": "He holds the bridge against the Balrog, and it drags him down with it."
     },
     {
+      "id": "lorien",
       "title": "The Fellowship meets Galadriel in Lórien",
       "date": "3019-1-17 TA",
       "tags": ["ring", "elves", "fellowship"],
@@ -929,6 +940,7 @@
       "summary": "Shelob stings him, and Orcs carry him into the tower."
     },
     {
+      "id": "pelennor-fields",
       "title": "The Battle of the Pelennor Fields",
       "date": "3019-3-15 TA",
       "tags": ["men", "war", "ring", "return-of-the-king"],
@@ -954,6 +966,7 @@
       "summary": "Aragorn leads a small army to the Black Gate, to keep Sauron’s eye off Frodo."
     },
     {
+      "id": "ring-destroyed",
       "title": "The Ring is destroyed",
       "date": "3019-3-25 TA",
       "summary": "Barad-dûr falls and Sauron is gone.",
@@ -994,6 +1007,7 @@
       "summary": "The hobbits free the Shire. Saruman is killed by his servant Gríma."
     },
     {
+      "id": "grey-havens",
       "title": "The Ring-bearers sail from the Grey Havens",
       "date": "3021-9-29 TA",
       "tags": ["hobbits", "elves", "ring", "return-of-the-king"],
@@ -1542,31 +1556,37 @@
   ],
   "eras": [
     {
+      "id": "years-of-the-trees",
       "title": "Years of the Trees",
       "start": "1 YT",
       "end": "1500 YT"
     },
     {
+      "id": "first-age",
       "title": "First Age",
       "start": "1 FA",
       "end": "590 FA"
     },
     {
+      "id": "second-age",
       "title": "Second Age",
       "start": "1 SA",
       "end": "3441 SA"
     },
     {
+      "id": "third-age",
       "title": "Third Age",
       "start": "1 TA",
       "end": "3021 TA"
     },
     {
+      "id": "fourth-age",
       "title": "Fourth Age",
       "start": "1 FO",
       "end": {
         "earliest": "120 FO",
-        "latest": "400 FO"
+        "latest": "400 FO",
+        "label": "120 FO or later"
       }
     }
   ],
