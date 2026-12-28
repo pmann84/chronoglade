@@ -29,6 +29,8 @@ export interface Theme {
     accent?: string;
     /** Whatever a search has found. */
     match?: string;
+    /** The marks in the overview strip. The same as `accent`, or `line` for an area. */
+    overview?: string;
     /** Taken in turn by the eras that don't have their own colour. */
     eras?: string[];
   };
@@ -49,8 +51,8 @@ export interface Theme {
     /** Dashes along the middle, `dash` pixels long with `gap` pixels between them. */
     stripe?: { color: string; width?: number; dash?: number; gap?: number };
   };
-  /** Every event has a dot that is filled in, or each card has a ring or a diamond. */
-  dots?: 'solid' | 'ring' | 'diamond';
+  /** Every event has a dot that is filled in, or each card has a ring, a diamond or a pin. */
+  dots?: 'solid' | 'ring' | 'diamond' | 'pin';
   /** The edge of the panels and of the floating bar. `"double"` adds a second line inside it. */
   frame?: 'single' | 'double';
   /** What goes with the name of the group that is open. */
@@ -72,6 +74,10 @@ export interface Theme {
     title?: string;
     /** How bold titles are, from 1 to 1000, for a font that isn't made in bold. */
     titleWeight?: number;
+    /** For the big names: of an open group, a whole era, a pane. The same as `title` without it. */
+    heading?: string;
+    /** For dates. The same as `body` if it is left out. */
+    dates?: string;
   };
   /** The size and shape of the cards, in pixels. */
   cards?: {
@@ -81,6 +87,8 @@ export interface Theme {
     gap?: number;
     /** How round the corners are. */
     corners?: number;
+    /** Where a card has the colour of its event: in a bar inside its "side", or along its "top". */
+    color?: 'side' | 'top';
   };
   buttons?: {
     /** How round the corners of buttons and fields are, in pixels. They are 44 pixels high. */
@@ -130,13 +138,24 @@ export interface CardSize {
   gap: number;
 }
 
-const COLORS = ['background', 'surface', 'text', 'muted', 'line', 'accent', 'match'] as const;
+const COLORS = [
+  'background',
+  'surface',
+  'text',
+  'muted',
+  'line',
+  'accent',
+  'match',
+  'overview',
+] as const;
 const PROPERTIES = [
   ...COLORS,
   ...[
     'font',
     'title-font',
     'title-weight',
+    'heading-font',
+    'date-font',
     'corners',
     'button-corners',
     'image',
@@ -151,6 +170,8 @@ const SHAPES = [
   'cg-textured',
   'cg-rings',
   'cg-diamonds',
+  'cg-pins',
+  'cg-top-colors',
   'cg-plain-groups',
   'cg-floating',
   'cg-double',
@@ -229,7 +250,7 @@ export class Look {
       wave ?? (this.stripe ? { size: 0, length: this.stripe.dash + this.stripe.gap } : null);
     this.heading = readIcon(theme.heading?.image);
     this.area = theme.overview === 'area';
-    this.rings = theme.dots === 'ring' || theme.dots === 'diamond';
+    this.rings = theme.dots !== undefined && theme.dots !== 'solid';
     this.plain = theme.groups === 'plain';
     this.card = {
       width: cards?.width ?? DEFAULT_CARD.width,
@@ -260,6 +281,8 @@ export class Look {
     for (const name of COLORS) set(name, readColor(colors?.[name]));
     set('font', fonts?.body);
     set('title-font', fonts?.title);
+    set('heading-font', fonts?.heading);
+    set('date-font', fonts?.dates);
     if (fonts?.titleWeight !== undefined) {
       checkRange('fonts.titleWeight', fonts.titleWeight, 1, 1000);
       set('title-weight', String(fonts.titleWeight));
@@ -277,6 +300,8 @@ export class Look {
       Boolean(background),
       dots === 'ring',
       dots === 'diamond',
+      dots === 'pin',
+      cards?.color === 'top',
       groups === 'plain',
       buttons?.floating,
       frame === 'double',

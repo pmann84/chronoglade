@@ -9,7 +9,7 @@ import { add, addButton, icon } from './dom.js';
 import { connectPointer, touchAction } from './input.js';
 import type { Display, TimelineControls, TimelineOptions, TimelineState } from './options.js';
 import { Overview } from './overview.js';
-import { Options, READ, SearchBar } from './panels.js';
+import { Options, QuickFilter, READ, SearchBar } from './panels.js';
 import { ERA_ROW, needsOneColumn, needsOneSide, placeEras, placeTracks } from './places.js';
 import { scrollTo, type Places } from './places.js';
 import { Reader } from './reading.js';
@@ -86,12 +86,16 @@ export class Timeline {
     details: 'panel',
     detailsWidth: DETAILS_WIDTH,
     cards: 'both-sides',
+    trackNames: 'above',
+    splitBy: undefined,
+    display: 'groups',
   };
   /** Where the tracks were last drawn. */
   private places: Places | null = null;
   /** How far the tracks are scrolled, across the direction of time. */
   private across = 0;
 
+  private readonly quickFilter: QuickFilter;
   private index: SearchIndex;
   private query = '';
   /** The ids of every event that matches the search, or null without one. */
@@ -99,7 +103,11 @@ export class Timeline {
   private hidden = new Set<string>();
   private off = new Set<Part>();
   private splitBy: string | null = null;
-  private display: Display;
+  /** Whether someone has picked the tracks, so that a layout doesn't change them. */
+  private splitPicked = false;
+  private display: Display = 'groups';
+  /** The same for groups or events. */
+  private displayPicked = false;
   /** Whether a search or a filter switched to events, so that clearing it switches back. */
   private switched = false;
   private looking = false;
@@ -122,12 +130,10 @@ export class Timeline {
   constructor(container: HTMLElement, options: TimelineOptions) {
     // Check the data before touching the page, so that a mistake leaves it as it was.
     this.model = parseTimeline(options.data);
-    checkLayouts(options);
+    checkLayouts(options, this.model.tagGroups);
     this.covered = coveredBy(this.model);
     this.look = new Look(this.model, options.theme);
     this.options = { ...options };
-    this.display = options.display ?? 'groups';
-
     this.index = new SearchIndex(this.model);
     this.applyOpening();
 
@@ -161,6 +167,12 @@ export class Timeline {
     const body = add(this.root, 'div', 'cg-body');
     this.body = body;
     const main = add(body, 'div', 'cg-main');
+    this.quickFilter = new QuickFilter(main, (ids, hidden) => {
+      const next = new Set(this.hidden);
+      for (const id of ids) next.delete(id);
+      for (const id of hidden) next.add(id);
+      this.setHidden(next);
+    });
     this.stage = add(main, 'div', 'cg-stage');
     this.stage.tabIndex = 0;
     // Arrow keys must reach the timeline when a screen reader is on.
@@ -242,6 +254,8 @@ export class Timeline {
     this.syncControls();
     this.arrange();
     this.syncDirection();
+    this.display = this.shape.display;
+    this.syncDisplay();
     this.size = this.measure();
     this.levels = [this.startingLevel()];
 
@@ -302,8 +316,8 @@ export class Timeline {
   /** Changes any of the options. New data keeps the current view when it still makes sense. */
   update(changes: Partial<TimelineOptions>): void {
     const next = { ...this.options, ...changes };
-    checkLayouts(next);
     const model = next.data === this.options.data ? null : parseTimeline(next.data);
+    checkLayouts(next, (model ?? this.model).tagGroups);
     if (model || next.theme !== this.options.theme) {
       this.look = new Look(model ?? this.model, next.theme);
       if (!this.reading) this.look.apply(this.root);
@@ -384,21 +398,22 @@ export class Timeline {
     if (group !== null && !this.model.tagGroups.some(({ id }) => id === group)) {
       throw new RangeError(`There is no tag group "${group}".`);
     }
+    this.splitPicked = true;
     if (group === this.splitBy) return;
     this.splitBy = group;
     this.across = 0;
-    for (const open of this.levels) {
-      open.tracks = this.tracksOf(open.level);
-      this.refit(open, this.viewportFor(open.level));
-    }
+    for (const open of this.levels) open.tracks = this.tracksOf(open.level);
+    this.root.classList.toggle('cg-names-beside', this.namesBeside);
     this.cards.clear();
     this.syncOptions();
-    this.render();
+    // The names of the tracks may take room from the stage, or give it back.
+    this.resize();
     this.reportState();
   }
 
   /** Shows merged cards for groups of events, or only the events that there is room for. */
   setDisplay(display: Display): void {
+    this.displayPicked = true;
     if (display === this.display) return;
     const label = display === 'groups' ? 'Events are grouped' : 'Events are not grouped';
     this.changeDisplay(display);
@@ -585,6 +600,10 @@ export class Timeline {
     const room = !short && width >= NARROW;
     if (shape.details === 'pane' && !room) shape.details = 'panel';
     this.shape = shape;
+    if (!this.splitPicked) {
+      this.splitBy = shape.splitBy === undefined ? this.model.opening.splitBy : shape.splitBy;
+    }
+    this.root.classList.toggle('cg-names-beside', this.namesBeside);
     const pane = shape.details === 'pane' && this.isOn('details') && !this.reading;
     this.root.classList.toggle('cg-paned', pane);
     const upright = pane && shape.direction === 'vertical';
@@ -602,6 +621,11 @@ export class Timeline {
     // A hidden timeline has no size. It is worked out again once it has one.
     const cardLength = cardLengthOf(this.look, this.horizontal);
     return new Viewport(level, { length: this.length || 600, cardLength, single: this.single });
+  }
+
+  private get namesBeside() {
+    const { trackNames } = this.shape;
+    return this.horizontal && this.splitBy !== null && trackNames === 'beside';
   }
 
   private get oneColumn() {
@@ -657,12 +681,22 @@ export class Timeline {
     }
     this.settle();
     const before = this.shape;
+    const { splitBy } = this;
     this.arrange();
     this.syncDirection();
     this.size = this.measure();
+    if (this.splitBy !== splitBy) {
+      this.across = 0;
+      for (const open of this.levels) open.tracks = this.tracksOf(open.level);
+      this.cards.clear();
+      this.syncOptions();
+    }
     for (const open of this.levels) this.refit(open, this.viewportFor(open.level));
-    this.render();
-    const { direction, details } = this.shape;
+    const { direction, details, display } = this.shape;
+    const changed = display !== before.display && display !== this.display;
+    // Not while someone is looking for something, which has its own display.
+    if (changed && !this.displayPicked && !this.looking) this.changeDisplay(display);
+    else this.render();
     if (this.opened === null || (direction === before.direction && details === before.details))
       return;
     const card = this.cards.selected(this.current);
@@ -813,6 +847,7 @@ export class Timeline {
     if (this.isOn('overview')) parts.push('overview');
     const [tracks, reading] = [this.isOn('tracks'), this.isOn('reading')];
     const choices = this.optionsPanel.build(model, this.look, { parts, tracks, reading });
+    this.quickFilter.build(model, this.look, this.options.quickFilter);
     this.readingSwitch.hidden = !reading;
     this.syncOptions();
     this.buttons.options.hidden = !choices || !this.isOn('options');
@@ -880,6 +915,7 @@ export class Timeline {
   private syncOptions() {
     const { hidden, splitBy, off } = this;
     this.optionsPanel.sync({ hidden, splitBy, off });
+    this.quickFilter.sync(hidden);
     // A mark on the button, because some events are missing.
     this.buttons.options.classList.toggle('cg-filtering', hidden.size > 0);
     const label = hidden.size > 0 ? 'View options, some events are hidden' : 'View options';
@@ -1526,6 +1562,7 @@ export class Timeline {
       length: this.length,
       breadth: horizontal ? size.height : size.width,
       split: this.splitBy !== null,
+      namesBeside: this.namesBeside,
       oneColumn,
       off,
       matches,

@@ -18,8 +18,9 @@ import { egypt as egyptTheme } from './egypt/theme';
 import { layouts as middleEarthLayouts } from './middle-earth/layouts';
 import { middleEarth as middleEarthTheme } from './middle-earth/theme';
 import { MissionCard } from './mission-card';
-import dispatch from './themes/dispatch.json';
 import night from './themes/night.json';
+import { layouts as warLayouts } from './war/layouts';
+import { war as warTheme } from './war/theme';
 
 /** The demo opens on the first one. */
 const timelines: {
@@ -29,6 +30,7 @@ const timelines: {
   theme: Theme;
   layouts?: readonly LayoutChoice[];
   display?: Display;
+  quickFilter?: string;
   components?: Components;
 }[] = [
   {
@@ -45,7 +47,14 @@ const timelines: {
     theme: middleEarthTheme,
     layouts: middleEarthLayouts,
   },
-  { id: 'world-war-2', label: 'World War 2', data: worldWar2, theme: dispatch },
+  {
+    id: 'world-war-2',
+    label: 'World War 2',
+    data: worldWar2,
+    theme: warTheme,
+    layouts: warLayouts,
+    quickFilter: 'theatre',
+  },
   {
     id: 'apollo-11',
     label: 'Apollo 11',
@@ -73,8 +82,8 @@ function pageStyle({ background, buttons, colors = {}, dark, fonts = {} }: Theme
     colorScheme: dark ? 'dark' : 'light',
     '--page': colors.background,
     '--picture': background,
-    '--title-font': fonts.title,
-    '--title-weight': fonts.titleWeight,
+    '--title-font': fonts.heading ?? fonts.title,
+    '--title-weight': fonts.heading ? 400 : fonts.titleWeight,
     fontFamily: fonts.body,
     '--surface': colors.surface,
     '--text': colors.text,
@@ -115,6 +124,7 @@ export function App() {
       direction={direction}
       layouts={inPage ? undefined : layouts}
       display={timeline.display}
+      quickFilter={timeline.quickFilter}
       embedded={inPage}
       reading={reading}
       onStateChange={(state) => setReading(state.reading)}

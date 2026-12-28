@@ -158,6 +158,7 @@ export class Details {
   show(event: TimelineEvent, { number, total, mark, image, tags, custom }: DetailsContent): void {
     this.open = true;
     this.sync();
+    paint(this.element, mark.color, '--cg-event-color');
     setText(this.heading, event.title);
     setText(this.count, `${number} of ${total}`);
     // Not disabled, because that would drop the focus on reaching either end.

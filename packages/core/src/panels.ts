@@ -57,6 +57,62 @@ export class SearchBar {
   }
 }
 
+/** A row of buttons that each show only the events with one tag of a group. */
+export class QuickFilter {
+  readonly element: HTMLElement;
+  /** By the id of the tag, or null for the one that shows everything. */
+  private readonly buttons = new Map<string | null, HTMLButtonElement>();
+  private ids: string[] = [];
+
+  constructor(
+    parent: Element,
+    /** Is given every id in the group, and which of them to hide. */
+    private readonly onHidden: (ids: readonly string[], hidden: readonly string[]) => void,
+  ) {
+    this.element = add(parent, 'div', 'cg-quick');
+    this.element.setAttribute('role', 'group');
+    this.element.hidden = true;
+  }
+
+  build(model: TimelineModel, look: Look, group: string | undefined): void {
+    this.buttons.clear();
+    this.element.replaceChildren();
+    const found = model.tagGroups.find(({ id }) => id === group);
+    this.element.hidden = !found;
+    if (!found) return;
+    this.element.setAttribute('aria-label', found.label);
+    const tags = model.tags.filter((tag) => tag.group === found.id);
+    this.ids = [...tags.map(({ id }) => id), withoutTag(found.id)];
+    this.addChoice(null, 'All', null);
+    for (const tag of tags) this.addChoice(tag.id, tag.label, look.tag(tag.id));
+  }
+
+  private addChoice(id: string | null, label: string, mark: Mark | null) {
+    const button = addButton(this.element, label, '', () => {
+      // Pressing the one that is on goes back to everything.
+      const only = button.getAttribute('aria-pressed') === 'true' ? null : id;
+      this.onHidden(this.ids, only === null ? [] : this.ids.filter((i) => i !== only));
+    });
+    if (mark) addMark(button, mark);
+    button.append(label);
+    this.buttons.set(id, button);
+  }
+
+  sync(hidden: ReadonlySet<string>): void {
+    if (this.element.hidden) return;
+    const shown = this.ids.filter((id) => !hidden.has(id));
+    const only = shown.length === 1 ? shown[0]! : null;
+    for (const [id, button] of this.buttons) {
+      const on = id === null ? shown.length === this.ids.length : id === only;
+      const pressed = String(on);
+      if (button.getAttribute('aria-pressed') === pressed) continue;
+      button.setAttribute('aria-pressed', pressed);
+      // Only along the row, because scrolling to it could move the page too.
+      if (on) this.element.scrollLeft = button.offsetLeft - this.element.offsetLeft - 16;
+    }
+  }
+}
+
 export interface OptionsState {
   /** The ids of hidden tags. */
   hidden: ReadonlySet<string>;

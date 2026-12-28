@@ -31,6 +31,21 @@ export interface Layout {
    * where there is room (the default), or in one wide column on "one-side" of it.
    */
   cards?: 'both-sides' | 'one-side';
+  /**
+   * The id of a tag group to split into tracks, or null for one timeline. Without this, the data
+   * says how to start. Once someone picks for themselves, that stays.
+   */
+  splitBy?: string | null;
+  /**
+   * Where the names of tracks go when they run from left to right: "above" their cards (the
+   * default), or in a column "beside" them.
+   */
+  trackNames?: 'above' | 'beside';
+  /**
+   * How to start, "groups" (the default) or "events". People can switch this themselves, and
+   * `onStateChange` says when they do. Once they have, a new layout doesn't change it back.
+   */
+  display?: Display;
 }
 
 export interface LayoutChoice extends Layout {
@@ -57,11 +72,6 @@ export interface TimelineOptions extends Layout {
    */
   layouts?: readonly LayoutChoice[];
   /**
-   * How to start, "groups" (the default) or "events". People can switch this
-   * themselves, and `onStateChange` says when they do.
-   */
-  display?: Display;
-  /**
    * Whether a search or a filter switches from groups to events, and back once
    * it is cleared. It does unless this is false.
    */
@@ -84,6 +94,11 @@ export interface TimelineOptions extends Layout {
   embedded?: boolean;
   /** Turns off ways of moving around with a mouse, touch or keyboard. */
   input?: InputOptions;
+  /**
+   * The id of a tag group to have a row of buttons for, over the timeline. Each one shows only the
+   * events with that tag.
+   */
+  quickFilter?: string;
   /** Turns off built-in controls. They are all on by default. */
   controls?: TimelineControls;
 }
