@@ -112,7 +112,7 @@ export interface TimelineControls {
   /** The choice of tracks in that panel. */
   tracks?: boolean;
   overview?: boolean;
-  /** The switch between groups and events. */
+  /** The switch between periods and events. It is only there when the timeline has periods. */
   display?: boolean;
   /** The switches between the timeline and a list that is easier to read out. */
   reading?: boolean;

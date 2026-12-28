@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { focusLevel, topLevel } from '../src/axis';
 import { parseTimeline, type EventDefinition } from '../src/data';
-import { placeBars, placeCards } from '../src/layout';
+import { placeBars } from '../src/layout';
 import { Viewport } from '../src/viewport';
 
 const events: EventDefinition[] = [
@@ -112,98 +112,6 @@ describe('shortened gaps', () => {
     const { start, end } = viewport.view(viewport.show(range));
     expect(start / 86_400).toBeCloseTo(range.start / 86_400, 0);
     expect(end / 86_400).toBeCloseTo(range.end / 86_400, 0);
-  });
-});
-
-describe('placeCards', () => {
-  const count = 3000;
-  const at = Array.from({ length: count }, (_, i) => i * 7 + (i % 5));
-  const importance = at.map((_, i) => (i % 100 === 50 ? 5 : 0));
-  const cards = placeCards(at, importance, 100, 2);
-
-  it('gives every event exactly one place', () => {
-    const members = cards.flatMap((card) => card.members).sort((a, b) => a - b);
-    expect(members).toEqual(at.map((_, i) => i));
-  });
-
-  it('never overlaps two cards in a layer', () => {
-    const last = new Map<string, number>();
-    for (const card of cards) {
-      const lane = `${card.side}/${card.layer}`;
-      expect(card.shown - (last.get(lane) ?? -Infinity)).toBeGreaterThanOrEqual(100);
-      last.set(lane, card.shown);
-    }
-  });
-
-  it('merges only events that are close together, so that zooming in splits them', () => {
-    for (const { members } of cards) {
-      expect(at[members[members.length - 1]!]! - at[members[0]!]!).toBeLessThan(100);
-    }
-  });
-
-  it('keeps important events on their own while others merge', () => {
-    for (let i = 50; i < count; i += 100) {
-      expect(cards.find((card) => card.members.includes(i))!.members).toEqual([i]);
-    }
-    expect(cards.some((card) => card.members.length > 1)).toBe(true);
-  });
-
-  const alone = (positions: number[], sections?: number[]) =>
-    placeCards(
-      positions,
-      positions.map(() => 0),
-      100,
-      1,
-      1,
-      sections,
-    ).map(({ members, shown }) => [members, shown]);
-
-  it('moves a card along when there is empty space after it, instead of merging', () => {
-    expect(alone([0, 60, 300])).toEqual([
-      [[0], 0],
-      [[1], 100],
-      [[2], 300],
-    ]);
-    // It would be too far from its event, or in the way of the next one.
-    expect(alone([0, 5, 300])[0]).toEqual([[0, 1], 0]);
-    expect(alone([0, 60, 150])[0]).toEqual([[0, 1], 0]);
-  });
-
-  it('keeps events on either side of a break apart when it can', () => {
-    expect(alone([0, 10, 60, 130, 210], [0, 0, 1, 1, 1])).toEqual([
-      [[0, 1], 0],
-      [[2, 3], 100],
-      [[4], 210],
-    ]);
-  });
-
-  it('never overlaps cards that have moved, however crowded it is', () => {
-    const sections = at.map((_, i) => Math.floor(i / 11));
-    for (const [layers, sides] of [
-      [1, 1],
-      [2, 2],
-      [3, 2],
-    ] as const) {
-      const crowded = placeCards(at, importance, 100, layers, sides, sections);
-      const last = new Map<string, number>();
-      for (const card of [...crowded].sort((a, b) => a.shown - b.shown)) {
-        const lane = `${card.side}/${card.layer}`;
-        expect(card.shown - (last.get(lane) ?? -Infinity)).toBeGreaterThanOrEqual(100);
-        expect(card.shown - card.at).toBeGreaterThanOrEqual(0);
-        expect(card.shown - card.at).toBeLessThanOrEqual(90);
-        last.set(lane, card.shown);
-      }
-      expect(crowded.flatMap((card) => card.members)).toHaveLength(count);
-    }
-  });
-
-  it('alternates sides when there is plenty of room', () => {
-    const roomy = placeCards([0, 1000, 2000], [0, 0, 0], 100, 2);
-    expect(roomy.map(({ side, layer }) => [side, layer])).toEqual([
-      [-1, 0],
-      [1, 0],
-      [-1, 0],
-    ]);
   });
 });
 

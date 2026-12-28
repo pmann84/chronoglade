@@ -32,11 +32,11 @@ In React, pass it as the `theme` prop. Everything is optional, and whatever is l
 | `colors.eras`        | A list of colours, taken in turn by eras that don't have their own.                                                                                                            |
 | `background`         | Goes over the background colour: anything CSS allows as a `background-image`, such as a gradient or `url(stone.png)`, or several with commas between them.                     |
 | `line.width`         | From 1 to 16 pixels. The default is 2.                                                                                                                                         |
-| `line.color`         | The line that the events are on, if it differs from the other lines.                                                                                                           |
+| `line.color`         | The line where no card covers it. The rest has the colours of the eras, or of the events that the cards lead with.                                                             |
 | `line.edge`          | The colour of a thin edge along both sides of the line.                                                                                                                        |
 | `line.wave`          | Bends the line from side to side: `size` pixels each way (up to 12), once every `length` pixels (from 80 to 2000).                                                             |
 | `line.stripe`        | Dashes along the middle of the line: a `color`, a `width` (default 1), and a `dash` and `gap` in pixels (7 and 6).                                                             |
-| `dots`               | `"solid"` gives every event a dot. `"ring"`, `"diamond"` and `"pin"` give each card one of those.                                                                              |
+| `dots`               | The mark on the line for the event a card leads with: `"solid"`, `"ring"`, `"diamond"` or `"pin"`.                                                                             |
 | `frame`              | `"double"` adds a second line inside the edge of the panels and of the floating bar.                                                                                           |
 | `heading.image`      | An image to go with the name of an era that is open. The name then gets a bigger heading.                                                                                      |
 | `groups`             | `"plain"` puts whole eras straight on the background instead of on cards, when time runs down the page.                                                                        |

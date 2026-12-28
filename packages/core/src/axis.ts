@@ -221,11 +221,15 @@ export class Axis {
     return this.stretchStarts[slot.stretch]! + (slot.place + 0.5) * this.step;
   }
 
-  /** Tells apart events that have a break between them. */
+  /** Tells apart events that have a break between them, or where only one of them has a date. */
   sectionOf(index: number): number {
-    const slot = this.level.slots[index];
-    const time = slot ? this.level.stretches[slot.stretch]!.time : this.level.events[index]!.at;
-    return this.breaks.filter(({ start }) => start < time).length;
+    const { slots, stretches, events } = this.level;
+    const slot = slots[index];
+    const time = slot ? stretches[slot.stretch]!.time : events[index]!.at;
+    const undated = slot
+      ? slot.stretch * 2 + 1
+      : stretches.filter((stretch) => stretch.time <= time).length * 2;
+    return this.breaks.filter(({ start }) => start < time).length + undated;
   }
 
   pointAt(position: number): Point {

@@ -38,18 +38,24 @@ export function datesInView(covered: Covered, level: Level, view: View): View {
   return { start: inside(view.start), end: inside(view.end) };
 }
 
-/** Describes when some events happened, no more precisely than their dates are written. */
-export function rangeOf(calendar: Calendar, events: readonly TimelineEvent[]): string {
+/**
+ * Describes in a few words when some events started, no more precisely than their dates are
+ * written. Leaves out what a card says already when it is `bare`.
+ */
+export function rangeOf(
+  calendar: Calendar,
+  events: readonly TimelineEvent[],
+  bare?: boolean,
+): string {
   let start = Infinity;
   let end = -Infinity;
   let finest = PRECISIONS.length - 1;
   for (const event of events) {
     if (event.undated) continue;
     start = Math.min(start, event.start);
-    // A span finishes just before its end.
-    end = Math.max(end, event.span ? event.end - 1 : event.end);
+    end = Math.max(end, event.start);
     finest = Math.min(finest, PRECISIONS.indexOf(event.precision));
   }
   if (start > end) return 'Undated';
-  return calendar.formatRange(start, end, PRECISIONS[finest]);
+  return calendar.formatShort(start, end, PRECISIONS[finest], bare);
 }

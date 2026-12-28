@@ -11,13 +11,13 @@ import {
 import { Viewport } from '../src/viewport.js';
 
 const chapter = (title: string, from: number, to: number, parts: Chapter[] = []): Chapter => ({
-  ...{ id: null, title, dateLabel: title, from, to, parts },
+  ...{ id: null, title, dateLabel: title, start: 0, end: 0, from, to, parts },
 });
 const spread = (count: number, from: number, to: number) =>
   Array.from({ length: count }, (_, i) => from + ((to - from) * i) / count);
 const grouping = (at: number[], chapters: Chapter[], more = {}) => ({
-  ...{ at, importance: at.map(() => 0), chapters, size: 100, leastSize: 60 },
-  ...{ layers: 1, sides: 1 as const, room: 1000 },
+  ...{ at, order: at.map((_, i) => i), chapters, size: 100, leastSize: 60, gap: 10 },
+  ...{ layers: 1, sides: 1 as const, room: 1000, start: 0 },
   ...more,
 });
 
@@ -27,8 +27,8 @@ describe('groups by chapter', () => {
     const cards = placeChapters(grouping(at, [chapter('A', 0, 80), chapter('B', 80, 180)]))!;
     expect(cards.map((card) => card.chapter?.title)).toEqual(['A', 'B']);
     expect(cards.map(({ size, shown }) => [size, shown])).toEqual([
-      [80, 0],
-      [100, 80],
+      [80, 14],
+      [100, 94],
     ]);
   });
 
@@ -79,11 +79,15 @@ describe('groups by chapter', () => {
         const home = (i: number) =>
           chapters.findIndex(({ from, to }) => at[i]! >= from && at[i]! < to);
         const ends = new Map<string, number>();
-        for (const { members, side, layer, shown, size } of cards) {
+        for (const card of cards) {
+          const { members, side, layer, shown, size } = card;
           expect(new Set(members.map(home)).size).toBe(1);
           const lane = `${side}:${layer}`;
           expect(shown).toBeGreaterThanOrEqual((ends.get(lane) ?? -Infinity) - 0.6);
           ends.set(lane, shown + size);
+          // The line to it is never at an angle.
+          expect(card.at).toBeGreaterThanOrEqual(shown - 14);
+          expect(card.at).toBeLessThanOrEqual(shown + size - 14);
         }
       }
     }

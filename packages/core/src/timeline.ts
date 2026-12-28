@@ -1,6 +1,6 @@
 import { focusLevel, topLevel, type Level } from './axis.js';
 import { Backdrop } from './backdrop.js';
-import { CARD_OFFSET, Cards, cardLength as cardLengthOf, type TrackCard } from './cards.js';
+import { Cards, cardLength as cardLengthOf, type TrackCard } from './cards.js';
 import type { Chapter } from './chapters.js';
 import { parseTimeline } from './data.js';
 import type { EraPart, Part, TimelineEvent, TimelineModel } from './data.js';
@@ -9,6 +9,7 @@ import { Details } from './details.js';
 import { add, addButton, icon, setText } from './dom.js';
 import { connectPointer, touchAction } from './input.js';
 import type { Display, TimelineControls, TimelineOptions, TimelineState } from './options.js';
+import { CARD_OFFSET } from './layout.js';
 import { Overview } from './overview.js';
 import { Options, QuickFilter, READ, SearchBar } from './panels.js';
 import { ERA_ROW, needsOneColumn, needsOneSide, placeEras, placeTracks } from './places.js';
@@ -77,7 +78,8 @@ export class Timeline {
   private readonly optionsPanel: Options;
   private readonly buttons: Record<'search' | 'options', HTMLButtonElement>;
   private readonly zoomButtons: HTMLButtonElement[];
-  private readonly displayButton: HTMLButtonElement;
+  private readonly displaySwitch: HTMLElement;
+  private readonly displayButtons: Record<Display, HTMLButtonElement>;
   private readonly range: HTMLElement;
   private readonly announcer: HTMLElement;
 
@@ -178,6 +180,15 @@ export class Timeline {
       for (const id of hidden) next.add(id);
       this.setHidden(next);
     });
+    this.displaySwitch = add(main, 'div', 'cg-display');
+    this.displaySwitch.setAttribute('role', 'group');
+    this.displaySwitch.setAttribute('aria-label', 'Show');
+    const choice = (label: string, display: Display) =>
+      addButton(this.displaySwitch, label, label, () => this.setDisplay(display));
+    this.displayButtons = {
+      groups: choice('Periods', 'groups'),
+      events: choice('Events', 'events'),
+    };
     this.stage = add(main, 'div', 'cg-stage');
     this.stage.tabIndex = 0;
     // Arrow keys must reach the timeline when a screen reader is on.
@@ -235,11 +246,6 @@ export class Timeline {
       options: addButton(controls, 'View options', sliders, () => this.toggleOptions()),
     };
     for (const button of Object.values(this.buttons)) button.setAttribute('aria-expanded', 'false');
-    const stack = icon(doc, 'M4 8h12v8H4zM6 5h8');
-    this.displayButton = addButton(controls, 'Group events', stack, () => {
-      this.setDisplay(this.display === 'groups' ? 'events' : 'groups');
-    });
-    this.displayButton.classList.add('cg-display');
     const control = (label: string, content: string | Node, action: () => void) =>
       addButton(controls, label, content, () => {
         action();
@@ -420,7 +426,7 @@ export class Timeline {
   setDisplay(display: Display): void {
     this.displayPicked = true;
     if (display === this.display) return;
-    const label = display === 'groups' ? 'Events are grouped' : 'Events are not grouped';
+    const label = display === 'groups' ? 'Showing periods' : 'Showing events';
     this.changeDisplay(display);
     this.announce(label);
     this.reportState();
@@ -714,6 +720,7 @@ export class Timeline {
     // Not while someone is looking for something, which has its own display.
     if (changed && !this.displayPicked && !this.looking) this.changeDisplay(display);
     else this.render();
+    this.reportState();
     if (this.opened === null || (direction === before.direction && details === before.details))
       return;
     const card = this.cards.selected(this.current);
@@ -920,9 +927,11 @@ export class Timeline {
   }
 
   private syncDisplay() {
-    this.displayButton.hidden = !this.isOn('display');
+    // Without periods there is nothing to choose between.
+    this.displaySwitch.hidden = !this.isOn('display') || this.model.eras.length === 0;
     this.root.dataset['display'] = this.display;
-    this.displayButton.setAttribute('aria-pressed', String(this.display === 'groups'));
+    for (const [display, button] of Object.entries(this.displayButtons))
+      button.setAttribute('aria-pressed', String(display === this.display));
   }
 
   private syncOverview() {
@@ -1249,27 +1258,25 @@ export class Timeline {
       this.announceRange();
       return;
     }
-    if (this.display !== 'events' || !this.places) return;
-    const axis = viewport.axis(camera.scale);
-    const start = this.places.start;
+    if (!this.places) return;
+    const { start } = this.places;
     const index = this.places.tracks.findIndex(
       ({ from, lineAt }) =>
         across >= start + from && Math.abs(start + lineAt - across) <= TAP_REACH,
     );
-    if (index < 0) return;
-    const { id, members } = tracks[index]!;
-    const near = members.filter((i) => Math.abs(axis.eventAt(i) - at) <= TAP_REACH);
-    if (near.length === 0) return;
-    const closest = near.reduce((a, b) =>
-      Math.abs(axis.eventAt(b) - at) < Math.abs(axis.eventAt(a) - at) ? b : a,
-    );
-    // Several dots are opened like a merged card, so that Back leads out of them again.
-    if (near.length > 1) {
-      this.focusOn(near);
-      return;
+    // On the line, it is the same as the card for that stretch.
+    let nearest: TrackCard | null = null;
+    let least = TAP_REACH;
+    for (const card of this.cards.placed) {
+      const away = Math.max(card.from - at, at - card.to, 0);
+      if (card.track !== index || away > least) continue;
+      least = away;
+      nearest = card;
     }
-    this.current.selectedTrack = id;
-    this.openEvent(level.events[closest]!.id);
+    if (!nearest) return;
+    this.current.selectedTrack = tracks[index]!.id;
+    if (nearest.members.length > 1) this.focusOn(nearest.members, nearest.chapter);
+    else this.openEvent(level.events[nearest.lead]!.id);
   }
 
   private openSelected() {
@@ -1431,7 +1438,7 @@ export class Timeline {
       const card = this.cards.placed[Math.min(Math.max(index, 0), last)];
       if (!card) return;
       this.current.selectedTrack = this.current.tracks[card.track]!.id;
-      this.select(this.current.level.events[card.members[0]!]!.id);
+      this.select(this.current.level.events[card.lead]!.id);
       this.cards.focus(this.current);
     };
     /** Goes to the nearest card in the track before or after this one. */

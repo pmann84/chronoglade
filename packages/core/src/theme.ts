@@ -51,7 +51,7 @@ export interface Theme {
     /** Dashes along the middle, `dash` pixels long with `gap` pixels between them. */
     stripe?: { color: string; width?: number; dash?: number; gap?: number };
   };
-  /** Every event has a dot that is filled in, or each card has a ring, a diamond or a pin. */
+  /** The mark on the line for the event that a card leads with. */
   dots?: 'solid' | 'ring' | 'diamond' | 'pin';
   /** The edge of the panels and of the floating bar. `"double"` adds a second line inside it. */
   frame?: 'single' | 'double';

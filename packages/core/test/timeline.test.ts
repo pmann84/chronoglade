@@ -29,7 +29,7 @@ function openMergedCard() {
 
 it('leaves a merged card to show a range that it has nothing in', () => {
   const timeline = openMergedCard();
-  timeline.showRange('1910', '1912');
+  timeline.showRange('1901', '1903');
   expect(timeline.depth).toBe(1);
   timeline.showRange('1000', '1001');
   expect(timeline.depth).toBe(0);

@@ -38,7 +38,7 @@ export const war: Theme = {
   line: { width: 2, color: RED },
   dots: 'pin',
   groups: 'plain',
-  cards: { width: 190, height: 58, gap: 8, corners: 3, color: 'top' },
+  cards: { width: 190, height: 68, gap: 8, corners: 3, color: 'top' },
   buttons: { corners: 5, floating: true, background: INK, text: '#eef0e2' },
   tags: {
     land: { icon: land },

@@ -26,7 +26,7 @@ const SHORTEST_VIEW = 10;
 /** The least room for an era, as a share of a card's, where cards can go beside each other. */
 const LEAST_ERA = 0.4;
 /** The share of the screen that goes to making eras longer, at most. */
-const MOST_LONGER = { single: 0.94, beside: 0.5 };
+const MOST_LONGER = { single: 0.98, beside: 0.5 };
 
 /** Works out where the camera can go for one level on one size of screen. */
 export class Viewport {
@@ -34,7 +34,7 @@ export class Viewport {
   /** The axis when everything fits and is to scale. The overview strip is a smaller copy of it. */
   readonly fitAxis: Axis;
   /** The room before the first event and after the last one, when they fill the screen. */
-  private readonly before: number;
+  readonly before: number;
   private readonly after: number;
   private readonly step: number;
   /** The least room for an era. */
@@ -48,7 +48,7 @@ export class Viewport {
     readonly frame: Frame,
   ) {
     const { length, cardLength, single = false } = frame;
-    const before = Math.max(16, length * 0.05);
+    const before = single ? 16 : Math.max(16, length * 0.05);
     // Cards run on past their event, so the end needs more room than the start.
     const after = Math.max(before, Math.min(cardLength, length * 0.25));
     this.before = before;

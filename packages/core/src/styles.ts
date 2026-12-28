@@ -150,17 +150,16 @@ const CSS = `
   background: var(--cg-color, var(--cg-accent));
 }
 /* Above the lines to the cards, which would show inside. */
-.cg-rings .cg-dot:not(.cg-small) { z-index: 1; pointer-events: none; width: 13px; height: 13px; margin: -6.5px; border: 3px solid var(--cg-color, var(--cg-accent)); background: var(--cg-surface); }
+.cg-rings .cg-dot { z-index: 1; pointer-events: none; width: 13px; height: 13px; margin: -6.5px; border: 3px solid var(--cg-color, var(--cg-accent)); background: var(--cg-surface); }
 /* The mark is inside, because the dot's own transform puts it in place. */
-.cg-diamonds .cg-dot:not(.cg-small) { z-index: 1; pointer-events: none; width: 11px; height: 11px; margin: -5.5px; border: 0; border-radius: 0; background: none; }
-.cg-diamonds .cg-dot:not(.cg-small)::before { content: ''; display: block; height: 100%; transform: rotate(45deg); border: 1.5px solid var(--cg-text); background: var(--cg-color, var(--cg-accent)); box-shadow: 0 0 0 2px var(--cg-background); }
-.cg-pins .cg-dot:not(.cg-small) { z-index: 1; pointer-events: none; width: 15px; height: 15px; margin: -7.5px; border: 1.5px solid var(--cg-surface); background: radial-gradient(circle at 34% 32%, rgb(255 255 255 / 0.8) 0 1.6px, transparent 2.4px) var(--cg-color, var(--cg-accent)); box-shadow: 2px 3px 2px rgb(0 0 0 / 0.28); }
+.cg-diamonds .cg-dot { z-index: 1; pointer-events: none; width: 11px; height: 11px; margin: -5.5px; border: 0; border-radius: 0; background: none; }
+.cg-diamonds .cg-dot::before { content: ''; display: block; height: 100%; transform: rotate(45deg); border: 1.5px solid var(--cg-text); background: var(--cg-color, var(--cg-accent)); box-shadow: 0 0 0 2px var(--cg-background); }
+.cg-pins .cg-dot { z-index: 1; pointer-events: none; width: 15px; height: 15px; margin: -7.5px; border: 1.5px solid var(--cg-surface); background: radial-gradient(circle at 34% 32%, rgb(255 255 255 / 0.8) 0 1.6px, transparent 2.4px) var(--cg-color, var(--cg-accent)); box-shadow: 2px 3px 2px rgb(0 0 0 / 0.28); }
 .cg-pins .cg-line { box-shadow: 1px 3px 1px rgb(0 0 0 / 0.16); }
-/* An event without a card. */
-.cg-dot.cg-small { width: 5px; height: 5px; margin: -2.5px; border: 0; }
-.cg-pins .cg-dot.cg-small { width: 8px; height: 8px; margin: -4px; border: 1px solid var(--cg-surface); }
-.cg-dot.cg-match { background: var(--cg-match); box-shadow: 0 0 0 2px var(--cg-match); }
-.cg-stem { position: absolute; transform-origin: 0 0; z-index: 0; background: var(--cg-line); opacity: 0.6; }
+.cg-covers { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; }
+.cg-covers .cg-edge { stroke: var(--cg-line-edge, var(--cg-background)); }
+.cg-covers path:not(.cg-edge) { stroke: var(--cg-color, var(--cg-accent)); stroke-linecap: butt; }
+.cg-stem { position: absolute; z-index: 0; background: var(--cg-line); opacity: 0.6; }
 .cg-card {
   position: absolute;
   z-index: 1;
@@ -232,11 +231,19 @@ const CSS = `
 .chronoglade .cg-strip .cg-card { padding: 0; }
 .cg-strip .cg-text > * { padding-inline: 13px; }
 .chronoglade .cg-strip .cg-text { display: flex; flex-flow: column nowrap; justify-content: center; gap: 0; }
-.cg-strip .cg-title { -webkit-line-clamp: 1; margin-top: auto; }
+.cg-strip .cg-title { display: block; margin-top: auto; text-overflow: ellipsis; white-space: nowrap; }
 .cg-strip .cg-date { margin-bottom: auto; }
-.chronoglade .cg-strip .cg-more { display: block; flex: none; border-top: 1px solid var(--cg-hairline); background: color-mix(in srgb, var(--cg-accent) 8%, transparent); line-height: 23px; white-space: nowrap; }
+.chronoglade .cg-strip .cg-more { display: flex; flex: none; gap: 10px; justify-content: space-between; border-top: 1px solid var(--cg-hairline); background: color-mix(in srgb, var(--cg-accent) 8%, transparent); line-height: 23px; white-space: nowrap; }
 .cg-strip.cg-colored .cg-text > * { padding-left: 21px; }
 .cg-strip.cg-colored .cg-card::before { inset-block: 8px 31px; }
+.cg-merged .cg-card {
+  background: color-mix(in srgb, var(--cg-accent) 10%, var(--cg-surface));
+  box-shadow: 4px 4px 0 -1px color-mix(in srgb, var(--cg-accent) 5%, var(--cg-surface)), 4px 4px 0 0 var(--cg-hairline), var(--cg-shadow);
+}
+/* These look like the event that they lead with. */
+.cg-merged.cg-led .cg-card { background: var(--cg-surface); box-shadow: var(--cg-shadow); }
+.cg-more b { flex: none; color: var(--cg-accent); }
+.cg-rest { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
 /* Too low for the strip. */
 @container cg-card (max-height: 56px) {
   .chronoglade .cg-strip .cg-more { display: none; }
@@ -263,10 +270,6 @@ const CSS = `
 .cg-event:not(.cg-chapter) .cg-date, :is(.cg-details-date, .cg-heading-dates, .cg-range, .cg-tick) { font-family: var(--cg-date-font, inherit); }
 .cg-date { overflow: hidden; color: var(--cg-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .chronoglade [hidden] { display: none; }
-.cg-merged .cg-card {
-  background: color-mix(in srgb, var(--cg-accent) 10%, var(--cg-surface));
-  box-shadow: 4px 4px 0 -1px color-mix(in srgb, var(--cg-accent) 5%, var(--cg-surface)), 4px 4px 0 0 var(--cg-hairline), var(--cg-shadow);
-}
 .cg-event.cg-faded .cg-card::before, .cg-event.cg-faded .cg-mark, .cg-event.cg-faded .cg-dot { opacity: 0.4; }
 /* Quieter, but the text stays easy to read. */
 .cg-event.cg-faded .cg-card { border-color: var(--cg-line); border-style: dashed; background: var(--cg-background); box-shadow: none; }
@@ -387,9 +390,14 @@ const CSS = `
 .cg-floating.cg-narrow:not(.cg-reading) > .cg-bar { padding-left: 14px; }
 .cg-floating.cg-narrow:not(.cg-reading, .cg-short) > .cg-bar .cg-range { margin-right: 0; font-size: 13px; }
 .chronoglade.cg-slim .cg-bar .cg-range.cg-long { font-size: 11px; }
-/* Zooming out gets to the same place. */
 .cg-narrow .cg-bar { gap: 4px; }
-.cg-slim .cg-bar:has(.cg-display:not([hidden])) .cg-fit { display: none; }
+/* Two choices side by side, with the one that is on filled in. */
+.cg-display { display: flex; flex: none; align-self: center; gap: 2px; margin: 6px 8px; padding: 3px; border-radius: calc(var(--cg-button-corners) + 3px); background: color-mix(in srgb, var(--cg-text) 12%, transparent); }
+.chronoglade .cg-display button { min-width: 0; height: 32px; padding: 0 14px; background: none; font-size: 13px; }
+.chronoglade .cg-display button[aria-pressed='true'] { background: var(--cg-text); color: var(--cg-background); }
+.cg-reading .cg-display { display: none; }
+/* Zooming out gets to the same place. */
+.cg-slim .cg-fit { display: none; }
 .cg-empty { position: absolute; top: 50%; right: 0; left: 0; margin: 24px; color: var(--cg-muted); text-align: center; pointer-events: none; }
 
 .cg-hint { position: absolute; z-index: 3; top: 50%; left: 50%; margin: 0; padding: 10px 16px; transform: translate(-50%, -50%); border-radius: var(--cg-corners); background: var(--cg-text); color: var(--cg-background); font-weight: 600; pointer-events: none; }
@@ -631,7 +639,8 @@ const CSS = `
 /* High contrast mode takes away background colours, which these are made of. */
 @media (forced-colors: active) {
   .cg-line, .cg-tick::before, .cg-stem, .cg-dot, .cg-span, .cg-track::before, .cg-handle::before { background: CanvasText; forced-color-adjust: none; }
-  .cg-swatch, .cg-colored .cg-card::before { forced-color-adjust: none; }
+  .cg-swatch, .cg-covers, .cg-colored .cg-card::before { forced-color-adjust: none; }
+  .cg-display button[aria-pressed='true'] { border-color: Highlight; }
   .cg-marks { stroke: CanvasText; }
   .cg-event.cg-selected .cg-card, .cg-event.cg-match .cg-card { border: 3px solid Highlight; }
 }

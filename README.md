@@ -64,7 +64,9 @@ timeline.show('eras', false);
 
 The controls are `zoom`, `display`, `search`, `options`, `tracks`, `overview`, `details` and `reading`. In React, use a `ref` to reach the same commands.
 
-`display` says what to do with events that don't fit. With `groups`, the default, they merge into cards that lead with their main event, and opening one zooms in on it. With `events`, nothing merges: the most important events that fit get cards, the rest are dots on the line, and more get cards as you zoom in. A button lets people switch, and `timeline.setDisplay('events')` does the same from code. Searching or filtering switches to `events` until it is cleared. Set `eventsOnSearch: false` to stop that.
+`display` says how events come together when they don't all fit. With `groups`, the default, they follow the eras in the data. With `events`, the most important ones that fit get a card each, whatever era they are in. Either way, every card covers its own stretch of the line, leads with the event that matters most there, and says how many more there are and when. Tapping that zooms in on them, and Back returns.
+
+People can switch between the two with the "Periods" and "Events" buttons above the timeline, which are there when the data has eras. To put the switch somewhere else in your app, turn off `controls.display`, call `timeline.setDisplay('events')` from your own buttons, and use `onStateChange` to see which one is on. Searching or filtering switches to `events` until it is cleared. Set `eventsOnSearch: false` to stop that.
 
 `details` says where an event opens. A `panel`, the default, slides over the timeline: at the side, or from the bottom on a phone. A `pane` always stays beside the timeline, and a `dialog` opens in front of it. `detailsWidth` sets how wide they are. To show events some other way, turn off `controls.details` and use `onEventOpen`.
 
